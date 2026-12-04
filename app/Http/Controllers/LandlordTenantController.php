@@ -31,6 +31,13 @@ class LandlordTenantController extends Controller
 
         try {
             $initialized = Schema::connection('landlord')->hasTable('tenants');
+            if ($initialized && ! Schema::connection('landlord')->hasColumn('tenants', 'domain')) {
+                Artisan::call('migrate', [
+                    '--path' => 'database/migrations/landlord',
+                    '--database' => 'landlord',
+                    '--force' => true,
+                ]);
+            }
             if ($initialized) {
                 $tenants = Tenant::on('landlord')->orderBy('id', 'desc')->get();
             }

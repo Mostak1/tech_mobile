@@ -11,27 +11,31 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::connection('landlord')->create('tenants', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('subdomain')->unique();
-            $table->string('database_name');
-            $table->string('database_username');
-            $table->text('database_password'); // Encrypted
-            $table->string('status')->default('active'); // active, suspended, inactive
-            $table->timestamps();
-        });
+        if (! Schema::connection('landlord')->hasTable('tenants')) {
+            Schema::connection('landlord')->create('tenants', function (Blueprint $table) {
+                $table->id();
+                $table->string('name');
+                $table->string('subdomain')->nullable()->unique();
+                $table->string('database_name');
+                $table->string('database_username');
+                $table->text('database_password'); // Encrypted
+                $table->string('status')->default('active'); // active, suspended, inactive
+                $table->timestamps();
+            });
+        }
 
-        Schema::connection('landlord')->create('tenant_activity_logs', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('tenant_id');
-            $table->string('action');
-            $table->text('description')->nullable();
-            $table->string('ip_address')->nullable();
-            $table->timestamps();
+        if (! Schema::connection('landlord')->hasTable('tenant_activity_logs')) {
+            Schema::connection('landlord')->create('tenant_activity_logs', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('tenant_id');
+                $table->string('action');
+                $table->text('description')->nullable();
+                $table->string('ip_address')->nullable();
+                $table->timestamps();
 
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
-        });
+                $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            });
+        }
     }
 
     /**

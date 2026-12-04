@@ -11,12 +11,24 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::connection('landlord')->table('tenants', function (Blueprint $table) {
-            $table->string('subdomain')->nullable()->change();
-            $table->string('domain')->nullable()->unique()->after('subdomain');
-            $table->string('database_host')->default('127.0.0.1')->after('database_name');
-            $table->string('database_port', 10)->default('3306')->after('database_host');
-            $table->string('admin_email')->nullable()->after('database_password');
+        $schema = Schema::connection('landlord');
+
+        $schema->table('tenants', function (Blueprint $table) use ($schema) {
+            if ($schema->hasColumn('tenants', 'subdomain')) {
+                $table->string('subdomain')->nullable()->change();
+            }
+            if (! $schema->hasColumn('tenants', 'domain')) {
+                $table->string('domain')->nullable()->unique()->after('subdomain');
+            }
+            if (! $schema->hasColumn('tenants', 'database_host')) {
+                $table->string('database_host')->default('127.0.0.1')->after('database_name');
+            }
+            if (! $schema->hasColumn('tenants', 'database_port')) {
+                $table->string('database_port', 10)->default('3306')->after('database_host');
+            }
+            if (! $schema->hasColumn('tenants', 'admin_email')) {
+                $table->string('admin_email')->nullable()->after('database_password');
+            }
         });
     }
 
@@ -25,9 +37,18 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('landlord')->table('tenants', function (Blueprint $table) {
-            $table->dropUnique(['domain']);
-            $table->dropColumn(['domain', 'database_host', 'database_port', 'admin_email']);
+        $schema = Schema::connection('landlord');
+
+        $schema->table('tenants', function (Blueprint $table) use ($schema) {
+            if ($schema->hasColumn('tenants', 'domain')) {
+                $table->dropUnique(['domain']);
+                $table->dropColumn('domain');
+            }
+            foreach (['database_host', 'database_port', 'admin_email'] as $col) {
+                if ($schema->hasColumn('tenants', $col)) {
+                    $table->dropColumn($col);
+                }
+            }
         });
     }
 };
