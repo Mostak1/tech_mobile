@@ -136,6 +136,68 @@ Route::get('/migrate', function () {
     }
 });
 
+// One-time fresh DB seeder via URL (for cPanel without terminal).
+// Strictly locked once users table has any row and restricted to the main Super Admin domain.
+Route::get('/seed-fresh', function (HttpRequest $request) {
+    if (! \App\Support\SuperAdminContext::isAdminDomain($request)) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Forbidden: allowed only on main domain.',
+        ], 403);
+    }
+
+    if (! \Illuminate\Support\Facades\Schema::hasTable('users')) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Users table does not exist yet. Run /migrate first.',
+        ], 422);
+    }
+
+    if (\Illuminate\Support\Facades\DB::table('users')->count() > 0) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Database is already seeded. This one-time endpoint is locked.',
+        ], 403);
+    }
+
+    $password = (string) $request->query('password', '');
+    if (strlen($password) < 6) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Please provide a password (minimum 6 characters), e.g. /seed-fresh?password=YourPassword123',
+        ], 422);
+    }
+
+    try {
+        \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+        $adminEmail = config('tenancy.admin_email', 'mdmostaka@gmail.com');
+
+        \Illuminate\Support\Facades\DB::table('users')
+            ->where('id', 1)
+            ->update([
+                'email' => $adminEmail,
+                'password' => \Illuminate\Support\Facades\Hash::make($password),
+                'statut' => 1,
+                'role_id' => 1,
+                'is_all_warehouses' => 1,
+                'record_view' => 1,
+            ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Fresh database seeded and Super Admin configured!',
+            'admin_email' => $adminEmail,
+            'next_step' => 'Now visit /fix-passport and then log in at /login',
+            'output' => trim(\Illuminate\Support\Facades\Artisan::output()),
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Seeding failed: ' . $e->getMessage(),
+        ], 500);
+    }
+});
+
 Route::get('/repair-repurchased-serials', function () {
     try {
         \Illuminate\Support\Facades\Artisan::call('serials:repair-repurchased');
