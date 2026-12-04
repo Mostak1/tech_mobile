@@ -1051,7 +1051,7 @@
               currentUserPermissions.includes('currency') ||
               currentUserPermissions.includes('system_health_view') ||
               currentUserPermissions.includes('webhooks_view')
-            )"
+            ) || (currentUser && currentUser.is_landlord_super_admin)"
             :class="{ active: isActiveRoute('settings'), 'has-submenu': true, open: openMenus.includes('settings') }"
             class="nav-item"
           >
@@ -1196,6 +1196,12 @@
                 </router-link>
               </li>
 
+              <li class="submenu-item" v-if="currentUser && currentUser.is_landlord_super_admin">
+                <router-link to="/app/settings/tenant_setup" class="submenu-link">
+                  <lucide-icon class="submenu-icon" name="building" />
+                  <span>Tenant / Business Setup</span>
+                </router-link>
+              </li>
 
             </ul>
           </li>

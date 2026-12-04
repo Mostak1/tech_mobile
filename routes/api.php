@@ -1034,6 +1034,20 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
     Route::post('webhooks/{id}/toggle', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'toggle']);
     Route::apiResource('webhooks', \App\Http\Controllers\Webhooks\WebhooksController::class);
 
+    // ------------------------------- Landlord / Multi-Tenant Setup (Super Admin + Main Domain Only) ------------------------\\
+    Route::prefix('landlord')
+        ->middleware([\App\Http\Middleware\EnsureLandlordSuperAdmin::class])
+        ->group(function () {
+            Route::get('status', [\App\Http\Controllers\LandlordTenantController::class, 'status']);
+            Route::post('init-db', [\App\Http\Controllers\LandlordTenantController::class, 'initLandlordDb']);
+            Route::post('test-db', [\App\Http\Controllers\LandlordTenantController::class, 'testDbConnection']);
+            Route::get('tenants', [\App\Http\Controllers\LandlordTenantController::class, 'index']);
+            Route::post('tenants', [\App\Http\Controllers\LandlordTenantController::class, 'createTenant']);
+            Route::patch('tenants/{id}/status', [\App\Http\Controllers\LandlordTenantController::class, 'toggleStatus'])
+                ->where('id', '[0-9]+');
+            Route::post('tenants/migrate', [\App\Http\Controllers\LandlordTenantController::class, 'migrateTenants']);
+        });
+
 });
 
 // NEW FEATURE - SAFE ADDITION: Accounting V2 (isolated routes)

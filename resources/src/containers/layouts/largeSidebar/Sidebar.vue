@@ -451,7 +451,8 @@
                         || currentUserPermissions.includes('currency')
                         || currentUserPermissions.includes('login_device_management')
                         || currentUserPermissions.includes('system_health_view')
-                        || currentUserPermissions.includes('webhooks_view'))"
+                        || currentUserPermissions.includes('webhooks_view'))
+                        || (currentUser && currentUser.is_landlord_super_admin)"
             @mouseenter="toggleSubMenu"
             :class="{ active: selectedParentMenu == 'settings' }"
             class="nav-item"
@@ -1749,6 +1750,16 @@
             <router-link tag="a" class to="/app/settings/login_devices">
               <lucide-icon class="nav-icon" name="lock" />
               <span class="item-name">{{$t('Login_Device_Management')}}</span>
+            </router-link>
+          </li>
+
+          <li
+            class="nav-item"
+            v-if="currentUser && currentUser.is_landlord_super_admin"
+          >
+            <router-link tag="a" class to="/app/settings/tenant_setup">
+              <lucide-icon class="nav-icon" name="building" />
+              <span class="item-name">Tenant / Business Setup</span>
             </router-link>
           </li>
 

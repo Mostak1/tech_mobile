@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserWarehouse;
 use App\Models\Warehouse;
+use App\Support\SuperAdminContext;
 use App\utils\helpers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -108,6 +109,7 @@ class UserController extends BaseController
             'price_format' => $settings->price_format ?? null,
             'dark_mode' => (bool) ($settings->dark_mode ?? false),
             'timezone' => $this->getEnvValue('APP_TIMEZONE', 'UTC'),
+            'is_landlord_super_admin' => SuperAdminContext::isAllowed($request, $user),
         ];
 
         $permissions = $user->roles()->first()?->permissions->pluck('name') ?? [];

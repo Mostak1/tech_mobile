@@ -2,15 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Tenant;
-use App\Models\User;
-use App\Services\TenantConnectionManager;
+use App\Services\TenantProvisioningService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class TenantCreateCommand extends Command
 {
@@ -19,12 +12,17 @@ class TenantCreateCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'tenant:create 
-                            {--name= : Name of the tenant shop/business} 
-                            {--subdomain= : Subdomain for the tenant} 
-                            {--db-name= : Database name for the tenant} 
-                            {--email=admin@example.com : Initial Admin email} 
-                            {--password=password123 : Initial Admin password}';
+    protected $signature = 'tenant:create
+                            {--name= : Name of the tenant shop/business}
+                            {--subdomain= : Subdomain or full domain (e.g. shop2 or shop2.techseba.com)}
+                            {--db-host=127.0.0.1 : Database host}
+                            {--db-port=3306 : Database port}
+                            {--db-name= : Database name for the tenant}
+                            {--db-user= : Database username}
+                            {--db-pass= : Database password}
+                            {--email=admin@example.com : Initial Admin email}
+                            {--password=password123 : Initial Admin password}
+                            {--cpanel : Skip CREATE DATABASE and connect to an existing blank cPanel DB}';
 
     /**
      * The console command description.
@@ -36,88 +34,43 @@ class TenantCreateCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(TenantProvisioningService $provisioningService)
     {
         $name = $this->option('name') ?: $this->ask('Enter Tenant Business Name');
-        $subdomain = strtolower(Str::slug($this->option('subdomain') ?: $this->ask('Enter Tenant Subdomain (e.g. shop1)')));
-        $dbName = $this->option('db-name') ?: env('DB_TENANT_PREFIX', 'tenant_') . $subdomain;
+        $domainOrSubdomain = $this->option('subdomain') ?: $this->ask('Enter Subdomain or Full Domain (e.g. shop2.techseba.com)');
+        $dbHost = $this->option('db-host') ?: '127.0.0.1';
+        $dbPort = $this->option('db-port') ?: '3306';
+        $dbName = $this->option('db-name') ?: $this->ask('Enter Database Name');
+        $dbUser = $this->option('db-user') ?: config('database.connections.mysql.username', 'root');
+        $dbPass = $this->option('db-pass') !== null ? (string) $this->option('db-pass') : (string) config('database.connections.mysql.password', '');
         $email = $this->option('email');
         $password = $this->option('password');
-
-        if (empty($name) || empty($subdomain)) {
-            $this->error('Business name and subdomain are required!');
-            return 1;
-        }
-
-        // Check if tenant subdomain exists in Landlord database
-        $existing = Tenant::on('landlord')->where('subdomain', $subdomain)->first();
-        if ($existing) {
-            $this->error("Subdomain [{$subdomain}] already exists!");
-            return 1;
-        }
-
-        $this->info("Creating tenant [{$name}] on subdomain [{$subdomain}.example.com]...");
-
-        // Step 1: Create Database
-        $dbUser = env('DB_USERNAME', 'root');
-        $dbPass = env('DB_PASSWORD', '');
+        $cpanelMode = (bool) $this->option('cpanel');
 
         try {
-            $this->info("Creating database [{$dbName}]...");
-            DB::statement("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;");
-        } catch (\Exception $e) {
-            $this->error("Failed to create database: " . $e->getMessage());
+            $result = $provisioningService->provision([
+                'name' => $name,
+                'domain_or_subdomain' => $domainOrSubdomain,
+                'database_host' => $dbHost,
+                'database_port' => $dbPort,
+                'database_name' => $dbName,
+                'database_username' => $dbUser,
+                'database_password' => $dbPass,
+                'admin_email' => $email,
+                'admin_password' => $password,
+                'create_db_if_missing' => ! $cpanelMode,
+            ]);
+
+            $this->info('Tenant successfully provisioned!');
+            $this->info('URL: ' . $result['login_url']);
+            $this->info('Database: ' . $result['tenant']->database_name);
+            $this->info('Admin Email: ' . $email);
+
+            return 0;
+        } catch (\Throwable $e) {
+            $this->error('Provisioning failed: ' . $e->getMessage());
+
             return 1;
         }
-
-        // Step 2: Save Tenant Record in Landlord DB
-        $tenant = Tenant::on('landlord')->create([
-            'name' => $name,
-            'subdomain' => $subdomain,
-            'database_name' => $dbName,
-            'database_username' => $dbUser,
-            'database_password' => Crypt::encryptString($dbPass),
-            'status' => 'active',
-        ]);
-
-        // Step 3: Switch Connection Context
-        $connectionManager = app(TenantConnectionManager::class);
-        $connectionManager->setTenant($tenant);
-
-        // Step 4: Run Migrations
-        $this->info("Running migrations on database [{$dbName}]...");
-        Artisan::call('migrate', [
-            '--force' => true,
-        ]);
-        $this->line(Artisan::output());
-
-        // Step 5: Run Seeders
-        $this->info("Running database seeders...");
-        Artisan::call('db:seed', [
-            '--force' => true,
-        ]);
-
-        // Step 6: Create/Update Admin User
-        $user = User::where('email', $email)->first();
-        if (!$user) {
-            User::create([
-                'firstname' => 'Admin',
-                'lastname' => $name,
-                'username' => 'admin_' . $subdomain,
-                'email' => $email,
-                'password' => Hash::make($password),
-                'phone' => '123456789',
-                'status' => 1,
-                'is_all_warehouses' => 1,
-                'role_id' => 1,
-            ]);
-        }
-
-        $this->info("Tenant successfully created!");
-        $this->info("Subdomain: https://{$subdomain}.example.com");
-        $this->info("Database: {$dbName}");
-        $this->info("Admin Email: {$email}");
-
-        return 0;
     }
 }

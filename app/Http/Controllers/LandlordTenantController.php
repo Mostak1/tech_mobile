@@ -2,21 +2,60 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\IdentifyTenant;
 use App\Models\Tenant;
+use App\Models\TenantActivityLog;
+use App\Services\TenantConnectionManager;
+use App\Services\TenantProvisioningService;
+use App\Support\SuperAdminContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 class LandlordTenantController extends Controller
 {
+    public function __construct(
+        protected TenantProvisioningService $provisioningService,
+        protected TenantConnectionManager $connectionManager
+    ) {}
+
     /**
-     * Step 1: Initialize Landlord Database Table (Run Landlord Migration)
-     * URL: GET /landlord/init-db
+     * Check Landlord DB initialization status and fetch registered tenants.
+     */
+    public function status()
+    {
+        $initialized = false;
+        $dbError = null;
+        $tenants = collect();
+
+        try {
+            $initialized = Schema::connection('landlord')->hasTable('tenants');
+            if ($initialized) {
+                $tenants = Tenant::on('landlord')->orderBy('id', 'desc')->get();
+            }
+        } catch (\Throwable $e) {
+            $dbError = $e->getMessage();
+        }
+
+        return response()->json([
+            'success' => true,
+            'initialized' => $initialized,
+            'db_error' => $dbError,
+            'admin_domain' => SuperAdminContext::normalizeHost(config('tenancy.admin_domain', 'pos.techseba.com')),
+            'admin_email' => config('tenancy.admin_email', 'mdmostaka@gmail.com'),
+            'landlord_database' => config('database.connections.landlord.database'),
+            'tenants' => $tenants,
+        ]);
+    }
+
+    /**
+     * Initialize Landlord database tables (tenants, tenant_activity_logs).
      */
     public function initLandlordDb()
     {
         try {
-            $exitCode = Artisan::call('migrate', [
+            Artisan::call('migrate', [
                 '--path' => 'database/migrations/landlord',
                 '--database' => 'landlord',
                 '--force' => true,
@@ -25,9 +64,9 @@ class LandlordTenantController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Landlord database tables initialized successfully!',
-                'output' => Artisan::output(),
+                'output' => trim(Artisan::output()),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to initialize landlord database: ' . $e->getMessage(),
@@ -36,20 +75,29 @@ class LandlordTenantController extends Controller
     }
 
     /**
-     * List all tenants registered in Landlord Database
-     * URL: GET /landlord/tenants
+     * List all tenants registered in Landlord database.
      */
     public function index()
     {
         try {
+            if (! Schema::connection('landlord')->hasTable('tenants')) {
+                return response()->json([
+                    'success' => true,
+                    'initialized' => false,
+                    'count' => 0,
+                    'tenants' => [],
+                ], 200);
+            }
+
             $tenants = Tenant::on('landlord')->orderBy('id', 'desc')->get();
 
             return response()->json([
                 'success' => true,
+                'initialized' => true,
                 'count' => $tenants->count(),
                 'tenants' => $tenants,
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Error fetching tenants: ' . $e->getMessage(),
@@ -58,84 +106,190 @@ class LandlordTenantController extends Controller
     }
 
     /**
-     * Step 2: Provision a New Tenant Subdomain & Database via Web URL
-     * URL: POST /landlord/tenants/create or GET /landlord/tenants/create
+     * Test connectivity to a cPanel MySQL database before provisioning.
      */
-    public function createTenant(Request $request)
+    public function testDbConnection(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'subdomain' => 'required|string|max:100|alpha_dash',
-            'db_name' => 'nullable|string|max:100',
-            'email' => 'required|email',
-            'password' => 'required|string|min:6',
+            'database_host' => 'nullable|string|max:191',
+            'database_port' => 'nullable|string|max:10',
+            'database_name' => 'required|string|max:191',
+            'database_username' => 'required|string|max:191',
+            'database_password' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
+                'message' => $validator->errors()->first(),
                 'errors' => $validator->errors(),
             ], 422);
         }
 
-        $name = $request->input('name');
-        $subdomain = strtolower($request->input('subdomain'));
-        $dbName = $request->input('db_name') ?: env('DB_TENANT_PREFIX', 'tenant_') . $subdomain;
-        $email = $request->input('email');
-        $password = $request->input('password');
-
         try {
-            $exitCode = Artisan::call('tenant:create', [
-                '--name' => $name,
-                '--subdomain' => $subdomain,
-                '--db-name' => $dbName,
-                '--email' => $email,
-                '--password' => $password,
-            ]);
-
-            if ($exitCode !== 0) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Tenant creation failed.',
-                    'output' => Artisan::output(),
-                ], 500);
-            }
+            $result = $this->provisioningService->testDatabaseConnection(
+                trim((string) ($request->input('database_host') ?: '127.0.0.1')),
+                trim((string) ($request->input('database_port') ?: '3306')),
+                trim((string) $request->input('database_name')),
+                trim((string) $request->input('database_username')),
+                (string) ($request->input('database_password') ?? '')
+            );
 
             return response()->json([
                 'success' => true,
-                'message' => "Tenant [{$name}] successfully provisioned!",
-                'tenant' => [
-                    'name' => $name,
-                    'subdomain' => $subdomain,
-                    'login_url' => "https://{$subdomain}." . request()->getHost(),
-                    'database_name' => $dbName,
-                    'admin_email' => $email,
-                ],
-                'output' => Artisan::output(),
-            ], 201);
-        } catch (\Exception $e) {
+                'is_blank' => $result['is_blank'],
+                'table_count' => $result['table_count'],
+                'message' => $result['is_blank']
+                    ? 'Database connection successful! The database is blank and ready for setup.'
+                    : "Connected, but database already has {$result['table_count']} table(s). Please use an empty database.",
+            ], 200);
+        } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error provisioning tenant: ' . $e->getMessage(),
+                'message' => 'Database connection failed: ' . $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Provision a new blank POS business on a pre-created cPanel database & domain/subdomain.
+     */
+    public function createTenant(Request $request)
+    {
+        $domainOrSubdomain = $request->input('domain_or_subdomain') ?: $request->input('subdomain');
+        $dbName = $request->input('database_name') ?: $request->input('db_name');
+        $adminEmail = $request->input('admin_email') ?: $request->input('email');
+        $adminPassword = $request->input('admin_password') ?: $request->input('password');
+
+        $payload = [
+            'name' => $request->input('name'),
+            'domain_or_subdomain' => $domainOrSubdomain,
+            'database_host' => $request->input('database_host') ?: '127.0.0.1',
+            'database_port' => $request->input('database_port') ?: '3306',
+            'database_name' => $dbName,
+            'database_username' => $request->input('database_username'),
+            'database_password' => $request->input('database_password') ?? '',
+            'admin_name' => $request->input('admin_name') ?: 'Admin',
+            'admin_email' => $adminEmail,
+            'admin_password' => $adminPassword,
+            'create_db_if_missing' => (bool) $request->input('create_db_if_missing', false),
+            'allow_non_empty_db' => (bool) $request->input('allow_non_empty_db', false),
+        ];
+
+        $validator = Validator::make($payload, [
+            'name' => 'required|string|max:255',
+            'domain_or_subdomain' => 'required|string|max:255',
+            'database_host' => 'required|string|max:191',
+            'database_port' => 'required|string|max:10',
+            'database_name' => 'required|string|max:191',
+            'database_username' => 'required|string|max:191',
+            'database_password' => 'nullable|string|max:255',
+            'admin_email' => 'required|email|max:191',
+            'admin_password' => 'required|string|min:6|max:191',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $result = $this->provisioningService->provision($payload, $request->ip());
+            $tenant = $result['tenant'];
+
+            return response()->json([
+                'success' => true,
+                'message' => "Business [{$tenant->name}] successfully provisioned!",
+                'tenant' => $tenant,
+                'login_url' => $result['login_url'],
+                'output' => $result['output'],
+            ], 201);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Toggle tenant active / suspended status.
+     */
+    public function toggleStatus(Request $request, int $id)
+    {
+        try {
+            $tenant = Tenant::on('landlord')->findOrFail($id);
+            $newStatus = $tenant->status === 'active' ? 'suspended' : 'active';
+            $tenant->status = $newStatus;
+            $tenant->save();
+
+            IdentifyTenant::clearTenantCache($tenant);
+
+            TenantActivityLog::on('landlord')->create([
+                'tenant_id' => $tenant->id,
+                'action' => 'status_changed',
+                'description' => "Tenant status changed to [{$newStatus}].",
+                'ip_address' => $request->ip(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Tenant [{$tenant->name}] is now {$newStatus}.",
+                'tenant' => $tenant,
+            ], 200);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update status: ' . $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Run Migrations across all tenant databases
-     * URL: GET /landlord/migrate-tenants
+     * Run database migrations for a specific tenant or all active tenants.
      */
-    public function migrateTenants()
+    public function migrateTenants(Request $request)
     {
+        @set_time_limit(300);
+
         try {
-            Artisan::call('tenant:migrate');
+            $tenantId = $request->input('tenant_id');
+            $query = Tenant::on('landlord')->where('status', 'active');
+            if ($tenantId) {
+                $query->where('id', $tenantId);
+            }
+
+            $tenants = $query->get();
+            if ($tenants->isEmpty()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No active tenants found to migrate.',
+                ], 404);
+            }
+
+            $logs = [];
+            foreach ($tenants as $tenant) {
+                try {
+                    $this->connectionManager->setTenant($tenant);
+                    Artisan::call('migrate', [
+                        '--database' => 'tenant',
+                        '--force' => true,
+                    ]);
+                    $logs[] = '[' . ($tenant->domain ?: $tenant->subdomain) . '] ' . trim(Artisan::output());
+                } finally {
+                    $this->connectionManager->purgeTenant();
+                }
+            }
 
             return response()->json([
                 'success' => true,
-                'message' => 'All tenant database migrations executed successfully!',
-                'output' => Artisan::output(),
+                'message' => 'Tenant database migrations executed successfully!',
+                'output' => implode("\n", $logs),
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Migration failed: ' . $e->getMessage(),

@@ -11,7 +11,7 @@ class SetSessionConfig
     public function handle($request, Closure $next)
     {
         $tenant = TenantConnectionManager::getTenant();
-        $prefix = $tenant ? 'tenant_' . $tenant->subdomain . '_' : '';
+        $prefix = $tenant ? 'tenant_' . $tenant->identifier() . '_' : '';
 
         if ($request->is('online_store') || $request->is('online_store/*')) {
             Config::set('session.path', '/online_store');

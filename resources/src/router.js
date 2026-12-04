@@ -1951,6 +1951,23 @@ const baseRoutes = [
                             )
                     },
 
+                    // Super Admin Tenant / Business Setup (main domain + super admin email only)
+                    {
+                        name: "tenant_setup",
+                        path: "tenant_setup",
+                        beforeEnter: (to, from, next) => {
+                            const user = store.getters.currentUser;
+                            if (user && user.id && !user.is_landlord_super_admin) {
+                                return next("/app/NotAuthorize");
+                            }
+                            return next();
+                        },
+                        component: () =>
+                            import(
+                                /* webpackChunkName: "tenant_setup" */ "./views/app/pages/settings/tenant_setup"
+                            )
+                    },
+
                     // Custom Fields
                     {
                         name: "custom_fields",
