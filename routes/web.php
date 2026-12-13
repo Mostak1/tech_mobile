@@ -371,15 +371,15 @@ if ($installed === true) {
 
             // Auth pages (only for guests of 'store' guard)
             Route::middleware('guest:store')->group(function () {
-                Route::get('/login', [StoreAuthController::class, 'showLogin'])->name('store.login.show');
-                Route::post('/login', [StoreAuthController::class, 'login'])->name('store.login');
+                Route::get('/store/login', [StoreAuthController::class, 'showLogin'])->name('store.login.show');
+                Route::post('/store/login', [StoreAuthController::class, 'login'])->name('store.login');
 
                 Route::get('/register', [StoreAuthController::class, 'showRegister'])->name('store.register.show');
                 Route::post('/register', [StoreAuthController::class, 'register'])->name('store.register');
             });
 
             // Logout (must be logged in on 'store')
-            Route::post('/logout', [StoreAuthController::class, 'logout'])
+            Route::post('/store/logout', [StoreAuthController::class, 'logout'])
                 ->middleware('auth:store')->name('store.logout');
         };
 
@@ -517,12 +517,33 @@ Route::group(['tenant_mode' => 'pos', 'middleware' => ['web', 'auth:web', 'Is_Ac
 
 });
 
+// Laravel 12 compatibility: define auth routes explicitly (laravel/ui optional)
+Route::get('login', function (\Illuminate\Http\Request $request) {
+    if (\App\Http\Middleware\IdentifyTenant::isStorefrontMode()) {
+        if (\Illuminate\Support\Facades\Auth::guard('store')->check()) {
+            return redirect(store_route('store.index'));
+        }
+        return app(\App\Http\Controllers\StoreAuthController::class)->showLogin($request);
+    }
+    return app(\App\Http\Controllers\Auth\LoginController::class)->showLoginForm();
+})->name('login');
+
+// 5 attempts per minute per IP — blocks credential-stuffing / brute force.
+Route::post('login', function (\Illuminate\Http\Request $request) {
+    if (\App\Http\Middleware\IdentifyTenant::isStorefrontMode()) {
+        return app(\App\Http\Controllers\StoreAuthController::class)->login($request);
+    }
+    return app(\App\Http\Controllers\Auth\LoginController::class)->login($request);
+})->middleware('throttle:5,1');
+
+Route::post('logout', function (\Illuminate\Http\Request $request) {
+    if (\App\Http\Middleware\IdentifyTenant::isStorefrontMode()) {
+        return app(\App\Http\Controllers\StoreAuthController::class)->logout($request);
+    }
+    return app(\App\Http\Controllers\Auth\LoginController::class)->logout($request);
+})->name('logout');
+
 Route::group(['tenant_mode' => 'pos'], function () {
-    // Laravel 12 compatibility: define auth routes explicitly (laravel/ui optional)
-    Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
-    // 5 attempts per minute per IP — blocks credential-stuffing / brute force.
-    Route::post('login', 'Auth\LoginController@login')->middleware('throttle:5,1');
-    Route::post('logout', 'Auth\LoginController@logout')->name('logout');
 
     // Password Reset Routes...
     Route::get('password/reset', 'Auth\\ForgotPasswordController@showLinkRequestForm')->name('password.request');

@@ -66,20 +66,20 @@ if (! function_exists('store_route')) {
 if (! function_exists('store_active_theme')) {
     /**
      * Resolve the active storefront theme slug for the current tenant/store.
+     * In multi-tenant mode, the Super Admin's tenant `store_theme` is authoritative.
      */
     function store_active_theme(?StoreSetting $settings = null): string
     {
-        $settings = $settings ?: store_settings();
-        $theme = trim((string) ($settings->active_theme ?? ''));
-
-        if ($theme === '' || $theme === 'default') {
-            $tenant = TenantConnectionManager::getTenant();
-            if ($tenant && ! empty($tenant->store_theme) && $tenant->store_theme !== 'default') {
-                $theme = trim((string) $tenant->store_theme);
+        $tenant = TenantConnectionManager::getTenant();
+        if ($tenant && ! empty($tenant->store_theme)) {
+            $theme = preg_replace('/[^a-zA-Z0-9_-]/', '', trim((string) $tenant->store_theme));
+            if ($theme !== '') {
+                return $theme;
             }
         }
 
-        $theme = preg_replace('/[^a-zA-Z0-9_-]/', '', $theme ?: 'default');
+        $settings = $settings ?: store_settings();
+        $theme = preg_replace('/[^a-zA-Z0-9_-]/', '', trim((string) ($settings->active_theme ?? 'default')));
 
         return $theme !== '' ? $theme : 'default';
     }

@@ -173,7 +173,6 @@ class SettingsApiController extends Controller
             'social_links' => 'nullable',
             'homepage_lineup' => 'nullable',
             'homepage_layout' => 'nullable|string|in:default',
-            'active_theme' => 'nullable|string|max:64',
             'home_collections' => 'nullable',
 
             'custom_css' => 'nullable|string',

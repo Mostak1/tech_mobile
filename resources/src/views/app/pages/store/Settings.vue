@@ -280,22 +280,17 @@
                   <b-form-textarea rows="2" v-model="form.seo_meta_description"/>
                 </b-form-group>
               </div>
-              <div class="col-md-6">
-                <b-form-group label="Storefront Theme / Template">
-                  <b-form-select v-model="form.active_theme" :options="themes" />
-                </b-form-group>
-              </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <b-form-group label="Meta Pixel ID (Facebook Pixel)">
                   <b-form-input v-model="form.meta_pixel_id" placeholder="e.g. 123456789012345" />
                 </b-form-group>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <b-form-group label="Google Tag Manager (GTM) ID">
                   <b-form-input v-model="form.gtm_id" placeholder="e.g. GTM-XXXXXXX" />
                 </b-form-group>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <b-form-group label="Google Analytics 4 (GA4) ID">
                   <b-form-input v-model="form.ga4_id" placeholder="e.g. G-XXXXXXXXXX" />
                 </b-form-group>
