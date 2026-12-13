@@ -11,10 +11,11 @@ class StoreSetting extends Model
         'store_name', 'logo_path', 'favicon_path',
         'primary_color', 'secondary_color', 'font_family',
         'hero_title', 'hero_subtitle', 'hero_image_path',
-        'homepage_lineup', 'homepage_layout', 'social_links',
+        'homepage_lineup', 'homepage_layout', 'active_theme', 'social_links',
         'default_warehouse_id', 'allow_overselling', 'hide_out_of_stock', 'hide_prices_for_guests', 'show_stock', 'currency_code', 'language',
         'contact_email', 'contact_phone', 'contact_address',
         'seo_meta_title', 'seo_meta_description',
+        'meta_pixel_id', 'gtm_id', 'ga4_id',
         'topbar_text_left', 'topbar_text_right', 'footer_text',
     ];
 

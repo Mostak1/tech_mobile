@@ -17,14 +17,14 @@ class Authenticate extends Middleware
     {
 
         // Handle Online Store routes
-        if ($request->is('online_store') || $request->is('online_store/*')) {
+        if (IdentifyTenant::isStorefrontMode() || $request->is('online_store') || $request->is('online_store/*')) {
             // If store expects JSON (API calls), don’t redirect — return 401
             if ($request->expectsJson()) {
                 return null;
             }
 
             // Redirect to the store login page
-            return url('/online_store/login');
+            return store_route('store.login.show');
         }
 
         // Client portal API: separate auth — never redirect to admin login; return 401

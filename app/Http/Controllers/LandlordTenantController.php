@@ -171,6 +171,8 @@ class LandlordTenantController extends Controller
         $payload = [
             'name' => $request->input('name'),
             'domain_or_subdomain' => $domainOrSubdomain,
+            'store_domain_or_subdomain' => $request->input('store_domain_or_subdomain'),
+            'store_theme' => $request->input('store_theme', 'default'),
             'database_host' => $request->input('database_host') ?: '127.0.0.1',
             'database_port' => $request->input('database_port') ?: '3306',
             'database_name' => $dbName,
@@ -186,6 +188,8 @@ class LandlordTenantController extends Controller
         $validator = Validator::make($payload, [
             'name' => 'required|string|max:255',
             'domain_or_subdomain' => 'required|string|max:255',
+            'store_domain_or_subdomain' => 'nullable|string|max:255',
+            'store_theme' => 'nullable|string|max:64',
             'database_host' => 'required|string|max:191',
             'database_port' => 'required|string|max:10',
             'database_name' => 'required|string|max:191',
@@ -218,6 +222,64 @@ class LandlordTenantController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Update a tenant's public storefront domain/subdomain and assigned theme.
+     */
+    public function updateStoreConfig(Request $request, int $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'store_domain' => 'nullable|string|max:255',
+            'store_subdomain' => 'nullable|string|max:100',
+            'store_theme' => 'nullable|string|max:64',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $tenant = Tenant::on('landlord')->findOrFail($id);
+            IdentifyTenant::clearTenantCache($tenant);
+
+            if ($request->has('store_domain')) {
+                $domain = strtolower(trim((string) $request->input('store_domain')));
+                $tenant->store_domain = $domain !== '' ? $domain : null;
+            }
+            if ($request->has('store_subdomain')) {
+                $sub = strtolower(trim((string) $request->input('store_subdomain')));
+                $tenant->store_subdomain = $sub !== '' ? $sub : null;
+            }
+            if ($request->filled('store_theme')) {
+                $tenant->store_theme = trim((string) $request->input('store_theme'));
+            }
+
+            $tenant->save();
+            IdentifyTenant::clearTenantCache($tenant);
+
+            TenantActivityLog::on('landlord')->create([
+                'tenant_id' => $tenant->id,
+                'action' => 'store_config_updated',
+                'description' => "Updated storefront config: domain=[{$tenant->store_domain}], subdomain=[{$tenant->store_subdomain}], theme=[{$tenant->store_theme}].",
+                'ip_address' => $request->ip(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Storefront configuration updated for [{$tenant->name}].",
+                'tenant' => $tenant,
+            ], 200);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update store configuration: ' . $e->getMessage(),
             ], 422);
         }
     }

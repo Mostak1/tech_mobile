@@ -33,6 +33,11 @@ class AppServiceProvider extends ServiceProvider
 
         Schema::defaultStringLength(191);
 
+        \Illuminate\Routing\Route::$validators = array_merge(
+            \Illuminate\Routing\Route::getValidators(),
+            [new \App\Routing\TenantModeValidator]
+        );
+
         /* ADD THIS LINES */
         $this->commands([
             InstallCommand::class,

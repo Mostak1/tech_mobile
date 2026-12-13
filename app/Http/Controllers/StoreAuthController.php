@@ -40,7 +40,7 @@ class StoreAuthController extends Controller
         $s = StoreSetting::first();
         $redirect = $this->safeRedirect($request);
 
-        return view('store.auth.login', compact('s', 'redirect'));
+        return store_view('auth.login', compact('s', 'redirect'), $s);
     }
 
     /** POST /store/login */
@@ -89,9 +89,9 @@ class StoreAuthController extends Controller
         $registrationEnabled = $s->registration_enabled ?? true;
         $requireInviteCode = $s->require_invite_code ?? false;
 
-        return view('store.auth.register', compact(
+        return store_view('auth.register', compact(
             's', 'redirect', 'registrationEnabled', 'requireInviteCode'
-        ));
+        ), $s);
     }
 
     /** POST /store/register */
@@ -165,7 +165,7 @@ class StoreAuthController extends Controller
         });
 
         if ($requireApproval) {
-            return redirect()->route('store.login.show', ['redirect' => $this->safeRedirect($request)])
+            return redirect(store_route('store.login.show', ['redirect' => $this->safeRedirect($request)]))
                 ->with('pending_approval', true);
         }
 
@@ -183,7 +183,7 @@ class StoreAuthController extends Controller
         $request->session()->forget('guard_store');
         $request->session()->regenerateToken();
 
-        return redirect()->route('store.login.show');
+        return redirect(store_route('store.login.show'));
     }
 
     public function getNumberOrder()

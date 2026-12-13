@@ -17,14 +17,14 @@ class AccountPagesController extends Controller
     {
         $s = StoreSetting::firstOrFail();
 
-        return view('store.account', compact('s'));
+        return store_view('account', compact('s'), $s);
     }
 
     public function orders()
     {
         $s = StoreSetting::firstOrFail();
 
-        return view('store.account_orders', compact('s'));
+        return store_view('account_orders', compact('s'), $s);
     }
 
     public function update(Request $request)

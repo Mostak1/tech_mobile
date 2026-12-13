@@ -105,6 +105,9 @@ class TenantProvisioningService
 
         $name = trim((string) ($data['name'] ?? ''));
         $hostTarget = $this->parseHostTarget((string) ($data['domain_or_subdomain'] ?? ''));
+        $storeHostRaw = trim((string) ($data['store_domain_or_subdomain'] ?? ''));
+        $storeTarget = $storeHostRaw !== '' ? $this->parseHostTarget($storeHostRaw) : ['subdomain' => null, 'domain' => null];
+        $storeTheme = trim((string) ($data['store_theme'] ?? 'default')) ?: 'default';
 
         $dbHost = trim((string) ($data['database_host'] ?? '127.0.0.1')) ?: '127.0.0.1';
         $dbPort = trim((string) ($data['database_port'] ?? '3306')) ?: '3306';
@@ -202,6 +205,9 @@ class TenantProvisioningService
             'name' => $name,
             'subdomain' => $hostTarget['subdomain'],
             'domain' => $hostTarget['domain'],
+            'store_subdomain' => $storeTarget['subdomain'],
+            'store_domain' => $storeTarget['domain'],
+            'store_theme' => $storeTheme,
             'database_name' => $dbName,
             'database_host' => $dbHost,
             'database_port' => $dbPort,

@@ -138,8 +138,24 @@
   });
 
   const subtotal = Number(rec.totals?.subtotal || 0);
+  const grandTotal = Number(rec.totals?.grand ?? subtotal);
   subEl.textContent   = fmt(subtotal);
-  grandEl.textContent = fmt(Number(rec.totals?.grand ?? subtotal));
+  grandEl.textContent = fmt(grandTotal);
+
+  if (typeof window.storeTrack === 'function' && rec.order_no) {
+    const trackKey = 'tracked_order_' + rec.order_no;
+    if (!sessionStorage.getItem(trackKey)) {
+      sessionStorage.setItem(trackKey, '1');
+      window.storeTrack('Purchase', {
+        transaction_id: String(rec.order_no),
+        value: grandTotal,
+        currency: @json($s->currency_code ?? 'USD'),
+        content_type: 'product',
+        num_items: rec.items.reduce((acc, it) => acc + Number(it.qty || 1), 0),
+        content_ids: rec.items.map(it => String(it.id || it.product_id || it.name || ''))
+      });
+    }
+  }
 
   const paymentInfo  = document.getElementById('ty-payment-info');
   const paymentIcon  = document.getElementById('ty-payment-icon');

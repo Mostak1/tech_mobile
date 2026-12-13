@@ -20,6 +20,13 @@ class IdentifyTenant
         $subdomain = $this->extractSubdomain($host);
         $adminHost = SuperAdminContext::normalizeHost(config('tenancy.admin_domain', 'pos.techseba.com'));
 
+        $setMode = function (string $mode) use ($request): void {
+            app()->instance('tenant.mode', $mode);
+            $request->attributes->set('tenant_mode', $mode);
+        };
+
+        $setMode('pos');
+
         // 1. Main / Super Admin domain runs on the primary database (unless overridden by DEFAULT_TENANT_SUBDOMAIN)
         if ($host !== '' && $host === $adminHost) {
             $defaultSubdomain = config('tenancy.default_tenant_subdomain');
@@ -33,20 +40,24 @@ class IdentifyTenant
             return $next($request);
         }
 
-        // 2. Match exact custom domain or full subdomain first (e.g. shop2.techseba.com or newshop.com)
+        // 2. Match exact custom domain (POS domain or Public Storefront domain)
         if ($host !== '') {
             $tenant = $this->findActiveTenantByDomain($host);
             if ($tenant) {
                 app(TenantConnectionManager::class)->setTenant($tenant);
+                $mode = strtolower((string) $tenant->store_domain) === strtolower($host) ? 'storefront' : 'pos';
+                $setMode($mode);
                 return $next($request);
             }
         }
 
-        // 3. Match shorthand subdomain (e.g. shop2.techseba.com -> 'shop2')
+        // 3. Match shorthand subdomain (POS subdomain or Public Storefront subdomain)
         if (! empty($subdomain)) {
             $tenant = $this->findActiveTenantBySubdomain($subdomain);
             if ($tenant) {
                 app(TenantConnectionManager::class)->setTenant($tenant);
+                $mode = strtolower((string) $tenant->store_subdomain) === strtolower($subdomain) ? 'storefront' : 'pos';
+                $setMode($mode);
                 return $next($request);
             }
         }
@@ -68,6 +79,14 @@ class IdentifyTenant
     }
 
     /**
+     * Determine if the current request arrived on a tenant's public storefront domain/subdomain.
+     */
+    public static function isStorefrontMode(): bool
+    {
+        return app()->bound('tenant.mode') && app('tenant.mode') === 'storefront';
+    }
+
+    /**
      * Clear cached tenant lookup entries when a tenant is created or updated.
      */
     public static function clearTenantCache(Tenant $tenant): void
@@ -75,13 +94,20 @@ class IdentifyTenant
         if (! empty($tenant->domain)) {
             Cache::store('file')->forget('landlord_tenant_domain_' . md5(strtolower($tenant->domain)));
         }
+        if (! empty($tenant->store_domain)) {
+            Cache::store('file')->forget('landlord_tenant_domain_' . md5(strtolower($tenant->store_domain)));
+        }
         if (! empty($tenant->subdomain)) {
             Cache::store('file')->forget('landlord_tenant_' . strtolower($tenant->subdomain));
+        }
+        if (! empty($tenant->store_subdomain)) {
+            Cache::store('file')->forget('landlord_tenant_' . strtolower($tenant->store_subdomain));
         }
     }
 
     protected function findActiveTenantByDomain(string $domain): ?Tenant
     {
+        $domain = strtolower($domain);
         $key = 'landlord_tenant_domain_' . md5($domain);
         $cached = Cache::store('file')->get($key);
         if ($cached instanceof Tenant) {
@@ -90,8 +116,11 @@ class IdentifyTenant
 
         try {
             $tenant = Tenant::on('landlord')
-                ->where('domain', $domain)
                 ->where('status', 'active')
+                ->where(function ($q) use ($domain) {
+                    $q->where('domain', $domain)
+                      ->orWhere('store_domain', $domain);
+                })
                 ->first();
 
             if ($tenant) {
@@ -115,8 +144,11 @@ class IdentifyTenant
 
         try {
             $tenant = Tenant::on('landlord')
-                ->where('subdomain', $subdomain)
                 ->where('status', 'active')
+                ->where(function ($q) use ($subdomain) {
+                    $q->where('subdomain', $subdomain)
+                      ->orWhere('store_subdomain', $subdomain);
+                })
                 ->first();
 
             if ($tenant) {

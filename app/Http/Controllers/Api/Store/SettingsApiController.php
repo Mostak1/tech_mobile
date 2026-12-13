@@ -162,6 +162,9 @@ class SettingsApiController extends Controller
 
             'seo_meta_title' => 'nullable|string|max:255',
             'seo_meta_description' => 'nullable|string|max:1000',
+            'meta_pixel_id' => 'nullable|string|max:64',
+            'gtm_id' => 'nullable|string|max:64',
+            'ga4_id' => 'nullable|string|max:64',
 
             'topbar_text_left' => 'nullable|string|max:190',
             'topbar_text_right' => 'nullable|string|max:190',
@@ -170,6 +173,7 @@ class SettingsApiController extends Controller
             'social_links' => 'nullable',
             'homepage_lineup' => 'nullable',
             'homepage_layout' => 'nullable|string|in:default',
+            'active_theme' => 'nullable|string|max:64',
             'home_collections' => 'nullable',
 
             'custom_css' => 'nullable|string',
@@ -301,6 +305,10 @@ class SettingsApiController extends Controller
         // ============================
 
         $s->fill($data)->save();
+
+        if (function_exists('clear_store_settings_cache')) {
+            clear_store_settings_cache();
+        }
 
         return response()->json($s->fresh());
     }

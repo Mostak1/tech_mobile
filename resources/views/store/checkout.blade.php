@@ -428,7 +428,7 @@
     btnSpin.classList.toggle('hidden', !loading);
   }
 
-  var THANKYOU_URL       = "{{ url('/online_store/thank-you') }}";
+  var THANKYOU_URL       = "{{ store_url('thank-you') }}";
   var CREATE_URL         = "{{ route('store.orders.store') }}";
   var PAYMENT_INTENT_URL = "{{ route('store.payment.intent') }}";
 

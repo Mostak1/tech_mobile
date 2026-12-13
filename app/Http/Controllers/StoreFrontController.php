@@ -232,7 +232,7 @@ class StoreFrontController extends Controller
             'showCategoryBar' => true,
         ];
 
-        return view('store.index', $viewData);
+        return store_view('index', $viewData, $s);
     }
 
     /**
@@ -382,7 +382,7 @@ class StoreFrontController extends Controller
         }
         $this->attachStockToProducts($products, $s->default_warehouse_id);
 
-        return view('store.shop', [
+        return store_view('shop', [
             's' => $s,
             'products' => $products,
             'categories' => $categories,
@@ -394,7 +394,7 @@ class StoreFrontController extends Controller
             'sort' => $sort,
             'collection' => $coll,
             'showCategoryBar' => true,
-        ]);
+        ], $s);
     }
  
 
@@ -402,7 +402,7 @@ class StoreFrontController extends Controller
     {
         $s = StoreSetting::first();
 
-        return view('store.contact', compact('s'));
+        return store_view('contact', compact('s'), $s);
     }
 
     /**

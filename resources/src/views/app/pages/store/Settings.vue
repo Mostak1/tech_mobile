@@ -280,6 +280,26 @@
                   <b-form-textarea rows="2" v-model="form.seo_meta_description"/>
                 </b-form-group>
               </div>
+              <div class="col-md-6">
+                <b-form-group label="Storefront Theme / Template">
+                  <b-form-select v-model="form.active_theme" :options="themes" />
+                </b-form-group>
+              </div>
+              <div class="col-md-6">
+                <b-form-group label="Meta Pixel ID (Facebook Pixel)">
+                  <b-form-input v-model="form.meta_pixel_id" placeholder="e.g. 123456789012345" />
+                </b-form-group>
+              </div>
+              <div class="col-md-6">
+                <b-form-group label="Google Tag Manager (GTM) ID">
+                  <b-form-input v-model="form.gtm_id" placeholder="e.g. GTM-XXXXXXX" />
+                </b-form-group>
+              </div>
+              <div class="col-md-6">
+                <b-form-group label="Google Analytics 4 (GA4) ID">
+                  <b-form-input v-model="form.ga4_id" placeholder="e.g. G-XXXXXXXXXX" />
+                </b-form-group>
+              </div>
             </div>
           </div>
         </b-card>
@@ -427,12 +447,16 @@ export default {
         hero_subtitle: '',
         seo_meta_title: '',
         seo_meta_description: '',
+        meta_pixel_id: '',
+        gtm_id: '',
+        ga4_id: '',
         topbar_text_left: '',
         topbar_text_right: '',
         footer_text: '',
         // Single source of truth for homepage order/visibility
         homepage_lineup: [],
         homepage_layout: 'default',
+        active_theme: 'default',
         allow_overselling: true,
         hide_out_of_stock: false,
         hide_prices_for_guests: false,
@@ -444,6 +468,10 @@ export default {
         store_slug: 'online_store',
       },
       files: {},
+      themes: [
+        { value: 'default', text: 'Default Storefront' },
+        { value: 'modern', text: 'Modern Minimal' }
+      ],
       langs: [
         { value: 'en', text: 'English' },
         { value: 'fr', text: 'Français' },
@@ -635,6 +663,7 @@ export default {
           : (this.tryParseJson(lineupRaw) || [])
 
         merged.homepage_layout = 'default'
+        merged.active_theme = (settings && settings.active_theme) ? settings.active_theme : 'default'
         merged.allow_overselling = this.normalizeBool(settings && settings.allow_overselling)
         merged.hide_out_of_stock = this.normalizeBool(settings && settings.hide_out_of_stock)
         merged.hide_prices_for_guests = this.normalizeBool(settings && settings.hide_prices_for_guests)

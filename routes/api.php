@@ -1045,6 +1045,8 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
             Route::post('tenants', [\App\Http\Controllers\LandlordTenantController::class, 'createTenant']);
             Route::patch('tenants/{id}/status', [\App\Http\Controllers\LandlordTenantController::class, 'toggleStatus'])
                 ->where('id', '[0-9]+');
+            Route::patch('tenants/{id}/store-config', [\App\Http\Controllers\LandlordTenantController::class, 'updateStoreConfig'])
+                ->where('id', '[0-9]+');
             Route::post('tenants/migrate', [\App\Http\Controllers\LandlordTenantController::class, 'migrateTenants']);
         });
 

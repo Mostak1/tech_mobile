@@ -315,8 +315,7 @@ if ($installed === true) {
 
     Route::middleware(['web', 'request.safety', 'store.enabled'])->group(function () {
 
-        Route::prefix('online_store')->group(function () {
-
+        $registerStoreRoutes = function () {
             Route::get('/lang/{locale}', function ($locale) {
                 $supported = ['en', 'fr', 'es', 'ar'];
 
@@ -345,8 +344,8 @@ if ($installed === true) {
 
             // Account pages (require login on 'store' guard)
             Route::middleware(['web', 'auth:store'])->group(function () {
-                Route::view('/checkout', 'store.checkout')->name('checkout');
-                Route::view('/thank-you', 'store.thank-you')->name('store.thankyou');
+                Route::get('/checkout', fn () => store_view('checkout'))->name('checkout');
+                Route::get('/thank-you', fn () => store_view('thank-you'))->name('store.thankyou');
 
                 Route::get('/account', [AccountPagesController::class, 'account'])->name('account');
 
@@ -357,7 +356,7 @@ if ($installed === true) {
 
                 Route::get('/account/orders/{id}', function ($id) {
                     // $s is likely shared via view composer; if not, fetch StoreSetting here
-                    return view('store.order-show', ['id' => $id]);
+                    return store_view('order-show', ['id' => $id]);
                 })->name('account.order.show');
 
                 // Customer's own orders (JSON for the account orders table)
@@ -375,14 +374,18 @@ if ($installed === true) {
 
                 Route::get('/register', [StoreAuthController::class, 'showRegister'])->name('store.register.show');
                 Route::post('/register', [StoreAuthController::class, 'register'])->name('store.register');
-
             });
 
             // Logout (must be logged in on 'store')
             Route::post('/logout', [StoreAuthController::class, 'logout'])
                 ->middleware('auth:store')->name('store.logout');
+        };
 
-        });
+        // Dedicated public storefront domains/subdomains: serve directly at root `/`
+        Route::group(['tenant_mode' => 'storefront'], $registerStoreRoutes);
+
+        // POS domains: keep `/online_store` prefix as preview/fallback
+        Route::group(['tenant_mode' => 'pos', 'prefix' => 'online_store', 'as' => 'preview.'], $registerStoreRoutes);
     });
 
 } else {
@@ -503,7 +506,7 @@ Route::get('csrf-token', function (\Illuminate\Http\Request $request) {
         ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
 })->middleware('web')->name('csrf.token');
 
-Route::group(['middleware' => ['web', 'auth:web', 'Is_Active', 'request.safety']], function () {
+Route::group(['tenant_mode' => 'pos', 'middleware' => ['web', 'auth:web', 'Is_Active', 'request.safety']], function () {
 
     Route::get('/{vue?}', function () {
             $installed = true;
@@ -512,20 +515,22 @@ Route::group(['middleware' => ['web', 'auth:web', 'Is_Active', 'request.safety']
 
 });
 
-// Laravel 12 compatibility: define auth routes explicitly (laravel/ui optional)
-Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
-// 5 attempts per minute per IP — blocks credential-stuffing / brute force.
-Route::post('login', 'Auth\LoginController@login')->middleware('throttle:5,1');
-Route::post('logout', 'Auth\LoginController@logout')->name('logout');
+Route::group(['tenant_mode' => 'pos'], function () {
+    // Laravel 12 compatibility: define auth routes explicitly (laravel/ui optional)
+    Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
+    // 5 attempts per minute per IP — blocks credential-stuffing / brute force.
+    Route::post('login', 'Auth\LoginController@login')->middleware('throttle:5,1');
+    Route::post('logout', 'Auth\LoginController@logout')->name('logout');
 
-// Password Reset Routes...
-Route::get('password/reset', 'Auth\\ForgotPasswordController@showLinkRequestForm')->name('password.request');
-// Throttle password-reset email requests to stop mailbox flooding.
-Route::post('password/email', 'Auth\\ForgotPasswordController@sendResetLinkEmail')
-    ->middleware('throttle:5,10')->name('password.email');
-Route::get('password/reset/{token}', 'Auth\\ResetPasswordController@showResetForm')->name('password.reset');
-Route::post('password/reset', 'Auth\\ResetPasswordController@reset')
-    ->middleware('throttle:5,10')->name('password.update');
+    // Password Reset Routes...
+    Route::get('password/reset', 'Auth\\ForgotPasswordController@showLinkRequestForm')->name('password.request');
+    // Throttle password-reset email requests to stop mailbox flooding.
+    Route::post('password/email', 'Auth\\ForgotPasswordController@sendResetLinkEmail')
+        ->middleware('throttle:5,10')->name('password.email');
+    Route::get('password/reset/{token}', 'Auth\\ResetPasswordController@showResetForm')->name('password.reset');
+    Route::post('password/reset', 'Auth\\ResetPasswordController@reset')
+        ->middleware('throttle:5,10')->name('password.update');
+});
 
 // Email Verification Routes...
 Route::get('email/verify', 'Auth\\VerificationController@show')->name('verification.notice');
@@ -574,5 +579,7 @@ Route::prefix('landlord')
         Route::post('/init-db', [App\Http\Controllers\LandlordTenantController::class, 'initLandlordDb']);
         Route::get('/tenants', [App\Http\Controllers\LandlordTenantController::class, 'index']);
         Route::post('/tenants/create', [App\Http\Controllers\LandlordTenantController::class, 'createTenant']);
+        Route::post('/tenants/{id}/store-config', [App\Http\Controllers\LandlordTenantController::class, 'updateStoreConfig'])
+            ->where('id', '[0-9]+');
         Route::post('/migrate-tenants', [App\Http\Controllers\LandlordTenantController::class, 'migrateTenants']);
     });

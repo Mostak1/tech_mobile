@@ -13,7 +13,7 @@
       <h1 class="section-title mt-1">{{ __('messages.MyOrders') }}</h1>
       <div class="text-fg-muted text-sm mt-1">{{ __('messages.TrackOrdersStatus') }}</div>
     </div>
-    <a href="{{ url('/online_store/account') }}" class="btn btn-outline">
+    <a href="{{ store_url('account') }}" class="btn btn-outline">
       <x-store.icon name="user" class="w-4 h-4" />{{ __('messages.Account') }}
     </a>
   </div>
@@ -106,8 +106,8 @@
     });
 
     const urls = [
-      '/online_store/my/orders?' + params.toString(),
-      '/online_store/orders?' + params.toString()
+      @json(store_url('my/orders')) + '?' + params.toString(),
+      @json(store_url('orders')) + '?' + params.toString()
     ];
 
     for (const u of urls) {

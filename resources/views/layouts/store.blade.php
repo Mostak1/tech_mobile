@@ -28,11 +28,11 @@
 
   $client = Auth::guard('store')->user();
 
-  $accountUrl   = url('/online_store/account');
-  $ordersUrl    = url('/online_store/account/orders');
-  $logoutUrl    = url('/online_store/logout');
-  $loginUrl     = url('/online_store/login');
-  $registerUrl  = url('/online_store/register');
+  $accountUrl   = store_url('account');
+  $ordersUrl    = store_url('account/orders');
+  $logoutUrl    = store_url('logout');
+  $loginUrl     = store_url('login');
+  $registerUrl  = store_url('register');
 
   $displayName = $client ? ($client->username ?: ($client->email ?? __('messages.Account'))) : '';
   $initial     = $client ? Str::upper(Str::substr($displayName, 0, 1)) : '';
@@ -124,8 +124,10 @@
 
     {!! $s->custom_css ?? '' !!}
   </style>
+  @include('store.partials.tracking-head')
 </head>
 <body x-data class="bg-bg-base text-fg-primary antialiased min-h-screen flex flex-col">
+  @include('store.partials.tracking-body')
 
   {{-- Page loader --}}
   <div id="page-loader" x-data="pageLoader()"

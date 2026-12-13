@@ -13,7 +13,10 @@ class SetSessionConfig
         $tenant = TenantConnectionManager::getTenant();
         $prefix = $tenant ? 'tenant_' . $tenant->identifier() . '_' : '';
 
-        if ($request->is('online_store') || $request->is('online_store/*')) {
+        if (IdentifyTenant::isStorefrontMode()) {
+            Config::set('session.path', '/');
+            Config::set('session.cookie', $prefix . 'store_session');
+        } elseif ($request->is('online_store') || $request->is('online_store/*')) {
             Config::set('session.path', '/online_store');
             Config::set('session.cookie', $prefix . 'store_session');
         } else {
