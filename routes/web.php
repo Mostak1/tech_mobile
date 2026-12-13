@@ -334,6 +334,8 @@ if ($installed === true) {
             Route::get('/', [StoreFrontController::class, 'index'])->name('store.index');
             Route::get('/shop', [StoreFrontController::class, 'shop'])->name('store.shop');
             Route::get('/contact', [StoreFrontController::class, 'contact'])->name('store.contact');
+            Route::get('/robots.txt', [StoreFrontController::class, 'robots'])->name('store.robots');
+            Route::get('/sitemap.xml', [StoreFrontController::class, 'sitemap'])->name('store.sitemap');
             Route::post('/store/orders', [CheckoutController::class, 'store'])->name('store.orders.store');
             Route::post('/store/payment-intent', [CheckoutController::class, 'createPaymentIntent'])->name('store.payment.intent');
             Route::get('/collections/{slug}', [StoreFrontController::class, 'collection'])->name('store.collection.show');

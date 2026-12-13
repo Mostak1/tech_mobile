@@ -63,4 +63,9 @@
       }
     } catch (e) {}
   };
+
+  window.addEventListener('cart:add-item', function (e) {
+    if (e && e.detail && e.detail.tracked) return;
+    window.storeTrack('AddToCart', { content_type: 'product' });
+  });
 </script>

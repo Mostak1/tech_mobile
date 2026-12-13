@@ -563,4 +563,52 @@ class StoreFrontController extends Controller
 
         return response()->json($products);
     }
+
+    /**
+     * Serve domain-aware robots.txt for the active storefront.
+     */
+    public function robots()
+    {
+        $sitemapUrl = store_url('sitemap.xml');
+        $content = "User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /account\nDisallow: /login\nDisallow: /register\n\nSitemap: {$sitemapUrl}\n";
+
+        return response($content, 200)->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /**
+     * Serve domain-aware XML sitemap for the active storefront.
+     */
+    public function sitemap()
+    {
+        $urls = [
+            ['loc' => store_url(''), 'priority' => '1.0'],
+            ['loc' => store_url('shop'), 'priority' => '0.9'],
+            ['loc' => store_url('contact'), 'priority' => '0.6'],
+        ];
+
+        $collections = Collection::query()->select(['slug', 'updated_at'])->get();
+        foreach ($collections as $col) {
+            if (! empty($col->slug)) {
+                $urls[] = [
+                    'loc' => store_url('collections/' . $col->slug),
+                    'lastmod' => optional($col->updated_at)->toAtomString(),
+                    'priority' => '0.8',
+                ];
+            }
+        }
+
+        $xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
+        foreach ($urls as $u) {
+            $xml[] = '<url>';
+            $xml[] = '<loc>' . e($u['loc']) . '</loc>';
+            if (! empty($u['lastmod'])) {
+                $xml[] = '<lastmod>' . e($u['lastmod']) . '</lastmod>';
+            }
+            $xml[] = '<priority>' . e($u['priority']) . '</priority>';
+            $xml[] = '</url>';
+        }
+        $xml[] = '</urlset>';
+
+        return response(implode("\n", $xml), 200)->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
 }

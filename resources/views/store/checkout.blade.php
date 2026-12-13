@@ -563,6 +563,19 @@
   }
 
   render();
+
+  (function trackCheckout() {
+    if (typeof window.storeTrack !== 'function') return;
+    var c = getCart();
+    if (!c.items || !c.items.length) return;
+    window.storeTrack('InitiateCheckout', {
+      value: Number(c.grand || c.subtotal || 0),
+      currency: @json($s->currency_code ?? 'USD'),
+      content_type: 'product',
+      num_items: c.items.reduce(function(acc, it){ return acc + Number(it.qty || 1); }, 0),
+      content_ids: c.items.map(function(it){ return String(it.product_id || it.id || ''); })
+    });
+  })();
 })();
 </script>
 @endsection

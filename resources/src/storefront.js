@@ -154,7 +154,17 @@ window.fmtMoney = fmtMoney;
         c.items.push(row);
       }
       save(calc(c));
-      window.dispatchEvent(new CustomEvent('cart:add-item'));
+      window.dispatchEvent(new CustomEvent('cart:add-item', { detail: { item, qty: requested, tracked: true } }));
+      if (typeof window.storeTrack === 'function') {
+        window.storeTrack('AddToCart', {
+          content_ids: [String(item.product_id || item.id || '')],
+          content_name: String(item.name || ''),
+          content_type: 'product',
+          value: (Number(item.price) || 0) * requested,
+          currency: c.currency || 'USD',
+          num_items: requested
+        });
+      }
       return c;
     },
     setQty(id, q) {
