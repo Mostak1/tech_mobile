@@ -63,22 +63,141 @@
         <p class="mb-0"><strong>Admin Email:</strong> {{ provisionedResult.tenant.admin_email }}</p>
       </b-alert>
 
-      <!-- Create New Business / Tenant Form -->
-      <b-card class="mb-4">
+      <!-- Registered Businesses List -->
+      <b-card>
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
           <div>
-            <h4 class="mb-1">
-              <lucide-icon name="building" class="mr-1" />
-              Setup New Business (cPanel Domain &amp; Database)
-            </h4>
-            <p class="text-muted small mb-0">
-              First create the domain/subdomain and blank MySQL database + user in cPanel, then enter those details below to install a fresh blank POS system.
-            </p>
+            <h5 class="mb-1">
+              <lucide-icon name="globe" class="mr-1" />
+              Provisioned Businesses ({{ tenants.length }})
+            </h5>
+            <b-badge variant="info" class="px-2 py-1">
+              Super Admin: {{ adminEmail }} @ {{ adminDomain }}
+            </b-badge>
           </div>
-          <b-badge variant="info" class="px-3 py-2">
-            Super Admin: {{ adminEmail }} @ {{ adminDomain }}
-          </b-badge>
+          <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0">
+            <b-button
+              variant="primary"
+              size="sm"
+              class="mr-2"
+              :disabled="!initialized"
+              @click="openCreateModal"
+            >
+              <lucide-icon name="plus" size="15" class="mr-1" />
+              Setup New Business
+            </b-button>
+            <b-button variant="outline-secondary" size="sm" class="mr-2" :disabled="refreshing" @click="fetchStatus">
+              <lucide-icon name="refresh-cw" size="15" class="mr-1" />
+              Refresh
+            </b-button>
+            <b-button
+              v-if="tenants.length > 0"
+              variant="outline-primary"
+              size="sm"
+              :disabled="migratingAll"
+              @click="migrateTenants(null)"
+            >
+              <lucide-icon name="server" size="15" class="mr-1" />
+              {{ migratingAll ? 'Migrating...' : 'Migrate All Active' }}
+            </b-button>
+          </div>
         </div>
+
+        <div v-if="tenants.length === 0" class="text-center text-muted py-4">
+          No tenant businesses provisioned yet.
+        </div>
+
+        <div v-else class="table-responsive">
+          <table class="table table-hover table-bordered mb-0">
+            <thead class="thead-light">
+              <tr>
+                <th>#</th>
+                <th>Business Name</th>
+                <th>POS Domain</th>
+                <th>Public Store Domain</th>
+                <th>Theme</th>
+                <th>Database</th>
+                <th>Admin Email</th>
+                <th>Status</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="tenant in tenants" :key="tenant.id">
+                <td>{{ tenant.id }}</td>
+                <td class="font-weight-bold">{{ tenant.name }}</td>
+                <td>
+                  <a :href="formatTenantUrl(tenant)" target="_blank" rel="noopener noreferrer">
+                    {{ tenant.domain || tenant.subdomain }}
+                  </a>
+                </td>
+                <td>
+                  <a
+                    v-if="tenant.store_domain || tenant.store_subdomain"
+                    :href="formatStoreUrl(tenant)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ tenant.store_domain || tenant.store_subdomain }}
+                  </a>
+                  <span v-else class="text-muted small">Not set</span>
+                </td>
+                <td>
+                  <b-badge variant="light" class="text-uppercase">
+                    {{ tenant.store_theme || 'default' }}
+                  </b-badge>
+                </td>
+                <td><code>{{ tenant.database_name }}</code></td>
+                <td>{{ tenant.admin_email || '—' }}</td>
+                <td>
+                  <b-badge :variant="tenant.status === 'active' ? 'success' : 'warning'">
+                    {{ tenant.status }}
+                  </b-badge>
+                </td>
+                <td class="text-right text-nowrap">
+                  <b-button
+                    size="sm"
+                    variant="outline-info"
+                    class="mr-1"
+                    :disabled="busyTenantId === tenant.id"
+                    @click="openEditModal(tenant)"
+                  >
+                    Edit
+                  </b-button>
+                  <b-button
+                    size="sm"
+                    :variant="tenant.status === 'active' ? 'outline-warning' : 'outline-success'"
+                    class="mr-1"
+                    :disabled="busyTenantId === tenant.id"
+                    @click="toggleStatus(tenant)"
+                  >
+                    {{ tenant.status === 'active' ? 'Suspend' : 'Activate' }}
+                  </b-button>
+                  <b-button
+                    size="sm"
+                    variant="outline-primary"
+                    :disabled="busyTenantId === tenant.id || tenant.status !== 'active'"
+                    @click="migrateTenants(tenant.id)"
+                  >
+                    Migrate
+                  </b-button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </b-card>
+
+      <!-- Create New Business / Tenant Modal -->
+      <b-modal
+        id="create-tenant-modal"
+        size="lg"
+        title="Setup New Business (cPanel Domain & Database)"
+        hide-footer
+      >
+        <p class="text-muted small mb-3">
+          First create the domain/subdomain and blank MySQL database + user in cPanel, then enter those details below to install a fresh blank POS + Storefront system.
+        </p>
 
         <b-form @submit.prevent="submitTenant">
           <b-row>
@@ -95,15 +214,41 @@
 
             <b-col md="6">
               <b-form-group
-                label="Domain or Subdomain *"
+                label="POS / Admin Domain or Subdomain *"
                 label-for="tenant-domain"
-                description="Full domain (e.g. shop2.techseba.com or clientdomain.com) or subdomain prefix (e.g. shop2). Point its cPanel Document Root to this app's public/ folder."
+                description="e.g. pos-shop2.techseba.com or pos.client.com"
               >
                 <b-form-input
                   id="tenant-domain"
                   v-model.trim="form.domain_or_subdomain"
                   required
-                  placeholder="e.g. shop2.techseba.com"
+                  placeholder="e.g. pos-shop2.techseba.com"
+                />
+              </b-form-group>
+            </b-col>
+          </b-row>
+
+          <b-row>
+            <b-col md="6">
+              <b-form-group
+                label="Public Storefront Domain or Subdomain (Optional)"
+                label-for="tenant-store-domain"
+                description="e.g. clientshop.com or shop2.techseba.com"
+              >
+                <b-form-input
+                  id="tenant-store-domain"
+                  v-model.trim="form.store_domain_or_subdomain"
+                  placeholder="e.g. clientshop.com"
+                />
+              </b-form-group>
+            </b-col>
+
+            <b-col md="6">
+              <b-form-group label="Storefront Theme / Template" label-for="tenant-store-theme">
+                <b-form-select
+                  id="tenant-store-theme"
+                  v-model="form.store_theme"
+                  :options="themeOptions"
                 />
               </b-form-group>
             </b-col>
@@ -226,99 +371,72 @@
             </b-col>
           </b-row>
 
-          <div class="mt-3">
+          <div class="d-flex justify-content-end mt-3">
+            <b-button variant="outline-secondary" type="button" class="mr-2" @click="$bvModal.hide('create-tenant-modal')">
+              Cancel
+            </b-button>
             <b-button type="submit" variant="primary" :disabled="submitting || !initialized">
               <lucide-icon name="plus" size="16" class="mr-1" />
-              {{ submitting ? 'Setting up blank project (migrating & seeding)...' : 'Create & Setup Blank Business' }}
+              {{ submitting ? 'Setting up blank project...' : 'Create & Setup Business' }}
             </b-button>
           </div>
         </b-form>
-      </b-card>
+      </b-modal>
 
-      <!-- Registered Businesses List -->
-      <b-card>
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-          <h5 class="mb-0">
-            <lucide-icon name="globe" class="mr-1" />
-            Provisioned Businesses ({{ tenants.length }})
-          </h5>
-          <div class="d-flex flex-wrap">
-            <b-button variant="outline-secondary" size="sm" class="mr-2" :disabled="refreshing" @click="fetchStatus">
-              <lucide-icon name="refresh-cw" size="15" class="mr-1" />
-              Refresh
+      <!-- Edit Storefront Domain & Theme Modal -->
+      <b-modal
+        id="edit-tenant-modal"
+        title="Edit Public Storefront & Theme"
+        hide-footer
+      >
+        <b-form @submit.prevent="submitEditTenant">
+          <div class="mb-3 p-2 bg-light rounded small">
+            <div><strong>Business:</strong> {{ editForm.name }}</div>
+            <div><strong>POS Domain:</strong> {{ editForm.pos_host }}</div>
+          </div>
+
+          <b-form-group
+            label="Public Store Custom Domain"
+            label-for="edit-store-domain"
+            description="Full custom domain (e.g. clientshop.com). Leave blank if using subdomain."
+          >
+            <b-form-input
+              id="edit-store-domain"
+              v-model.trim="editForm.store_domain"
+              placeholder="e.g. clientshop.com"
+            />
+          </b-form-group>
+
+          <b-form-group
+            label="Public Store Subdomain"
+            label-for="edit-store-subdomain"
+            description="Subdomain prefix (e.g. shop-client). Leave blank if using custom domain."
+          >
+            <b-form-input
+              id="edit-store-subdomain"
+              v-model.trim="editForm.store_subdomain"
+              placeholder="e.g. shop-client"
+            />
+          </b-form-group>
+
+          <b-form-group label="Assigned Storefront Theme" label-for="edit-store-theme">
+            <b-form-select
+              id="edit-store-theme"
+              v-model="editForm.store_theme"
+              :options="themeOptions"
+            />
+          </b-form-group>
+
+          <div class="d-flex justify-content-end mt-3">
+            <b-button variant="outline-secondary" type="button" class="mr-2" @click="$bvModal.hide('edit-tenant-modal')">
+              Cancel
             </b-button>
-            <b-button
-              v-if="tenants.length > 0"
-              variant="outline-primary"
-              size="sm"
-              :disabled="migratingAll"
-              @click="migrateTenants(null)"
-            >
-              <lucide-icon name="server" size="15" class="mr-1" />
-              {{ migratingAll ? 'Migrating...' : 'Migrate All Active' }}
+            <b-button type="submit" variant="primary" :disabled="savingEdit">
+              {{ savingEdit ? 'Saving...' : 'Save Changes' }}
             </b-button>
           </div>
-        </div>
-
-        <div v-if="tenants.length === 0" class="text-center text-muted py-4">
-          No tenant businesses provisioned yet.
-        </div>
-
-        <div v-else class="table-responsive">
-          <table class="table table-hover table-bordered mb-0">
-            <thead class="thead-light">
-              <tr>
-                <th>#</th>
-                <th>Business Name</th>
-                <th>Domain / Subdomain</th>
-                <th>Database</th>
-                <th>DB User</th>
-                <th>Admin Email</th>
-                <th>Status</th>
-                <th class="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="tenant in tenants" :key="tenant.id">
-                <td>{{ tenant.id }}</td>
-                <td class="font-weight-bold">{{ tenant.name }}</td>
-                <td>
-                  <a :href="formatTenantUrl(tenant)" target="_blank" rel="noopener noreferrer">
-                    {{ tenant.domain || tenant.subdomain }}
-                  </a>
-                </td>
-                <td><code>{{ tenant.database_name }}</code></td>
-                <td><code>{{ tenant.database_username }}</code></td>
-                <td>{{ tenant.admin_email || '—' }}</td>
-                <td>
-                  <b-badge :variant="tenant.status === 'active' ? 'success' : 'warning'">
-                    {{ tenant.status }}
-                  </b-badge>
-                </td>
-                <td class="text-right text-nowrap">
-                  <b-button
-                    size="sm"
-                    :variant="tenant.status === 'active' ? 'outline-warning' : 'outline-success'"
-                    class="mr-1"
-                    :disabled="busyTenantId === tenant.id"
-                    @click="toggleStatus(tenant)"
-                  >
-                    {{ tenant.status === 'active' ? 'Suspend' : 'Activate' }}
-                  </b-button>
-                  <b-button
-                    size="sm"
-                    variant="outline-primary"
-                    :disabled="busyTenantId === tenant.id || tenant.status !== 'active'"
-                    @click="migrateTenants(tenant.id)"
-                  >
-                    Migrate
-                  </b-button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </b-card>
+        </b-form>
+      </b-modal>
     </div>
   </div>
 </template>
@@ -347,10 +465,17 @@ export default {
       busyTenantId: null,
       showDbPass: false,
       showAdminPass: false,
+      savingEdit: false,
       provisionedResult: null,
+      themeOptions: [
+        { value: 'default', text: 'Default Storefront' },
+        { value: 'modern', text: 'Modern Minimal' },
+      ],
       form: {
         name: '',
         domain_or_subdomain: '',
+        store_domain_or_subdomain: '',
+        store_theme: 'default',
         database_host: '127.0.0.1',
         database_port: '3306',
         database_name: '',
@@ -359,6 +484,14 @@ export default {
         admin_name: 'Admin',
         admin_email: '',
         admin_password: '',
+      },
+      editForm: {
+        id: null,
+        name: '',
+        pos_host: '',
+        store_domain: '',
+        store_subdomain: '',
+        store_theme: 'default',
       },
     };
   },
@@ -435,6 +568,21 @@ export default {
           this.testingDb = false;
         });
     },
+    openCreateModal() {
+      this.resetForm();
+      this.$bvModal.show('create-tenant-modal');
+    },
+    openEditModal(tenant) {
+      this.editForm = {
+        id: tenant.id,
+        name: tenant.name,
+        pos_host: tenant.domain || tenant.subdomain || '',
+        store_domain: tenant.store_domain || '',
+        store_subdomain: tenant.store_subdomain || '',
+        store_theme: tenant.store_theme || 'default',
+      };
+      this.$bvModal.show('edit-tenant-modal');
+    },
     submitTenant() {
       this.submitting = true;
       this.provisionedResult = null;
@@ -444,6 +592,7 @@ export default {
           this.provisionedResult = res.data;
           this.makeToast('success', res.data.message || 'Tenant created successfully!', 'Success');
           this.resetForm();
+          this.$bvModal.hide('create-tenant-modal');
           this.fetchStatus();
         })
         .catch((err) => {
@@ -451,6 +600,27 @@ export default {
         })
         .finally(() => {
           this.submitting = false;
+        });
+    },
+    submitEditTenant() {
+      if (!this.editForm.id) return;
+      this.savingEdit = true;
+      axios
+        .patch(`landlord/tenants/${this.editForm.id}/store-config`, {
+          store_domain: this.editForm.store_domain || null,
+          store_subdomain: this.editForm.store_subdomain || null,
+          store_theme: this.editForm.store_theme || 'default',
+        })
+        .then((res) => {
+          this.makeToast('success', res.data.message || 'Storefront updated.', 'Success');
+          this.$bvModal.hide('edit-tenant-modal');
+          this.fetchStatus();
+        })
+        .catch((err) => {
+          this.makeToast('danger', this.extractError(err), 'Update Failed');
+        })
+        .finally(() => {
+          this.savingEdit = false;
         });
     },
     toggleStatus(tenant) {
@@ -498,11 +668,23 @@ export default {
       }
       return `https://${tenant.subdomain}.${parts.join('.')}`;
     },
+    formatStoreUrl(tenant) {
+      if (tenant.store_domain) {
+        return `https://${tenant.store_domain}`;
+      }
+      const parts = (this.adminDomain || 'pos.techseba.com').split('.');
+      if (parts.length >= 3) {
+        parts.shift();
+      }
+      return `https://${tenant.store_subdomain}.${parts.join('.')}`;
+    },
     resetForm() {
       this.dbTestStatus = null;
       this.form = {
         name: '',
         domain_or_subdomain: '',
+        store_domain_or_subdomain: '',
+        store_theme: 'default',
         database_host: '127.0.0.1',
         database_port: '3306',
         database_name: '',
