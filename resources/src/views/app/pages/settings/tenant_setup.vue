@@ -470,6 +470,7 @@ export default {
       themeOptions: [
         { value: 'default', text: 'Default Storefront' },
         { value: 'modern', text: 'Modern Minimal' },
+        { value: 'ghorerbazar', text: 'Ghorer Bazar (Organic / Grocery)' },
       ],
       form: {
         name: '',

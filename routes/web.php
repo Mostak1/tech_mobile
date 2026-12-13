@@ -333,6 +333,7 @@ if ($installed === true) {
 
             Route::get('/', [StoreFrontController::class, 'index'])->name('store.index');
             Route::get('/shop', [StoreFrontController::class, 'shop'])->name('store.shop');
+            Route::get('/product/{id}', [StoreFrontController::class, 'product'])->where('id', '[0-9]+')->name('store.product.show');
             Route::get('/contact', [StoreFrontController::class, 'contact'])->name('store.contact');
             Route::get('/robots.txt', [StoreFrontController::class, 'robots'])->name('store.robots');
             Route::get('/sitemap.xml', [StoreFrontController::class, 'sitemap'])->name('store.sitemap');

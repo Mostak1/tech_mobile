@@ -398,6 +398,45 @@ class StoreFrontController extends Controller
     }
  
 
+    public function product(int $id)
+    {
+        $s = StoreSetting::firstOrFail();
+
+        $product = Product::query()
+            ->with([
+                'category',
+                'brand',
+                'images' => fn ($q) => $q->orderBy('sort_order')->orderBy('id'),
+                'variants' => fn ($q) => $q->orderBy('id'),
+            ])
+            ->where('id', $id)
+            ->where('is_active', 1)
+            ->where('hide_from_online_store', 0)
+            ->firstOrFail();
+
+        $this->attachStockToProducts(collect([$product]), $s->default_warehouse_id);
+
+        $related = Product::query()
+            ->with([
+                'images' => fn ($q) => $q->orderBy('sort_order')->orderBy('id'),
+                'variants' => fn ($q) => $q->orderBy('id'),
+            ])
+            ->where('id', '!=', $product->id)
+            ->where('is_active', 1)
+            ->where('hide_from_online_store', 0)
+            ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
+            ->take(5)
+            ->get();
+
+        $this->attachStockToProducts($related, $s->default_warehouse_id);
+
+        return store_view('product', [
+            's' => $s,
+            'product' => $product,
+            'related' => $related,
+        ], $s);
+    }
+
     public function contact()
     {
         $s = StoreSetting::first();

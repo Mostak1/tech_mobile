@@ -63,6 +63,13 @@ class MultiDomainStorefrontTest extends TestCase
         $shopView = store_view('shop', [], $modern);
         $this->assertSame('store.shop', $shopView->name());
 
+        // Ghorer Bazar theme resolves all core storefront views
+        $gb = new StoreSetting(['active_theme' => 'ghorerbazar']);
+        $this->assertSame('themes.ghorerbazar.index', store_view('index', [], $gb)->name());
+        $this->assertSame('themes.ghorerbazar.shop', store_view('shop', [], $gb)->name());
+        $this->assertSame('themes.ghorerbazar.product', store_view('product', [], $gb)->name());
+        $this->assertSame('themes.ghorerbazar.checkout', store_view('checkout', [], $gb)->name());
+
         // Default theme resolves to store.index
         $default = new StoreSetting(['active_theme' => 'default']);
         $defaultView = store_view('index', [], $default);
