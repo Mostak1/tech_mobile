@@ -54,6 +54,7 @@
       --gb-dark: {{ $s->secondary_color ?: '#0D2B30' }};
       --gb-bg: #F7F7F7;
     }
+    [x-cloak] { display: none !important; }
     body {
       background-color: var(--gb-bg) !important;
       color: #1F2937 !important;
