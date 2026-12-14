@@ -16,6 +16,9 @@ class StoreSetting extends Model
         'contact_email', 'contact_phone', 'contact_address',
         'seo_meta_title', 'seo_meta_description',
         'meta_pixel_id', 'gtm_id', 'ga4_id',
+        'meta_capi_token', 'meta_capi_test_code', 'google_site_verification',
+        'shipping_default_charge', 'shipping_district_charges',
+        'whatsapp_message', 'contact_hours', 'contact_map_url',
         'topbar_text_left', 'topbar_text_right', 'footer_text',
     ];
 
@@ -30,5 +33,7 @@ class StoreSetting extends Model
         'show_stock' => 'boolean',
         'homepage_lineup' => 'array',
         'social_links' => 'array',
+        'shipping_district_charges' => 'array',
+        'shipping_default_charge' => 'float',
     ];
 }

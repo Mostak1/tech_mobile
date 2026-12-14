@@ -165,6 +165,14 @@ class SettingsApiController extends Controller
             'meta_pixel_id' => 'nullable|string|max:64',
             'gtm_id' => 'nullable|string|max:64',
             'ga4_id' => 'nullable|string|max:64',
+            'meta_capi_token' => 'nullable|string|max:1000',
+            'meta_capi_test_code' => 'nullable|string|max:64',
+            'google_site_verification' => 'nullable|string|max:128',
+            'shipping_default_charge' => 'nullable|numeric|min:0',
+            'shipping_district_charges' => 'nullable',
+            'whatsapp_message' => 'nullable|string|max:255',
+            'contact_hours' => 'nullable|string|max:190',
+            'contact_map_url' => 'nullable|string|max:1000',
 
             'topbar_text_left' => 'nullable|string|max:190',
             'topbar_text_right' => 'nullable|string|max:190',
@@ -185,7 +193,7 @@ class SettingsApiController extends Controller
         ]);
 
         // --- Decode JSON fields ---
-        foreach (['social_links', 'homepage_lineup', 'home_collections'] as $key) {
+        foreach (['social_links', 'homepage_lineup', 'home_collections', 'shipping_district_charges'] as $key) {
             if (array_key_exists($key, $data) && is_string($data[$key])) {
                 $decoded = json_decode($data[$key], true);
                 if (json_last_error() === JSON_ERROR_NONE) {

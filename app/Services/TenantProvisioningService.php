@@ -188,6 +188,14 @@ class TenantProvisioningService
             ]);
             $artisanOutput[] = trim(Artisan::output());
 
+            // 2b. Seed default e-commerce CMS pages, blogs, banners, and demo coupon
+            Artisan::call('db:seed', [
+                '--database' => 'tenant',
+                '--class' => 'Database\\Seeders\\EcommerceCmsDemoSeeder',
+                '--force' => true,
+            ]);
+            $artisanOutput[] = trim(Artisan::output());
+
             // 3. Ensure Passport encryption keys exist and create OAuth clients in tenant DB
             $this->ensurePassportClients($loginUrl);
 

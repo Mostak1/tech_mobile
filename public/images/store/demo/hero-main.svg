@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#153d32"/>
+      <stop offset="100%" stop-color="#0d2b30"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="460" fill="url(#bg)"/>
+  <circle cx="980" cy="230" r="190" fill="#f27b21" opacity="0.18"/>
+  <circle cx="1040" cy="180" r="120" fill="#f27b21" opacity="0.25"/>
+  <rect x="70" y="95" width="150" height="32" rx="16" fill="#f27b21"/>
+  <text x="145" y="116" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">100% AUTHENTIC</text>
+  <text x="70" y="185" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="800" fill="#ffffff">Pure &amp; Fresh Essentials</text>
+  <text x="70" y="238" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="800" fill="#f27b21">Delivered To Your Door</text>
+  <text x="70" y="292" font-family="Inter, Arial, sans-serif" font-size="18" fill="#d1d5db">Handpicked quality products with fast Cash on Delivery across Bangladesh.</text>
+</svg>

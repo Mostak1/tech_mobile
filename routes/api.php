@@ -78,6 +78,37 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
 
     Route::get('/admin/store/settings', [SettingsApiController::class, 'show']);
     Route::post('/admin/store/settings', [SettingsApiController::class, 'update']);
+
+    // E-Commerce CMS Admin APIs (permission: ecommerce_cms_manage)
+    Route::prefix('/admin/store/cms')->group(function () {
+        Route::get('pages', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'pagesIndex']);
+        Route::post('pages', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'pagesStore']);
+        Route::put('pages/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'pagesUpdate']);
+        Route::delete('pages/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'pagesDestroy']);
+
+        Route::get('blog-categories', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogCategoriesIndex']);
+        Route::post('blog-categories', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogCategoriesStore']);
+        Route::put('blog-categories/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogCategoriesUpdate']);
+        Route::delete('blog-categories/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogCategoriesDestroy']);
+
+        Route::get('blogs', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogsIndex']);
+        Route::post('blogs', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogsStore']);
+        Route::post('blogs/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogsUpdate']);
+        Route::delete('blogs/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogsDestroy']);
+
+        Route::get('coupons', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'couponsIndex']);
+        Route::post('coupons', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'couponsStore']);
+        Route::put('coupons/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'couponsUpdate']);
+        Route::delete('coupons/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'couponsDestroy']);
+
+        Route::get('reviews', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'reviewsIndex']);
+        Route::patch('reviews/{id}/toggle', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'reviewsToggleApprove']);
+        Route::delete('reviews/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'reviewsDestroy']);
+
+        Route::get('meta-logs', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'metaLogsIndex']);
+        Route::post('seed-demo', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'seedDemo']);
+    });
+
     Route::get('/settings/calendar', [SettingsApiController::class, 'showCalendar']);
     Route::patch('/settings/calendar', [SettingsApiController::class, 'updateCalendar']);
 
@@ -1134,6 +1165,13 @@ Route::prefix('v1')->middleware(['throttle:120,1'])->group(function () {
     Route::get('locations/districts', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getDistricts']);
     Route::get('locations/districts/{district_id}/upazilas', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getUpazilasByDistrict']);
 
+    Route::get('products/{slug}/reviews', [\App\Http\Controllers\Api\V1\StorefrontV1ReviewController::class, 'index']);
+    Route::get('invoices/{slug}', [\App\Http\Controllers\Api\V1\StorefrontV1InvoiceController::class, 'show'])
+        ->where('slug', '[A-Za-z0-9]{40}');
+
+    Route::post('coupons/apply', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'applyCoupon'])
+        ->middleware('throttle:60,1');
+
     Route::post('checkout', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'checkout'])
         ->middleware('throttle:60,1');
 
@@ -1145,8 +1183,19 @@ Route::prefix('v1')->middleware(['throttle:120,1'])->group(function () {
     Route::middleware('auth:api')->group(function () {
         Route::get('auth/me', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'user']);
         Route::post('auth/logout', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'logout']);
+        Route::post('products/{slug}/reviews', [\App\Http\Controllers\Api\V1\StorefrontV1ReviewController::class, 'store']);
         Route::get('orders', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'listOrders']);
         Route::get('orders/{order_id}', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getOrder']);
+
+        Route::prefix('customer-addresses')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'listAddresses']);
+            Route::post('/', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'storeAddress']);
+            Route::get('/{id}', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'showAddress'])->where('id', '[0-9]+');
+            Route::put('/{id}', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'updateAddress'])->where('id', '[0-9]+');
+            Route::delete('/{id}', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'destroyAddress'])->where('id', '[0-9]+');
+            Route::post('/{id}/set-default-shipping', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'setDefaultShippingAddress'])->where('id', '[0-9]+');
+            Route::post('/{id}/set-default-billing', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'setDefaultBillingAddress'])->where('id', '[0-9]+');
+        });
     });
 });
 

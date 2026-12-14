@@ -106,8 +106,8 @@ class StorefrontV1ThemeService
             $activeId = 'theme-a';
         }
 
-        $logoUrl = $this->assetUrl($s->logo_path);
-        $faviconUrl = $this->assetUrl($s->favicon_path);
+        $logoUrl = $this->assetUrl($s->logo_path) ?: asset('images/logo-default.png');
+        $faviconUrl = $this->assetUrl($s->favicon_path) ?: asset('images/favicon.ico');
 
         $activeTheme = self::THEMES[$activeId];
         $activeTheme['logo_url'] = $logoUrl;
@@ -132,13 +132,14 @@ class StorefrontV1ThemeService
             'link' => (string) ($b->link ?? '/shop'),
         ])->values()->all();
 
-        if (empty($mainBanners) && ! empty($s->hero_image_path)) {
+        if (empty($mainBanners)) {
+            $heroImg = ! empty($s->hero_image_path) ? $s->hero_image_path : 'images/store/demo/hero-main.svg';
             $mainBanners[] = [
-                'image_path' => (string) $s->hero_image_path,
-                'image_url' => $this->assetUrl($s->hero_image_path),
-                'title' => (string) ($s->hero_title ?? ''),
-                'subtitle' => (string) ($s->hero_subtitle ?? ''),
-                'badge' => '',
+                'image_path' => (string) $heroImg,
+                'image_url' => $this->assetUrl($heroImg),
+                'title' => (string) ($s->hero_title ?: 'Pure & Fresh Essentials'),
+                'subtitle' => (string) ($s->hero_subtitle ?: 'Handpicked quality products delivered directly to your doorstep.'),
+                'badge' => '100% Authentic',
                 'link' => '/shop',
             ];
         }
@@ -151,6 +152,17 @@ class StorefrontV1ThemeService
             'badge' => 'Offer',
             'link' => (string) ($b->link ?? '/offers'),
         ])->values()->all();
+
+        if (empty($sideBanners)) {
+            $sideBanners[] = [
+                'image_path' => 'images/store/demo/hero-side.svg',
+                'image_url' => asset('images/store/demo/hero-side.svg'),
+                'title' => 'Exclusive Combo Deals',
+                'subtitle' => 'Use code WELCOME10 at checkout',
+                'badge' => 'Save 25%',
+                'link' => '/shop?on_sale=1',
+            ];
+        }
 
         $socialLinks = collect($s->social_links ?? [])->map(function ($item, $key) {
             if (is_array($item)) {
@@ -193,18 +205,22 @@ class StorefrontV1ThemeService
                     'email' => $s->contact_email ?: '',
                     'phone' => $phone,
                     'address' => $s->contact_address ?: '',
+                    'hours' => $s->contact_hours ?: '',
+                    'map_url' => $s->contact_map_url ?: '',
                 ],
                 'checkout' => [
                     'payment_methods' => [
                         ['code' => 'cash_on_delivery', 'label' => 'Cash On Delivery'],
                     ],
                     'shipping' => [
-                        'default_charge' => 0,
+                        'default_charge' => (float) ($s->shipping_default_charge ?? 0),
+                        'district_charges' => $s->shipping_district_charges ?? (object) [],
                     ],
                 ],
                 'whatsapp' => [
                     'enabled' => $phone !== '',
                     'phone' => preg_replace('/[^0-9]/', '', $phone),
+                    'message' => $s->whatsapp_message ?: '',
                     'call_enabled' => $phone !== '',
                     'call_phone' => $phone,
                     'call_label' => 'Call For Order',
@@ -214,6 +230,7 @@ class StorefrontV1ThemeService
                 'meta_pixel_id' => $s->meta_pixel_id ?: null,
                 'gtm_id' => $s->gtm_id ?: null,
                 'ga4_id' => $s->ga4_id ?: null,
+                'google_site_verification' => $s->google_site_verification ?: null,
             ],
         ];
     }

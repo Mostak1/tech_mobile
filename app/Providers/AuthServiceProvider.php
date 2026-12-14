@@ -17,6 +17,7 @@ class AuthServiceProvider extends ServiceProvider
         'App\Models\OnlineOrder' => 'App\Policies\OnlineOrderPolicy',
         'App\Models\StoreBanner' => 'App\Policies\StoreBannerPolicy',
         'App\Models\StoreSetting' => 'App\Policies\StoreSettingPolicy',
+        'App\Models\EcommerceCmsPage' => 'App\Policies\EcommerceCmsPolicy',
         'App\Models\Collection' => 'App\Policies\CollectionPolicy',
         'App\Models\Subscriber' => 'App\Policies\SubscriberPolicy',
         'App\Models\Message' => 'App\Policies\MessagePolicy',

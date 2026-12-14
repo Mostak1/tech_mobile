@@ -9,6 +9,17 @@
 
   // Gather featured / top selling products from blocks or query fallback
   $allBlockProducts = collect($blocks ?? [])->flatMap(fn($b) => $b['products'] ?? collect())->unique('id');
+  if ($allBlockProducts->isEmpty()) {
+      $allBlockProducts = \App\Models\Product::query()
+          ->with(['images' => fn($q) => $q->orderBy('sort_order')->orderBy('id'), 'variants'])
+          ->whereNull('deleted_at')
+          ->where('is_active', 1)
+          ->where('hide_from_online_store', 0)
+          ->orderByDesc('is_featured')
+          ->orderByDesc('id')
+          ->take(10)
+          ->get();
+  }
   $topSelling = $allBlockProducts->take(4);
 @endphp
 
@@ -18,14 +29,14 @@
   @php
     $heroBlock = collect($blocks ?? [])->firstWhere('type', 'hero');
     $heroImg   = $heroBlock['image'] ?? $s->hero_image_path;
-    $heroUrl   = 'https://picsum.photos/seed/ghorer-hero/1000/420';
+    $heroUrl   = asset('images/store/demo/hero-main.svg');
     if (!empty($heroImg) && is_string($heroImg) && !\Illuminate\Support\Str::startsWith($heroImg, ['http://', 'https://']) && file_exists(public_path($heroImg))) {
         $heroUrl = asset($heroImg);
     } elseif (file_exists(public_path('store_files/hero_image.jpg'))) {
         $heroUrl = asset('store_files/hero_image.jpg');
     }
     $rightBanner = ($byPos['top_right'] ?? collect())->first();
-    $rightImg = $rightBanner ? ($rightBanner->image_url ?? ($rightBanner->image ? asset($rightBanner->image) : $heroUrl)) : $heroUrl;
+    $rightImg = $rightBanner ? ($rightBanner->image_url ?? ($rightBanner->image ? asset($rightBanner->image) : asset('images/store/demo/hero-side.svg'))) : asset('images/store/demo/hero-side.svg');
   @endphp
 
   <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
