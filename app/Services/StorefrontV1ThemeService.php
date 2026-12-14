@@ -237,17 +237,26 @@ class StorefrontV1ThemeService
 
     public function layout(string $themeId, string $page): array
     {
-        $s = store_settings();
         $categories = Category::whereNull('deleted_at')->orderBy('name')->take(12)->get();
+
+        $defaultSections = [
+            'hero',
+            'featured-categories',
+            'featured-products',
+            'deals',
+            'category-shelves',
+            'brands',
+        ];
 
         return [
             'theme_id' => $themeId,
             'page' => $page,
-            'sections' => $s->homepage_lineup ?? [],
+            'template_id' => "{$themeId}.{$page}",
+            'sections' => $defaultSections,
             'categories' => $categories->map(fn ($c) => [
                 'id' => (int) $c->id,
                 'name' => (string) $c->name,
-                'slug' => Str::slug($c->name) ?: (string) $c->id,
+                'slug' => (Str::slug($c->name) ?: 'category') . '-' . $c->id,
                 'parent_id' => (int) ($c->parent_id ?? 0),
             ])->values()->all(),
         ];
