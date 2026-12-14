@@ -1,0 +1,250 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Category;
+use App\Models\StoreBanner;
+use App\Models\StoreSetting;
+use Illuminate\Support\Str;
+
+class StorefrontV1ThemeService
+{
+    public const THEMES = [
+        'theme-a' => [
+            'id' => 'theme-a',
+            'name' => 'Organic & Natural (Theme A)',
+            'variant' => 'theme-a',
+            'description' => 'Warm organic storefront with deep teal navigation and orange accents.',
+            'font_family' => 'Inter, sans-serif',
+            'palette' => [
+                'page' => '#f4f3ef',
+                'surface' => '#ffffff',
+                'surface_soft' => '#efeee9',
+                'ink' => '#202722',
+                'muted' => '#6d746f',
+                'line' => '#e2e1dc',
+                'primary' => '#b64d06',
+                'primary_ink' => '#ffffff',
+                'secondary' => '#153d32',
+                'secondary_ink' => '#ffffff',
+                'nav' => '#153d32',
+                'nav_ink' => '#ffffff',
+            ],
+        ],
+        'theme-b' => [
+            'id' => 'theme-b',
+            'name' => 'Fresh Grocery (Theme B)',
+            'variant' => 'theme-b',
+            'description' => 'Vibrant emerald and yellow fresh grocery layout.',
+            'font_family' => 'Inter, sans-serif',
+            'palette' => [
+                'page' => '#f0faf3',
+                'surface' => '#ffffff',
+                'surface_soft' => '#e4f4e9',
+                'ink' => '#192c3b',
+                'muted' => '#687984',
+                'line' => '#dcebe0',
+                'primary' => '#087744',
+                'primary_ink' => '#ffffff',
+                'secondary' => '#ffc20e',
+                'secondary_ink' => '#183124',
+                'nav' => '#ffffff',
+                'nav_ink' => '#192c3b',
+            ],
+        ],
+        'theme-c' => [
+            'id' => 'theme-c',
+            'name' => 'Tech & Electronics (Theme C)',
+            'variant' => 'theme-c',
+            'description' => 'High-contrast electronics and gadget storefront.',
+            'font_family' => 'Inter, sans-serif',
+            'palette' => [
+                'page' => '#f2f4f8',
+                'surface' => '#ffffff',
+                'surface_soft' => '#eef1f6',
+                'ink' => '#111827',
+                'muted' => '#6b7280',
+                'line' => '#e5e7eb',
+                'primary' => '#ef4a23',
+                'primary_ink' => '#ffffff',
+                'secondary' => '#3749bb',
+                'secondary_ink' => '#ffffff',
+                'nav' => '#081621',
+                'nav_ink' => '#ffffff',
+            ],
+        ],
+        'theme-d' => [
+            'id' => 'theme-d',
+            'name' => 'Luxury & Minimal (Theme D)',
+            'variant' => 'theme-d',
+            'description' => 'Editorial luxury storefront with black & gold accents.',
+            'font_family' => 'Inter, sans-serif',
+            'palette' => [
+                'page' => '#ffffff',
+                'surface' => '#ffffff',
+                'surface_soft' => '#f7f7f7',
+                'ink' => '#111111',
+                'muted' => '#6b7280',
+                'line' => '#e5e7eb',
+                'primary' => '#b5945b',
+                'primary_ink' => '#ffffff',
+                'secondary' => '#111111',
+                'secondary_ink' => '#ffffff',
+                'nav' => '#000000',
+                'nav_ink' => '#ffffff',
+            ],
+        ],
+    ];
+
+    public function publicConfiguration(): array
+    {
+        $s = store_settings();
+        $tenant = TenantConnectionManager::getTenant();
+
+        $activeId = store_active_theme($s);
+        if (! array_key_exists($activeId, self::THEMES)) {
+            $activeId = 'theme-a';
+        }
+
+        $logoUrl = $this->assetUrl($s->logo_path);
+        $faviconUrl = $this->assetUrl($s->favicon_path);
+
+        $activeTheme = self::THEMES[$activeId];
+        $activeTheme['logo_url'] = $logoUrl;
+        $activeTheme['favicon_url'] = $faviconUrl;
+        if (! empty($s->font_family)) {
+            $activeTheme['font_family'] = $s->font_family;
+        }
+
+        $themes = array_values(array_map(function (array $t) use ($logoUrl, $faviconUrl) {
+            $t['logo_url'] = $logoUrl;
+            $t['favicon_url'] = $faviconUrl;
+            return $t;
+        }, self::THEMES));
+
+        $banners = StoreBanner::query()->where('active', true)->orderBy('id')->get();
+        $mainBanners = $banners->whereIn('position', ['hero', 'top_left', 'center'])->map(fn ($b) => [
+            'image_path' => (string) ($b->image ?? ''),
+            'image_url' => $b->image ? $this->assetUrl($b->image) : null,
+            'title' => (string) ($b->title ?? ''),
+            'subtitle' => '',
+            'badge' => '',
+            'link' => (string) ($b->link ?? '/shop'),
+        ])->values()->all();
+
+        if (empty($mainBanners) && ! empty($s->hero_image_path)) {
+            $mainBanners[] = [
+                'image_path' => (string) $s->hero_image_path,
+                'image_url' => $this->assetUrl($s->hero_image_path),
+                'title' => (string) ($s->hero_title ?? ''),
+                'subtitle' => (string) ($s->hero_subtitle ?? ''),
+                'badge' => '',
+                'link' => '/shop',
+            ];
+        }
+
+        $sideBanners = $banners->where('position', 'top_right')->map(fn ($b) => [
+            'image_path' => (string) ($b->image ?? ''),
+            'image_url' => $b->image ? $this->assetUrl($b->image) : null,
+            'title' => (string) ($b->title ?? ''),
+            'subtitle' => '',
+            'badge' => 'Offer',
+            'link' => (string) ($b->link ?? '/offers'),
+        ])->values()->all();
+
+        $socialLinks = collect($s->social_links ?? [])->map(function ($item, $key) {
+            if (is_array($item)) {
+                return [
+                    'platform' => strtolower((string) ($item['platform'] ?? 'facebook')),
+                    'url' => (string) ($item['url'] ?? '#'),
+                ];
+            }
+            return ['platform' => strtolower((string) $key), 'url' => (string) $item];
+        })->values()->all();
+
+        $phone = (string) ($s->contact_phone ?? '');
+
+        return [
+            'active_theme' => $activeTheme,
+            'themes' => $themes,
+            'store' => [
+                'business_id' => $tenant ? (int) $tenant->id : 1,
+                'site_name' => $s->store_name ?: ($tenant->name ?? 'Store'),
+                'default_locale' => $s->language ?: 'en',
+                'currency_code' => $s->currency_code ?: '৳',
+                'header' => [
+                    'announcement_left' => $s->topbar_text_left ?: '',
+                    'announcement_right' => $s->topbar_text_right ?: '',
+                    'logo_url' => $logoUrl,
+                ],
+                'footer' => [
+                    'about_text' => $s->footer_text ?: ($s->seo_meta_description ?? ''),
+                    'address' => $s->contact_address ?: '',
+                    'phone' => $phone,
+                    'email' => $s->contact_email ?: '',
+                    'social_links' => $socialLinks,
+                ],
+                'hero_banners' => [
+                    'enabled' => true,
+                    'main' => $mainBanners,
+                    'side' => $sideBanners,
+                ],
+                'contact_page' => [
+                    'email' => $s->contact_email ?: '',
+                    'phone' => $phone,
+                    'address' => $s->contact_address ?: '',
+                ],
+                'checkout' => [
+                    'payment_methods' => [
+                        ['code' => 'cash_on_delivery', 'label' => 'Cash On Delivery'],
+                    ],
+                    'shipping' => [
+                        'default_charge' => 0,
+                    ],
+                ],
+                'whatsapp' => [
+                    'enabled' => $phone !== '',
+                    'phone' => preg_replace('/[^0-9]/', '', $phone),
+                    'call_enabled' => $phone !== '',
+                    'call_phone' => $phone,
+                    'call_label' => 'Call For Order',
+                ],
+            ],
+            'tracking' => [
+                'meta_pixel_id' => $s->meta_pixel_id ?: null,
+                'gtm_id' => $s->gtm_id ?: null,
+                'ga4_id' => $s->ga4_id ?: null,
+            ],
+        ];
+    }
+
+    public function layout(string $themeId, string $page): array
+    {
+        $s = store_settings();
+        $categories = Category::whereNull('deleted_at')->orderBy('name')->take(12)->get();
+
+        return [
+            'theme_id' => $themeId,
+            'page' => $page,
+            'sections' => $s->homepage_lineup ?? [],
+            'categories' => $categories->map(fn ($c) => [
+                'id' => (int) $c->id,
+                'name' => (string) $c->name,
+                'slug' => Str::slug($c->name) ?: (string) $c->id,
+                'parent_id' => (int) ($c->parent_id ?? 0),
+            ])->values()->all(),
+        ];
+    }
+
+    protected function assetUrl(?string $path): ?string
+    {
+        if (empty($path)) {
+            return null;
+        }
+        if (Str::startsWith($path, ['http://', 'https://', '/'])) {
+            return Str::startsWith($path, '/') ? url($path) : $path;
+        }
+
+        return asset($path);
+    }
+}

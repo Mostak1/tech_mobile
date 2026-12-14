@@ -1109,3 +1109,44 @@ Route::get('adjustment_pdf/{id}', 'AdjustmentController@adjustment_pdf');
 Route::get('damage_pdf/{id}', 'DamageController@damage_pdf');
 
 // Route::get('/available-modules', 'ModuleSettingsController@get_modules_enabled');
+
+// ------------------------------- SmartWebUI Headless Storefront API (v1) -------------------------------\\
+Route::prefix('v1')->middleware(['throttle:120,1'])->group(function () {
+    Route::get('products', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'products']);
+    Route::get('discounts', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'discounts']);
+    Route::get('products/{slug}', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'product']);
+    Route::get('categories', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'categories']);
+    Route::get('categories/{slug}/products', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'productsByCategory']);
+    Route::get('brands', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'brands']);
+
+    Route::get('themes/active', [\App\Http\Controllers\Api\V1\StorefrontV1ConfigController::class, 'activeTheme']);
+    Route::get('layouts/{page}', [\App\Http\Controllers\Api\V1\StorefrontV1ConfigController::class, 'layout']);
+
+    Route::get('pages/{slug}', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'page']);
+    Route::get('blog-categories', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'blogCategories']);
+    Route::get('blogs', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'blogs']);
+    Route::get('blogs/{slug}', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'blog']);
+    Route::post('contact', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'submitContact'])
+        ->middleware('throttle:10,1');
+
+    Route::get('locations/divisions', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getDivisions']);
+    Route::get('locations/divisions/{division_id}/districts', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getDistrictsByDivision']);
+    Route::get('locations/districts', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getDistricts']);
+    Route::get('locations/districts/{district_id}/upazilas', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getUpazilasByDistrict']);
+
+    Route::post('checkout', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'checkout'])
+        ->middleware('throttle:60,1');
+
+    Route::post('auth/login', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'login'])
+        ->middleware('throttle:10,1');
+    Route::post('auth/register', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'register'])
+        ->middleware('throttle:10,1');
+
+    Route::middleware('auth:api')->group(function () {
+        Route::get('auth/me', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'user']);
+        Route::post('auth/logout', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'logout']);
+        Route::get('orders', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'listOrders']);
+        Route::get('orders/{order_id}', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getOrder']);
+    });
+});
+

@@ -102,4 +102,17 @@ class MultiDomainStorefrontTest extends TestCase
         $tenant->store_domain = null;
         $this->assertSame('https://demo-shop.techseba.com', $tenant->storeUrl('https', 'techseba.com'));
     }
+
+    public function test_storefront_v1_theme_service_exposes_four_smartwebui_themes(): void
+    {
+        $themes = \App\Services\StorefrontV1ThemeService::THEMES;
+
+        $this->assertCount(4, $themes);
+        foreach (['theme-a', 'theme-b', 'theme-c', 'theme-d'] as $id) {
+            $this->assertArrayHasKey($id, $themes);
+            $this->assertArrayHasKey('palette', $themes[$id]);
+            $this->assertArrayHasKey('primary', $themes[$id]['palette']);
+            $this->assertArrayHasKey('nav', $themes[$id]['palette']);
+        }
+    }
 }

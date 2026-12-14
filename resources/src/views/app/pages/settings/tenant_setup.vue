@@ -468,9 +468,13 @@ export default {
       savingEdit: false,
       provisionedResult: null,
       themeOptions: [
-        { value: 'default', text: 'Default Storefront' },
-        { value: 'modern', text: 'Modern Minimal' },
-        { value: 'ghorerbazar', text: 'Ghorer Bazar (Organic / Grocery)' },
+        { value: 'theme-a', text: 'Theme A — Organic / Ghorer Bazar (SmartWebUI)' },
+        { value: 'theme-b', text: 'Theme B — Fresh Grocery (SmartWebUI)' },
+        { value: 'theme-c', text: 'Theme C — Electronics / Tech (SmartWebUI)' },
+        { value: 'theme-d', text: 'Theme D — Luxury / Fashion (SmartWebUI)' },
+        { value: 'default', text: 'Default Storefront (Blade)' },
+        { value: 'modern', text: 'Modern Minimal (Blade)' },
+        { value: 'ghorerbazar', text: 'Ghorer Bazar (Blade)' },
       ],
       form: {
         name: '',
