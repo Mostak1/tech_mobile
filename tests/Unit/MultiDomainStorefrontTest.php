@@ -115,4 +115,23 @@ class MultiDomainStorefrontTest extends TestCase
             $this->assertArrayHasKey('nav', $themes[$id]['palette']);
         }
     }
+
+    public function test_storefront_v1_theme_service_applies_store_setting_colors(): void
+    {
+        $service = new \App\Services\StorefrontV1ThemeService();
+        $basePalette = \App\Services\StorefrontV1ThemeService::THEMES['theme-a']['palette'];
+        $setting = new StoreSetting([
+            'primary_color' => '#e11d48',
+            'secondary_color' => '#fde047',
+        ]);
+
+        $updated = $service->applyStoreColorOverrides($basePalette, $setting);
+
+        $this->assertSame('#e11d48', $updated['primary']);
+        $this->assertSame('#ffffff', $updated['primary_ink']);
+        $this->assertSame('#fde047', $updated['secondary']);
+        $this->assertSame('#111827', $updated['secondary_ink']);
+        $this->assertSame('#fde047', $updated['nav']);
+        $this->assertSame('#111827', $updated['nav_ink']);
+    }
 }

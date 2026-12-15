@@ -115,6 +115,7 @@ class StorefrontV1ThemeService
         if (! empty($s->font_family)) {
             $activeTheme['font_family'] = $s->font_family;
         }
+        $activeTheme['palette'] = $this->applyStoreColorOverrides($activeTheme['palette'], $s);
 
         $themes = array_values(array_map(function (array $t) use ($logoUrl, $faviconUrl) {
             $t['logo_url'] = $logoUrl;
@@ -329,6 +330,45 @@ class StorefrontV1ThemeService
                 ],
             ],
         ];
+    }
+
+    public function applyStoreColorOverrides(array $palette, StoreSetting $s): array
+    {
+        $primary = is_string($s->primary_color) ? trim($s->primary_color) : '';
+        if ($this->isValidHexColor($primary)) {
+            $palette['primary'] = $primary;
+            $palette['primary_ink'] = $this->contrastInk($primary);
+        }
+
+        $secondary = is_string($s->secondary_color) ? trim($s->secondary_color) : '';
+        if ($this->isValidHexColor($secondary)) {
+            $ink = $this->contrastInk($secondary);
+            $palette['secondary'] = $secondary;
+            $palette['secondary_ink'] = $ink;
+            $palette['nav'] = $secondary;
+            $palette['nav_ink'] = $ink;
+        }
+
+        return $palette;
+    }
+
+    protected function isValidHexColor(?string $color): bool
+    {
+        return is_string($color) && preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $color) === 1;
+    }
+
+    protected function contrastInk(string $hex): string
+    {
+        $clean = ltrim($hex, '#');
+        if (strlen($clean) === 3) {
+            $clean = $clean[0].$clean[0].$clean[1].$clean[1].$clean[2].$clean[2];
+        }
+        $r = hexdec(substr($clean, 0, 2));
+        $g = hexdec(substr($clean, 2, 2));
+        $b = hexdec(substr($clean, 4, 2));
+        $luminance = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
+
+        return $luminance > 0.62 ? '#111827' : '#ffffff';
     }
 
     protected function assetUrl(?string $path): ?string
