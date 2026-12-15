@@ -210,7 +210,7 @@ class StorefrontV1CatalogController extends Controller
         $fn = method_exists($p, 'primaryProductImageFilename') ? $p->primaryProductImageFilename() : ($p->image ?? null);
         $primaryImg = $fn ? asset('images/products/' . $fn) : asset('images/products/no-image.png');
 
-        $images = collect($p->images ?? [])->map(fn ($img) => asset('images/products/' . $img->image))->values()->all();
+        $images = collect($p->images ?? [])->map(fn ($img) => asset('images/products/' . ltrim((string) ($img->image_path ?? $img->image ?? ''), '/')))->values()->all();
         if (empty($images)) {
             $images = [$primaryImg];
         }

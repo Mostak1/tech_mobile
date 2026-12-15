@@ -17,6 +17,12 @@ class IdentifyTenant
     public function handle(Request $request, Closure $next)
     {
         $rawHost = trim((string) $request->header('X-Tenant-Host', ''));
+        if ($rawHost === '' && $request->is('api/v1/*')) {
+            $origin = trim((string) $request->header('Origin', ''));
+            if ($origin !== '') {
+                $rawHost = (string) (parse_url($origin, PHP_URL_HOST) ?: '');
+            }
+        }
         $host = SuperAdminContext::normalizeHost($rawHost !== '' ? $rawHost : $request->getHost());
         $subdomain = $this->extractSubdomain($host);
         $adminHost = SuperAdminContext::normalizeHost(config('tenancy.admin_domain', 'pos.techseba.com'));

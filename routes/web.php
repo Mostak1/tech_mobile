@@ -483,6 +483,27 @@ Route::group(['middleware' => ['web', 'auth:web', 'Is_Active']], function () {
     Route::get('/google-calendar/connect', [\App\Http\Controllers\GoogleCalendarConnectController::class, 'connect'])->name('google_calendar.connect');
     Route::get('/google-calendar/callback', [\App\Http\Controllers\GoogleCalendarConnectController::class, 'callback'])->name('google_calendar.callback');
     Route::get('/google-calendar/disconnect', [\App\Http\Controllers\GoogleCalendarConnectController::class, 'disconnect'])->name('google_calendar.disconnect');
+
+    // Browser-accessible whitelisted demo seeder (for cPanel without SSH)
+    Route::get('/store/seed/{seeder}', function (string $seeder) {
+        $allowed = [
+            'BabyShopDemoSeeder' => \Database\Seeders\BabyShopDemoSeeder::class,
+            'EcommerceCmsDemoSeeder' => \Database\Seeders\EcommerceCmsDemoSeeder::class,
+        ];
+        if (! isset($allowed[$seeder])) {
+            abort(404, 'Unknown seeder.');
+        }
+
+        $class = $allowed[$seeder];
+        (new $class)->run();
+
+        return response()->json([
+            'success' => true,
+            'seeder' => $seeder,
+            'host' => request()->getHost(),
+            'message' => "{$seeder} executed successfully on this tenant database!",
+        ]);
+    });
 });
 
 // ------------------------------------------------------------------\\

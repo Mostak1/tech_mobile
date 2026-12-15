@@ -53,7 +53,7 @@
       @if($product->images && $product->images->count() > 1)
         <div class="flex gap-2 mt-3 overflow-x-auto">
           @foreach($product->images as $img)
-            @php $thumb = asset('images/products/' . $img->image); @endphp
+            @php $thumb = asset('images/products/' . ltrim((string) ($img->image_path ?? $img->image ?? ''), '/')); @endphp
             <button type="button" onclick="document.getElementById('gb-main-img').src='{{ $thumb }}'"
                     class="w-16 h-16 rounded border border-gray-200 p-1 bg-white hover:border-[#F27B21] shrink-0">
               <img src="{{ $thumb }}" alt="" class="w-full h-full object-contain">
