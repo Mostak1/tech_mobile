@@ -18,7 +18,7 @@ import {
   // time
   Clock, AlarmClock, Timer, Hourglass, CalendarDays, Calendar,
   // misc
-  Bell, BellRing, Book, Bookmark, Library, LibraryBig, Lightbulb,
+  Bell, BellRing, Book, BookOpen, Bookmark, Library, LibraryBig, Lightbulb,
   Heart, HeartPulse, Trophy, Quote, MessageSquare, MapPin, Mail,
   Package, Pencil, Check, CheckCheck, Camera, Atom, Warehouse, AppWindow,
   Calculator, Building, Star, X,
@@ -113,6 +113,7 @@ const REGISTRY = {
   'bell': Bell,
   'bell-ring': BellRing,
   'book': Book,
+  'book-open': BookOpen,
   'bookmark': Bookmark,
   'library': Library,
   'library-big': LibraryBig,
