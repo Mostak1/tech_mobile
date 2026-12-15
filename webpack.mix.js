@@ -13,7 +13,6 @@ const mix = require('laravel-mix');
  */
 
 const MomentLocalesPlugin = require('moment-locales-webpack-plugin');
-const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const tailwindcss = require('tailwindcss');
 const autoprefixer = require('autoprefixer');
 
@@ -31,6 +30,9 @@ mix.js('resources/src/main.js', 'public')
     .vue()
 
     mix.webpackConfig({
+        cache: {
+            type: 'filesystem',
+        },
         resolve: {
             alias: {
                 '@': __dirname + '/resources/src'
@@ -42,7 +44,7 @@ mix.js('resources/src/main.js', 'public')
         output: {
           
             filename:'js/[name].min.js',
-            chunkFilename: 'js/bundle/[name].[hash].js',
+            chunkFilename: 'js/bundle/[name].[contenthash].js',
           },
         module: {
             rules: [
@@ -64,9 +66,6 @@ mix.js('resources/src/main.js', 'public')
         },
         plugins: [
             new MomentLocalesPlugin(),
-            new CleanWebpackPlugin({
-                cleanOnceBeforeBuildPatterns: ['./js/*']
-              }),
         ]
     });
 
