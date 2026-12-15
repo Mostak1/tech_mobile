@@ -1,475 +1,554 @@
-<template> 
+<template>
   <div class="main-content">
     <breadcumb :page="$t('Settings')" :folder="$t('Store')" />
 
     <div v-if="isLoading" class="loading_page spinner spinner-primary mr-3"></div>
 
     <div v-else class="wrapper">
+      <!-- Top Action Header -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center">
+          <b-badge :variant="form.enabled ? 'success' : 'secondary'" pill class="mr-2 px-3 py-2">
+            {{ form.enabled ? $t('Enabled') : $t('Disabled') }}
+          </b-badge>
+          <b-badge variant="light" pill class="px-3 py-2 border">
+            Theme: <strong>{{ form.active_theme || 'default' }}</strong>
+            <span class="text-muted ml-1">(Super Admin)</span>
+          </b-badge>
+        </div>
+        <div class="d-flex align-items-center mt-2 mt-sm-0">
+          <b-button variant="outline-secondary" size="sm" class="mr-2" v-b-toggle.settings-summary-sidebar>
+            <lucide-icon name="eye" class="mr-1" /> Summary
+          </b-button>
+          <b-button variant="primary" size="sm" :disabled="saving" @click="save">
+            <span v-if="saving" class="spinner-border spinner-border-sm mr-1" />
+            <lucide-icon v-else name="check" class="mr-1" /> {{ $t('Save') }}
+          </b-button>
+        </div>
+      </div>
+
       <b-form @submit.prevent="save">
-        <!-- ===== Store Basics ===== -->
-        <b-card class="settings-card shadow-sm mb-3" no-body>
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <div class="h6 mb-0">{{ $t('Store_Basics') }}</div>
-            <b-badge pill variant="light">#1</b-badge>
-          </div>
-          <div class="card-body">
-            <div class="row">
+        <b-card no-body class="shadow-sm settings-tabs-card">
+          <b-tabs card>
+            <!-- ===== TAB 1: General & Branding ===== -->
+            <b-tab title="General & Branding" active>
+              <div class="row">
+                <div class="col-md-4">
+                  <b-form-group label="Online Store URL">
+                    <b-form-checkbox v-model="form.enabled" switch>
+                      {{ form.enabled ? 'Enabled' : 'Disabled' }}
+                    </b-form-checkbox>
+                    <small class="text-muted d-block mt-1">
+                      When disabled, the /online_store pages will be inaccessible.
+                    </small>
+                  </b-form-group>
+                </div>
 
-              <!-- Enable / Disable Online Store URL -->
-              <div class="col-md-4">
-                <b-form-group label="Online Store URL">
-                  <b-form-checkbox v-model="form.enabled" switch>
-                    {{ form.enabled ? 'Enabled' : 'Disabled' }}
-                  </b-form-checkbox>
-                  <small class="text-muted d-block mt-1">
-                    When disabled, the /online_store pages will be inaccessible.
-                  </small>
-                </b-form-group>
-              </div>
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Store_Name')">
+                    <b-form-input v-model="form.store_name" />
+                  </b-form-group>
+                </div>
 
-              <div class="col-md-4">
-                <b-form-group :label="$t('Store_Name')">
-                  <b-form-input v-model="form.store_name"/>
-                </b-form-group>
-              </div>
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Currency')">
+                    <v-select
+                      v-model="form.default_currency_id"
+                      :reduce="label => label.value"
+                      :options="currencies.map(c => ({
+                        label: c.name + ' (' + c.symbol + ')',
+                        value: c.id
+                      }))"
+                      :placeholder="$t('Choose_Currency')"
+                      :clearable="false"
+                    />
+                    <small class="text-warning d-block mt-1">
+                      Changing currency will affect both system and online store
+                    </small>
+                  </b-form-group>
+                </div>
 
+                <div class="col-md-4">
+                  <b-form-group :label="$t('DefaultWarehouse')">
+                    <v-select
+                      v-model="form.default_warehouse_id"
+                      :options="warehouseOptions"
+                      :reduce="opt => opt.value"
+                      :placeholder="$t('Choose_Warehouse')"
+                      :clearable="false"
+                    />
+                  </b-form-group>
+                </div>
 
-             <b-col lg="4" md="4" sm="12">
-              <b-form-group :label="$t('Currency')">
-                <v-select
-                  v-model="form.default_currency_id"
-                  :reduce="label => label.value"
-                  :options="currencies.map(currencies => ({
-                    label: currencies.name + ' (' + currencies.symbol + ')',
-                    value: currencies.id
-                  }))"
-                  :placeholder="$t('Choose_Currency')"
-                  :clearable="false"
-                />
-                <small  class="text-warning d-block mt-1">
-                  ⚠️ Changing currency will affect both system and online store
-                </small>
-              </b-form-group>
-            </b-col>
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Primary_Color')">
+                    <b-form-input type="color" v-model="form.primary_color" />
+                  </b-form-group>
+                </div>
 
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Secondary_Color')">
+                    <b-form-input type="color" v-model="form.secondary_color" />
+                  </b-form-group>
+                </div>
 
-              <!-- Default Warehouse -->
-              <b-col lg="4" md="4" sm="12">
-                <b-form-group :label="$t('DefaultWarehouse')">
-                  <v-select
-                    v-model="form.default_warehouse_id"
-                    :options="warehouseOptions"
-                    :reduce="opt => opt.value"
-                    :placeholder="$t('Choose_Warehouse')"
-                    :clearable="false"
-                  />
-                </b-form-group>
-              </b-col>
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Font_Family')">
+                    <b-form-input v-model="form.font_family" />
+                  </b-form-group>
+                </div>
 
-              <div class="col-md-4">
-                <b-form-group :label="$t('Primary_Color')">
-                  <b-form-input type="color" v-model="form.primary_color"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group :label="$t('Secondary_Color')">
-                  <b-form-input type="color" v-model="form.secondary_color"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group :label="$t('Font_Family')">
-                  <b-form-input v-model="form.font_family"/>
-                </b-form-group>
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Logo')">
+                    <b-form-file accept="image/*" @change="pick('logo', $event)" />
+                    <img v-if="settings.logo_path" :src="asset(settings.logo_path)" height="40" class="mt-2 rounded shadow-sm" />
+                  </b-form-group>
+                </div>
+
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Favicon')">
+                    <b-form-file accept="image/*" @change="pick('favicon', $event)" />
+                    <img v-if="settings.favicon_path" :src="asset(settings.favicon_path)" height="24" class="mt-2 rounded shadow-sm" />
+                  </b-form-group>
+                </div>
               </div>
 
               <!-- Registration Access Control -->
-              <div class="col-md-12 mt-2">
-                <h6 class="text-muted border-bottom pb-2 mb-3"><lucide-icon class="mr-1" name="lock" /> {{ $t('Registration_Access_Control') }}</h6>
-              </div>
-              <div class="col-md-4">
-                <b-form-group :label="$t('Public_Registration')">
-                  <b-form-checkbox v-model="form.registration_enabled" switch>
-                    {{ form.registration_enabled ? $t('Enabled') : $t('Disabled') }}
-                  </b-form-checkbox>
-                  <small class="text-muted d-block mt-1">
-                    {{ $t('Public_Registration_Help') }}
-                  </small>
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group :label="$t('Require_Invite_Code')">
-                  <b-form-checkbox v-model="form.require_invite_code" switch>
-                    {{ form.require_invite_code ? $t('Yes') : $t('No') }}
-                  </b-form-checkbox>
-                  <small class="text-muted d-block mt-1">
-                    {{ $t('Require_Invite_Code_Help') }}
-                  </small>
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group :label="$t('Require_Admin_Approval')">
-                  <b-form-checkbox v-model="form.require_admin_approval" switch>
-                    {{ form.require_admin_approval ? $t('Yes') : $t('No') }}
-                  </b-form-checkbox>
-                  <small class="text-muted d-block mt-1">
-                    {{ $t('Require_Admin_Approval_Help') }}
-                  </small>
-                </b-form-group>
-              </div>
-              <div class="col-md-12" v-if="pendingCustomersCount > 0">
-                <div class="alert alert-warning d-flex align-items-center justify-content-between py-2 mb-3">
-                  <div>
-                    <lucide-icon class="mr-1" name="clock" />
-                    <strong>{{ pendingCustomersCount }}</strong> {{ $t('Pending_Customers_Awaiting_Approval') }}
-                  </div>
-                  <router-link :to="{name: 'StorePendingCustomers'}" class="btn btn-sm btn-outline-warning">
-                    {{ $t('Review') }}
-                  </router-link>
+              <h6 class="text-muted border-bottom pb-2 mt-3 mb-3">
+                <lucide-icon class="mr-1" name="lock" /> {{ $t('Registration_Access_Control') }}
+              </h6>
+              <div class="row">
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Public_Registration')">
+                    <b-form-checkbox v-model="form.registration_enabled" switch>
+                      {{ form.registration_enabled ? $t('Enabled') : $t('Disabled') }}
+                    </b-form-checkbox>
+                    <small class="text-muted d-block mt-1">{{ $t('Public_Registration_Help') }}</small>
+                  </b-form-group>
                 </div>
-              </div>
-              <div class="col-md-12" v-if="form.require_invite_code">
-                <div class="d-flex align-items-center justify-content-between bg-light rounded p-2 mb-3">
-                  <div class="small text-muted">
-                    <lucide-icon class="mr-1" name="ticket" /> {{ $t('Manage_invite_codes_from_dedicated_page') }}
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Require_Invite_Code')">
+                    <b-form-checkbox v-model="form.require_invite_code" switch>
+                      {{ form.require_invite_code ? $t('Yes') : $t('No') }}
+                    </b-form-checkbox>
+                    <small class="text-muted d-block mt-1">{{ $t('Require_Invite_Code_Help') }}</small>
+                  </b-form-group>
+                </div>
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Require_Admin_Approval')">
+                    <b-form-checkbox v-model="form.require_admin_approval" switch>
+                      {{ form.require_admin_approval ? $t('Yes') : $t('No') }}
+                    </b-form-checkbox>
+                    <small class="text-muted d-block mt-1">{{ $t('Require_Admin_Approval_Help') }}</small>
+                  </b-form-group>
+                </div>
+
+                <div class="col-md-12" v-if="pendingCustomersCount > 0">
+                  <div class="alert alert-warning d-flex align-items-center justify-content-between py-2 mb-3">
+                    <div>
+                      <lucide-icon class="mr-1" name="clock" />
+                      <strong>{{ pendingCustomersCount }}</strong> {{ $t('Pending_Customers_Awaiting_Approval') }}
+                    </div>
+                    <router-link :to="{ name: 'StorePendingCustomers' }" class="btn btn-sm btn-outline-warning">
+                      {{ $t('Review') }}
+                    </router-link>
                   </div>
-                  <router-link :to="{name: 'StoreInviteCodes'}" class="btn btn-sm btn-outline-primary">
-                    {{ $t('Manage_Invite_Codes') }}
-                  </router-link>
+                </div>
+
+                <div class="col-md-12" v-if="form.require_invite_code">
+                  <div class="d-flex align-items-center justify-content-between bg-light rounded p-2 mb-3">
+                    <div class="small text-muted">
+                      <lucide-icon class="mr-1" name="ticket" /> {{ $t('Manage_invite_codes_from_dedicated_page') }}
+                    </div>
+                    <router-link :to="{ name: 'StoreInviteCodes' }" class="btn btn-sm btn-outline-primary">
+                      {{ $t('Manage_Invite_Codes') }}
+                    </router-link>
+                  </div>
                 </div>
               </div>
 
-              <!-- Allow overselling -->
-              <div class="col-md-12">
-                <b-form-group :label="$t('Stock_behavior')">
-                  <b-form-checkbox v-model="form.allow_overselling" switch>
-                    {{ form.allow_overselling ? $t('Allow_overselling') : $t('Prevent_overselling') }}
-                  </b-form-checkbox>
-                  <small class="text-muted d-block mt-1">
-                    {{ $t('Allow_overselling_help') }}
-                  </small>
-                </b-form-group>
-                <div class="col-md-12">
+              <!-- Stock Behavior -->
+              <h6 class="text-muted border-bottom pb-2 mt-3 mb-3">
+                <lucide-icon class="mr-1" name="package" /> {{ $t('Stock_behavior') }}
+              </h6>
+              <div class="row">
+                <div class="col-md-3">
+                  <b-form-group :label="$t('Stock_behavior')">
+                    <b-form-checkbox v-model="form.allow_overselling" switch>
+                      {{ form.allow_overselling ? $t('Allow_overselling') : $t('Prevent_overselling') }}
+                    </b-form-checkbox>
+                    <small class="text-muted d-block mt-1">{{ $t('Allow_overselling_help') }}</small>
+                  </b-form-group>
+                </div>
+                <div class="col-md-3">
                   <b-form-group :label="$t('Hide_out_of_stock')">
                     <b-form-checkbox v-model="form.hide_out_of_stock" switch>
                       {{ form.hide_out_of_stock ? $t('Yes') : $t('No') }}
                     </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">
-                      {{ $t('Hide_out_of_stock_help') }}
-                    </small>
+                    <small class="text-muted d-block mt-1">{{ $t('Hide_out_of_stock_help') }}</small>
                   </b-form-group>
                 </div>
-                <div class="col-md-12">
+                <div class="col-md-3">
                   <b-form-group :label="$t('Hide_prices_for_guests')">
                     <b-form-checkbox v-model="form.hide_prices_for_guests" switch>
                       {{ form.hide_prices_for_guests ? $t('Yes') : $t('No') }}
                     </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">
-                      {{ $t('Hide_prices_for_guests_help') }}
-                    </small>
+                    <small class="text-muted d-block mt-1">{{ $t('Hide_prices_for_guests_help') }}</small>
                   </b-form-group>
                 </div>
-                <div class="col-md-12">
+                <div class="col-md-3">
                   <b-form-group :label="$t('Show_stock')">
                     <b-form-checkbox v-model="form.show_stock" switch>
                       {{ form.show_stock ? $t('Yes') : $t('No') }}
                     </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">
-                      {{ $t('Show_stock_help') }}
-                    </small>
+                    <small class="text-muted d-block mt-1">{{ $t('Show_stock_help') }}</small>
                   </b-form-group>
                 </div>
               </div>
-            </div>
-          </div>
-        </b-card>
+            </b-tab>
 
-        <!-- ===== Contact ===== -->
-        <b-card class="settings-card shadow-sm mb-3" no-body>
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <div class="h6 mb-0">{{ $t('Contact') }}</div>
-            <b-badge pill variant="light">#2</b-badge>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-4">
-                <b-form-group :label="$t('Contact_Email')">
-                  <b-form-input v-model="form.contact_email"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group :label="$t('Contact_Phone')">
-                  <b-form-input v-model="form.contact_phone"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group :label="$t('Contact_Address')">
-                  <b-form-input v-model="form.contact_address"/>
-                </b-form-group>
-              </div>
-            </div>
-          </div>
-        </b-card>
-
-        <!-- ===== Branding (Logo / Favicon) ===== -->
-        <b-card class="settings-card shadow-sm mb-3" no-body>
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <div class="h6 mb-0">{{ $t('Branding') }}</div>
-            <b-badge pill variant="light">#3</b-badge>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-4">
-                <b-form-group :label="$t('Logo')">
-                  <b-form-file accept="image/*" @change="pick('logo',$event)"/>
-                  <img v-if="settings.logo_path" :src="asset(settings.logo_path)" height="40" class="mt-2 rounded shadow-sm"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group :label="$t('Favicon')">
-                  <b-form-file accept="image/*" @change="pick('favicon',$event)"/>
-                  <img v-if="settings.favicon_path" :src="asset(settings.favicon_path)" height="24" class="mt-2 rounded shadow-sm"/>
-                </b-form-group>
-              </div>
-            </div>
-          </div>
-        </b-card>
-
-        <!-- ===== Hero ===== -->
-        <b-card class="settings-card shadow-sm mb-3" no-body>
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <div class="h6 mb-0">{{ $t('Hero_Header') }}</div>
-            <b-badge pill variant="light">#4</b-badge>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-12">
-                <b-form-group :label="$t('Hero_Title')">
-                  <b-form-input v-model="form.hero_title"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-12">
-                <b-form-group :label="$t('Hero_Subtitle')">
-                  <b-form-textarea rows="2" v-model="form.hero_subtitle"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-6">
-                <b-form-group :label="$t('Hero_Image')">
-                  <b-form-file accept="image/*" @change="pick('hero_image',$event)"/>
-                  <img v-if="settings.hero_image_path" :src="asset(settings.hero_image_path)" height="64" class="mt-2 rounded shadow-sm"/>
-                </b-form-group>
-              </div>
-            </div>
-          </div>
-        </b-card>
-
-        <!-- ===== SEO ===== -->
-        <b-card class="settings-card shadow-sm mb-3" no-body>
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <div class="h6 mb-0">SEO</div>
-            <b-badge pill variant="light">#5</b-badge>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-12">
-                <b-form-group :label="$t('SEO_Title')">
-                  <b-form-input v-model="form.seo_meta_title"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-12">
-                <b-form-group :label="$t('SEO_Description')">
-                  <b-form-textarea rows="2" v-model="form.seo_meta_description"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-3">
-                <b-form-group label="Meta Pixel ID">
-                  <b-form-input v-model="form.meta_pixel_id" placeholder="e.g. 123456789012345" />
-                </b-form-group>
-              </div>
-              <div class="col-md-3">
-                <b-form-group label="Google Tag Manager (GTM) ID">
-                  <b-form-input v-model="form.gtm_id" placeholder="e.g. GTM-XXXXXXX" />
-                </b-form-group>
-              </div>
-              <div class="col-md-3">
-                <b-form-group label="Google Analytics 4 (GA4) ID">
-                  <b-form-input v-model="form.ga4_id" placeholder="e.g. G-XXXXXXXXXX" />
-                </b-form-group>
-              </div>
-              <div class="col-md-3">
-                <b-form-group label="Google Site Verification">
-                  <b-form-input v-model="form.google_site_verification" placeholder="Verification token" />
-                </b-form-group>
-              </div>
-              <div class="col-md-8">
-                <b-form-group label="Meta Conversions API (CAPI) Access Token">
-                  <b-form-input v-model="form.meta_capi_token" placeholder="Paste Meta CAPI access token for server-side Purchase events" />
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group label="Meta CAPI Test Event Code">
-                  <b-form-input v-model="form.meta_capi_test_code" placeholder="e.g. TEST12345 (optional)" />
-                </b-form-group>
-              </div>
-            </div>
-          </div>
-        </b-card>
-
-        <!-- ===== Delivery, Shipping & WhatsApp ===== -->
-        <b-card class="settings-card shadow-sm mb-3" no-body>
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <div class="h6 mb-0">Delivery, Shipping &amp; WhatsApp / Contact</div>
-            <b-badge pill variant="light">#5b</b-badge>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-4">
-                <b-form-group label="Default Delivery Charge">
-                  <b-form-input type="number" step="0.01" min="0" v-model="form.shipping_default_charge" placeholder="e.g. 130" />
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group label="WhatsApp Default Message">
-                  <b-form-input v-model="form.whatsapp_message" placeholder="e.g. Hello, I want to order" />
-                </b-form-group>
-              </div>
-              <div class="col-md-4">
-                <b-form-group label="Contact Hours">
-                  <b-form-input v-model="form.contact_hours" placeholder="e.g. Sat-Thu 9am - 9pm" />
-                </b-form-group>
-              </div>
-              <div class="col-md-12">
-                <b-form-group label="Contact Map / Google Maps URL">
-                  <b-form-input v-model="form.contact_map_url" placeholder="https://maps.google.com/..." />
-                </b-form-group>
-              </div>
-            </div>
-
-            <div class="d-flex align-items-center justify-content-between mt-2 mb-2">
-              <strong class="small text-uppercase text-muted">District-Specific Delivery Charges (Overrides)</strong>
-              <b-button size="sm" variant="outline-info" @click="districtRows.push({ district: '', charge: 0 })">
-                + Add District Override
-              </b-button>
-            </div>
-            <div v-if="!districtRows.length" class="text-muted small">No district overrides added. Default delivery charge will apply to all districts.</div>
-            <div v-for="(dRow, idx) in districtRows" :key="'dist-'+idx" class="row align-items-center mb-2">
-              <div class="col-md-5">
-                <b-form-input size="sm" v-model.trim="dRow.district" placeholder="District name (e.g. Dhaka)" />
-              </div>
-              <div class="col-md-5">
-                <b-form-input size="sm" type="number" step="0.01" min="0" v-model.number="dRow.charge" placeholder="Charge (e.g. 80)" />
-              </div>
-              <div class="col-md-2 text-right">
-                <b-button size="sm" variant="outline-danger" @click="districtRows.splice(idx, 1)">Remove</b-button>
-              </div>
-            </div>
-          </div>
-        </b-card>
-
-        <!-- ===== Topbar & Footer ===== -->
-        <b-card class="settings-card shadow-sm mb-3" no-body>
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <div class="h6 mb-0">{{ $t('Topbar_and_Footer') }}</div>
-            <b-badge pill variant="light">#6</b-badge>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-6">
-                <b-form-group :label="$t('Topbar_Text_Left')">
-                  <b-form-input v-model="form.topbar_text_left"/>
-                </b-form-group>
-              </div>
-              <div class="col-md-6">
-                <b-form-group :label="$t('Topbar_Text_Right')">
-                  <b-form-input v-model="form.topbar_text_right"/>
-                </b-form-group>
-              </div>
-
-              <div class="col-md-12">
-                <b-form-group :label="$t('Footer_Text')">
-                  <b-form-textarea rows="2" v-model="form.footer_text"/>
-                </b-form-group>
-              </div>
-            </div>
-          </div>
-        </b-card>
-
-        <!-- ===== Social Links ===== -->
-        <b-card class="settings-card shadow-sm mb-3" no-body>
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <div class="h6 mb-0">{{ $t('Social_Links') }}</div>
-            <b-button size="sm" variant="outline-success" @click="form.social_links.push({platform:'',url:''})">
-              + {{ $t('Add_Link') }}
-            </b-button>
-          </div>
-          <div class="card-body">
-            <div v-if="!form.social_links.length" class="text-muted small mb-2">{{ $t('No_items') }}</div>
-            <div v-for="(link, i) in form.social_links" :key="'soc-'+i" class="d-flex mb-2 align-items-center section-row">
-              <span class="pill-type mr-2">🔗</span>
-              <b-form-input v-model="link.platform" placeholder="Platform (e.g. facebook)" class="mr-2"/>
-              <b-form-input v-model="link.url" placeholder="URL (https://…)" class="mr-2"/>
-              <b-button size="sm" variant="danger" @click="form.social_links.splice(i,1)">×</b-button>
-            </div>
-          </div>
-        </b-card>
-
-        <!-- ===== Homepage Blocks (Hero + Collections + Newsletter) ===== -->
-        <b-card class="settings-card shadow-sm mb-3" no-body>
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <div class="h6 mb-0">{{ $t('Homepage_Blocks') }}</div>
-            <small class="text-muted">{{ $t('Toggle_to_show_on_home_and_use_arrows_to_reorder') }}</small>
-          </div>
-          <div class="card-body">
-            <div v-if="!homeRows.length" class="empty-state my-2">
-              <div class="emoji">🧩</div>
-              <div class="title">{{ $t('No_items') }}</div>
-            </div>
-
-            <transition-group name="fade" tag="div">
-              <div v-for="(row, idx) in homeRows" :key="row.key" class="simple-row">
-                <div class="left">
-                  <div class="d-flex align-items-center" style="gap:.4rem;">
-                    <strong class="text-dark text-truncate" :title="row.title">{{ row.title }}</strong>
-                    <b-badge pill :variant="badgeVariant(row.kind)">{{ labelFor(row.kind) }}</b-badge>
-                    <b-badge v-if="row.kind==='collection' && row.products_count!=null" variant="light" pill>
-                      {{ $t('Products') }}: {{ row.products_count }}
-                    </b-badge>
-                    <b-badge v-if="row.kind!=='collection' && row.warning" variant="warning" pill>⚠︎ {{ $t('Incomplete') }}</b-badge>
-                  </div>
-                 
+            <!-- ===== TAB 2: Hero & Homepage ===== -->
+            <b-tab title="Hero & Homepage">
+              <div class="row">
+                <div class="col-md-6">
+                  <b-form-group :label="$t('Hero_Title')">
+                    <b-form-input v-model="form.hero_title" />
+                  </b-form-group>
                 </div>
-
-                <div class="right">
-                  <b-form-checkbox v-model="row.active" switch class="mr-2">
-                    {{ row.active ? $t('Active') : $t('Inactive') }}
-                  </b-form-checkbox>
-
-                  <div class="btn-group">
-                    <b-button size="sm" variant="light" @click="move(idx,-1)" :disabled="idx===0">↑</b-button>
-                    <b-button size="sm" variant="light" @click="move(idx,1)" :disabled="idx===homeRows.length-1">↓</b-button>
-                  </div>
+                <div class="col-md-6">
+                  <b-form-group :label="$t('Hero_Image')">
+                    <b-form-file accept="image/*" @change="pick('hero_image', $event)" />
+                    <img v-if="settings.hero_image_path" :src="asset(settings.hero_image_path)" height="64" class="mt-2 rounded shadow-sm" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-12">
+                  <b-form-group :label="$t('Hero_Subtitle')">
+                    <b-form-textarea rows="2" v-model="form.hero_subtitle" />
+                  </b-form-group>
                 </div>
               </div>
-            </transition-group>
-          </div>
+
+              <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mt-3 mb-3">
+                <h6 class="text-muted mb-0">{{ $t('Homepage_Blocks') }}</h6>
+                <small class="text-muted">{{ $t('Toggle_to_show_on_home_and_use_arrows_to_reorder') }}</small>
+              </div>
+
+              <div v-if="!homeRows.length" class="empty-state my-2">
+                <div class="title">{{ $t('No_items') }}</div>
+              </div>
+
+              <transition-group name="fade" tag="div">
+                <div v-for="(row, idx) in homeRows" :key="row.key" class="simple-row">
+                  <div class="left">
+                    <div class="d-flex align-items-center" style="gap:.4rem;">
+                      <strong class="text-dark text-truncate" :title="row.title">{{ row.title }}</strong>
+                      <b-badge pill :variant="badgeVariant(row.kind)">{{ labelFor(row.kind) }}</b-badge>
+                      <b-badge v-if="row.kind==='collection' && row.products_count!=null" variant="light" pill>
+                        {{ $t('Products') }}: {{ row.products_count }}
+                      </b-badge>
+                      <b-badge v-if="row.kind!=='collection' && row.warning" variant="warning" pill>
+                        {{ $t('Incomplete') }}
+                      </b-badge>
+                    </div>
+                  </div>
+                  <div class="right d-flex align-items-center">
+                    <b-form-checkbox v-model="row.active" switch class="mr-2">
+                      {{ row.active ? $t('Active') : $t('Inactive') }}
+                    </b-form-checkbox>
+                    <div class="btn-group">
+                      <b-button size="sm" variant="light" @click="move(idx, -1)" :disabled="idx===0">↑</b-button>
+                      <b-button size="sm" variant="light" @click="move(idx, 1)" :disabled="idx===homeRows.length-1">↓</b-button>
+                    </div>
+                  </div>
+                </div>
+              </transition-group>
+            </b-tab>
+
+            <!-- ===== TAB 3: Header, Footer & Social ===== -->
+            <b-tab title="Header, Footer & Social">
+              <div class="row">
+                <div class="col-md-6">
+                  <b-form-group :label="$t('Topbar_Text_Left')">
+                    <b-form-input v-model="form.topbar_text_left" placeholder="e.g. Free shipping on orders over 2000 BDT" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-6">
+                  <b-form-group :label="$t('Topbar_Text_Right')">
+                    <b-form-input v-model="form.topbar_text_right" placeholder="e.g. Hotline: +880..." />
+                  </b-form-group>
+                </div>
+                <div class="col-md-12">
+                  <b-form-group :label="$t('Footer_Text')">
+                    <b-form-textarea rows="3" v-model="form.footer_text" />
+                  </b-form-group>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mt-3 mb-3">
+                <h6 class="text-muted mb-0">{{ $t('Social_Links') }}</h6>
+                <b-button size="sm" variant="outline-primary" @click="openSocialModal()">
+                  + {{ $t('Add_Link') }}
+                </b-button>
+              </div>
+
+              <div v-if="!form.social_links.length" class="text-muted small mb-2">
+                {{ $t('No_items') }}
+              </div>
+              <div v-else class="table-responsive">
+                <table class="table table-sm table-bordered">
+                  <thead class="thead-light">
+                    <tr>
+                      <th>Platform</th>
+                      <th>URL</th>
+                      <th width="140" class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(link, i) in form.social_links" :key="'soc-'+i">
+                      <td class="text-capitalize font-weight-bold">{{ link.platform }}</td>
+                      <td>
+                        <a :href="link.url" target="_blank" rel="noopener">{{ link.url }}</a>
+                      </td>
+                      <td class="text-right">
+                        <b-button size="sm" variant="outline-info" class="mr-1" @click="openSocialModal(i)">Edit</b-button>
+                        <b-button size="sm" variant="outline-danger" @click="form.social_links.splice(i, 1)">Delete</b-button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </b-tab>
+
+            <!-- ===== TAB 4: Checkout & Delivery ===== -->
+            <b-tab title="Checkout & Delivery">
+              <div class="row">
+                <div class="col-md-4">
+                  <b-form-group label="Default Delivery Charge">
+                    <b-form-input type="number" step="0.01" min="0" v-model="form.shipping_default_charge" placeholder="e.g. 130" />
+                    <small class="text-muted">Applied to all districts without a custom override below.</small>
+                  </b-form-group>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mt-3 mb-3">
+                <h6 class="text-muted mb-0">District-Specific Delivery Charges (Overrides)</h6>
+                <b-button size="sm" variant="outline-primary" @click="openDistrictModal()">
+                  + Add District Override
+                </b-button>
+              </div>
+
+              <div v-if="!districtRows.length" class="text-muted small">
+                No district overrides added. Default delivery charge will apply to all districts.
+              </div>
+              <div v-else class="table-responsive">
+                <table class="table table-sm table-bordered">
+                  <thead class="thead-light">
+                    <tr>
+                      <th>District</th>
+                      <th>Delivery Charge</th>
+                      <th width="140" class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(dRow, idx) in districtRows" :key="'dist-'+idx">
+                      <td class="font-weight-bold">{{ dRow.district }}</td>
+                      <td>{{ dRow.charge }}</td>
+                      <td class="text-right">
+                        <b-button size="sm" variant="outline-info" class="mr-1" @click="openDistrictModal(idx)">Edit</b-button>
+                        <b-button size="sm" variant="outline-danger" @click="districtRows.splice(idx, 1)">Delete</b-button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </b-tab>
+
+            <!-- ===== TAB 5: Analytics & SEO ===== -->
+            <b-tab title="Analytics & SEO">
+              <div class="row">
+                <div class="col-md-12">
+                  <b-form-group :label="$t('SEO_Title')">
+                    <b-form-input v-model="form.seo_meta_title" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-12">
+                  <b-form-group :label="$t('SEO_Description')">
+                    <b-form-textarea rows="2" v-model="form.seo_meta_description" />
+                  </b-form-group>
+                </div>
+              </div>
+
+              <h6 class="text-muted border-bottom pb-2 mt-3 mb-3">Tracking & Conversions API</h6>
+              <div class="row">
+                <div class="col-md-3">
+                  <b-form-group label="Meta Pixel ID">
+                    <b-form-input v-model="form.meta_pixel_id" placeholder="e.g. 123456789012345" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-3">
+                  <b-form-group label="Google Tag Manager (GTM) ID">
+                    <b-form-input v-model="form.gtm_id" placeholder="e.g. GTM-XXXXXXX" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-3">
+                  <b-form-group label="Google Analytics 4 (GA4) ID">
+                    <b-form-input v-model="form.ga4_id" placeholder="e.g. G-XXXXXXXXXX" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-3">
+                  <b-form-group label="Google Site Verification">
+                    <b-form-input v-model="form.google_site_verification" placeholder="Verification token" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-8">
+                  <b-form-group label="Meta Conversions API (CAPI) Access Token">
+                    <b-form-input v-model="form.meta_capi_token" placeholder="Paste Meta CAPI access token for server-side Purchase events" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-4">
+                  <b-form-group label="Meta CAPI Test Event Code">
+                    <b-form-input v-model="form.meta_capi_test_code" placeholder="e.g. TEST12345 (optional)" />
+                  </b-form-group>
+                </div>
+              </div>
+            </b-tab>
+
+            <!-- ===== TAB 6: Contact & WhatsApp ===== -->
+            <b-tab title="Contact & WhatsApp">
+              <div class="row">
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Contact_Email')">
+                    <b-form-input v-model="form.contact_email" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Contact_Phone')">
+                    <b-form-input v-model="form.contact_phone" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-4">
+                  <b-form-group :label="$t('Contact_Address')">
+                    <b-form-input v-model="form.contact_address" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-4">
+                  <b-form-group label="Contact Hours">
+                    <b-form-input v-model="form.contact_hours" placeholder="e.g. Sat-Thu 9am - 9pm" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-4">
+                  <b-form-group label="WhatsApp Default Message">
+                    <b-form-input v-model="form.whatsapp_message" placeholder="e.g. Hello, I want to order" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-4">
+                  <b-form-group label="Contact Map / Google Maps URL">
+                    <b-form-input v-model="form.contact_map_url" placeholder="https://maps.google.com/..." />
+                  </b-form-group>
+                </div>
+              </div>
+            </b-tab>
+          </b-tabs>
         </b-card>
 
         <!-- Sticky Save Bar -->
-        <div class="savebar shadow-sm">
+        <div class="savebar shadow-sm mt-3">
           <div class="d-flex align-items-center justify-content-between">
             <small class="text-muted">{{ $t('Unsaved_changes_may_be_lost') }}</small>
-            <b-button :disabled="saving" type="submit" variant="btn btn-primary">
-              <span v-if="saving" class="spinner-border spinner-border-sm mr-2"/>
-              <lucide-icon name="check" /> {{ $t('Save') }}
+            <b-button :disabled="saving" type="submit" variant="primary">
+              <span v-if="saving" class="spinner-border spinner-border-sm mr-2" />
+              <lucide-icon v-else name="check" /> {{ $t('Save') }}
             </b-button>
           </div>
         </div>
       </b-form>
     </div>
+
+    <!-- ===== Create / Edit Modals ===== -->
+    <b-modal id="social-link-modal" :title="socialEditIdx === null ? 'Add Social Link' : 'Edit Social Link'" @ok="saveSocialModal">
+      <b-form-group label="Platform">
+        <b-form-input v-model.trim="socialDraft.platform" placeholder="e.g. facebook, instagram, youtube" />
+      </b-form-group>
+      <b-form-group label="URL">
+        <b-form-input v-model.trim="socialDraft.url" placeholder="https://..." />
+      </b-form-group>
+    </b-modal>
+
+    <b-modal id="district-modal" :title="districtEditIdx === null ? 'Add District Override' : 'Edit District Override'" @ok="saveDistrictModal">
+      <b-form-group label="District Name">
+        <b-form-input v-model.trim="districtDraft.district" placeholder="e.g. Dhaka" />
+      </b-form-group>
+      <b-form-group label="Delivery Charge">
+        <b-form-input type="number" step="0.01" min="0" v-model.number="districtDraft.charge" placeholder="e.g. 80" />
+      </b-form-group>
+    </b-modal>
+
+    <!-- ===== View / Summary Right Sidebar ===== -->
+    <b-sidebar id="settings-summary-sidebar" title="Store Settings Summary" right shadow backdrop width="420px">
+      <div class="p-3">
+        <h6 class="text-muted text-uppercase small mb-2">Storefront Status</h6>
+        <ul class="list-group mb-3">
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Store Name</span>
+            <strong>{{ form.store_name || '-' }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Online Store</span>
+            <b-badge :variant="form.enabled ? 'success' : 'secondary'">{{ form.enabled ? 'Enabled' : 'Disabled' }}</b-badge>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Active Theme (Super Admin)</span>
+            <b-badge variant="info">{{ form.active_theme || 'default' }}</b-badge>
+          </li>
+        </ul>
+
+        <h6 class="text-muted text-uppercase small mb-2">Delivery & Tracking</h6>
+        <ul class="list-group mb-3">
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Default Delivery</span>
+            <strong>{{ form.shipping_default_charge || 0 }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>District Overrides</span>
+            <strong>{{ districtRows.length }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Meta Pixel ID</span>
+            <code>{{ form.meta_pixel_id || 'Not set' }}</code>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Meta CAPI</span>
+            <b-badge :variant="form.meta_capi_token ? 'success' : 'light'">
+              {{ form.meta_capi_token ? 'Configured' : 'Not set' }}
+            </b-badge>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>GTM / GA4</span>
+            <span>{{ form.gtm_id || '-' }} / {{ form.ga4_id || '-' }}</span>
+          </li>
+        </ul>
+
+        <h6 class="text-muted text-uppercase small mb-2">Contact</h6>
+        <ul class="list-group">
+          <li class="list-group-item">
+            <small class="text-muted d-block">Phone</small>
+            <strong>{{ form.contact_phone || '-' }}</strong>
+          </li>
+          <li class="list-group-item">
+            <small class="text-muted d-block">Email</small>
+            <strong>{{ form.contact_email || '-' }}</strong>
+          </li>
+          <li class="list-group-item">
+            <small class="text-muted d-block">Hours</small>
+            <strong>{{ form.contact_hours || '-' }}</strong>
+          </li>
+        </ul>
+      </div>
+    </b-sidebar>
   </div>
 </template>
 
 <script>
-
 export default {
   metaInfo: {
     title: "Store Settings"
@@ -479,15 +558,16 @@ export default {
       isLoading: true,
       saving: false,
       settings: {},
-
-      // Authoritative collections from backend
       collections: [],
-      // Unified UI list: hero + all collections + newsletter
       homeRows: [],
       warehouses: [],
       currencies: [],
-
       pendingCustomersCount: 0,
+
+      socialEditIdx: null,
+      socialDraft: { platform: '', url: '' },
+      districtEditIdx: null,
+      districtDraft: { district: '', charge: 0 },
 
       form: {
         enabled: true,
@@ -522,7 +602,6 @@ export default {
         topbar_text_left: '',
         topbar_text_right: '',
         footer_text: '',
-        // Single source of truth for homepage order/visibility
         homepage_lineup: [],
         homepage_layout: 'default',
         active_theme: 'default',
@@ -538,78 +617,109 @@ export default {
       },
       districtRows: [],
       files: {},
-      themes: [
-        { value: 'default', text: 'Default Storefront' },
-        { value: 'modern', text: 'Modern Minimal' }
-      ],
-      langs: [
-        { value: 'en', text: 'English' },
-        { value: 'fr', text: 'Français' },
-        { value: 'ar', text: 'العربية' }
-      ],
     }
   },
-   computed: {
-    // For vue-select
-    warehouseOptions () {
+  computed: {
+    warehouseOptions() {
       var arr = Array.isArray(this.warehouses) ? this.warehouses : []
       return arr.map(function (w) {
         return { label: w.name, value: Number(w.id) }
       })
     },
-    // For b-form-select
-    warehouseOptionsBV () {
-      var arr = Array.isArray(this.warehouses) ? this.warehouses : []
-      return arr.map(function (w) {
-        return { text: w.name, value: Number(w.id) }
-      })
-    }
   },
-  mounted(){ this.fetch() },
-  methods:{
-    makeToast(variant,msg,title){
-      this.$root.$bvToast?.toast(msg,{title,variant,solid:true})
+  mounted() {
+    this.fetch()
+  },
+  methods: {
+    makeToast(variant, msg, title) {
+      this.$root.$bvToast?.toast(msg, { title, variant, solid: true })
     },
-    asset(p){
+    asset(p) {
       if (!p) return ''
       if (p.startsWith('images/')) return `/${p}`
       if (p.startsWith('/')) return p
       return `/storage/${p}`
     },
-    pick(key,e){ this.files[key] = e.target.files[0] },
+    pick(key, e) {
+      this.files[key] = e.target.files[0]
+    },
 
-    // --------- UI helpers ----------
-    badgeVariant(kind){
+    openSocialModal(idx = null) {
+      this.socialEditIdx = idx
+      if (idx !== null && this.form.social_links[idx]) {
+        this.socialDraft = Object.assign({}, this.form.social_links[idx])
+      } else {
+        this.socialDraft = { platform: '', url: '' }
+      }
+      this.$bvModal.show('social-link-modal')
+    },
+    saveSocialModal(bvModalEvt) {
+      if (!this.socialDraft.platform || !this.socialDraft.url) {
+        bvModalEvt.preventDefault()
+        this.makeToast('warning', 'Platform and URL are required.', 'Validation')
+        return
+      }
+      const item = { platform: this.socialDraft.platform, url: this.socialDraft.url }
+      if (this.socialEditIdx === null) {
+        this.form.social_links.push(item)
+      } else {
+        this.$set(this.form.social_links, this.socialEditIdx, item)
+      }
+    },
+
+    openDistrictModal(idx = null) {
+      this.districtEditIdx = idx
+      if (idx !== null && this.districtRows[idx]) {
+        this.districtDraft = Object.assign({}, this.districtRows[idx])
+      } else {
+        this.districtDraft = { district: '', charge: 0 }
+      }
+      this.$bvModal.show('district-modal')
+    },
+    saveDistrictModal(bvModalEvt) {
+      if (!this.districtDraft.district) {
+        bvModalEvt.preventDefault()
+        this.makeToast('warning', 'District name is required.', 'Validation')
+        return
+      }
+      const item = { district: this.districtDraft.district, charge: Number(this.districtDraft.charge || 0) }
+      if (this.districtEditIdx === null) {
+        this.districtRows.push(item)
+      } else {
+        this.$set(this.districtRows, this.districtEditIdx, item)
+      }
+    },
+
+    badgeVariant(kind) {
       if (kind === 'collection') return 'info'
       if (kind === 'hero') return 'primary'
       if (kind === 'newsletter') return 'success'
       return 'light'
     },
-    labelFor(kind){
+    labelFor(kind) {
       if (kind === 'collection') return this.$t('Collection')
       if (kind === 'hero') return this.$t('Hero')
       if (kind === 'newsletter') return this.$t('Newsletter')
       return kind
     },
-    move(idx,dir){
+    move(idx, dir) {
       const j = idx + dir
       if (j < 0 || j >= this.homeRows.length) return
       const a = this.homeRows
-      const [item] = a.splice(idx,1)
-      a.splice(j,0,item)
-    },
-    collectionUrl(slug){
-      return `/${this.form.store_slug ? this.form.store_slug + '/' : ''}collections/${slug}`
+      const [item] = a.splice(idx, 1)
+      a.splice(j, 0, item)
     },
 
-    // --------- Normalizers ----------
-    tryParseJson(v){ if (!v || typeof v!=='string') return null; try{ return JSON.parse(v) }catch{ return null } },
-    normalizeBool(v){
+    tryParseJson(v) {
+      if (!v || typeof v !== 'string') return null
+      try { return JSON.parse(v) } catch { return null }
+    },
+    normalizeBool(v) {
       if (typeof v === 'boolean') return v
       return v === 1 || v === '1' || v === 'true' || v === 'on'
     },
     normalizeMenus(v) {
-      const x = (typeof v==='string') ? this.tryParseJson(v) : v
+      const x = (typeof v === 'string') ? this.tryParseJson(v) : v
       if (!x || typeof x !== 'object' || Array.isArray(x)) {
         return { header: [], footer_shop: [], footer_support: [] }
       }
@@ -620,15 +730,14 @@ export default {
       }
     },
     normalizeSocialLinks(v) {
-      const x = (typeof v==='string') ? this.tryParseJson(v) : v
+      const x = (typeof v === 'string') ? this.tryParseJson(v) : v
       if (!x) return []
       if (Array.isArray(x)) return x.map(o => ({ platform: o.platform || '', url: o.url || '' }))
       if (typeof x === 'object') return Object.entries(x).map(([platform, url]) => ({ platform, url }))
       return []
     },
-    // Your API shape (slug, is_active, sort_order, limit, products_count)
-    normalizeCollectionsArray(cols){
-      return (cols || []).map(c=>({
+    normalizeCollectionsArray(cols) {
+      return (cols || []).map(c => ({
         id: c.id ?? null,
         key: `collection:${String(c.slug || c.handle || '').trim()}`,
         kind: 'collection',
@@ -638,15 +747,12 @@ export default {
         limit: Number(c.limit ?? 8),
         is_active: this.normalizeBool(c.is_active ?? false),
         sort_order: Number(c.sort_order ?? 9999),
-      })).filter(c=>!!c.slug)
+      })).filter(c => !!c.slug)
     },
 
-    // --------- Build the unified Home list ----------
-    buildHomeRows(){
+    buildHomeRows() {
       const rows = []
       const lineup = Array.isArray(this.form.homepage_lineup) ? this.form.homepage_lineup : []
-
-      // Prepare the three “sources”
       const heroConfigured = !!(this.form.hero_title || this.settings.hero_image_path)
       const heroRow = {
         key: 'hero',
@@ -655,7 +761,6 @@ export default {
         active: false,
         warning: !heroConfigured
       }
-
       const newsletterRow = {
         key: 'newsletter',
         kind: 'newsletter',
@@ -663,50 +768,42 @@ export default {
         active: false,
         warning: false
       }
-
       const collectionBySlug = new Map(this.collections.map(c => [c.slug, c]))
       const used = new Set()
 
       if (lineup.length) {
-        // 1) Place items exactly as saved
         lineup.forEach(item => {
           if (!item || !item.type) return
           if (item.type === 'hero') { rows.push({ ...heroRow, active: true }); used.add('hero') }
           else if (item.type === 'newsletter') { rows.push({ ...newsletterRow, active: true }); used.add('newsletter') }
           else if (item.type === 'collection' && item.slug) {
             const c = collectionBySlug.get(String(item.slug))
-            if (c) { rows.push({ ...c, key: `collection:${c.slug}`, kind:'collection', active: true }); used.add(`collection:${c.slug}`) }
+            if (c) { rows.push({ ...c, key: `collection:${c.slug}`, kind: 'collection', active: true }); used.add(`collection:${c.slug}`) }
           }
         })
-        // 2) Append the rest (not in lineup)
         if (!used.has('hero')) rows.push(heroRow)
         if (!used.has('newsletter')) rows.push(newsletterRow)
         this.collections
           .filter(c => !used.has(`collection:${c.slug}`))
-          .sort((a,b)=> (a.sort_order - b.sort_order) || a.title.localeCompare(b.title))
-          .forEach(c => rows.push({ ...c, key:`collection:${c.slug}`, kind:'collection', active: this.normalizeBool(c.is_active) }))
+          .sort((a, b) => (a.sort_order - b.sort_order) || a.title.localeCompare(b.title))
+          .forEach(c => rows.push({ ...c, key: `collection:${c.slug}`, kind: 'collection', active: this.normalizeBool(c.is_active) }))
       } else {
-        // No saved lineup yet → default order
         rows.push({ ...heroRow, active: false })
         this.collections
           .slice()
-          .sort((a,b)=> (a.sort_order - b.sort_order) || a.title.localeCompare(b.title))
-          .forEach(c => rows.push({ ...c, key:`collection:${c.slug}`, kind:'collection', active: this.normalizeBool(c.is_active) }))
+          .sort((a, b) => (a.sort_order - b.sort_order) || a.title.localeCompare(b.title))
+          .forEach(c => rows.push({ ...c, key: `collection:${c.slug}`, kind: 'collection', active: this.normalizeBool(c.is_active) }))
         rows.push({ ...newsletterRow, active: false })
       }
 
       this.homeRows = rows
     },
 
-    // --------- IO ----------
-    async fetch () {
+    async fetch() {
       try {
         this.isLoading = true
-
         const resp = await axios.get('/admin/store/settings')
         const payload = (resp && resp.data) ? resp.data : {}
-
-        // read new shape (fallback to old for compatibility)
         const settings = (payload && payload.settings) ? payload.settings : payload
         const warehouses = Array.isArray(payload && payload.warehouses) ? payload.warehouses : []
         const currencies = Array.isArray(payload && payload.currencies) ? payload.currencies : []
@@ -716,16 +813,14 @@ export default {
         this.currencies = currencies
         this.pendingCustomersCount = (payload && payload.pending_customers_count) || 0
 
-        // build form (no spread / optional chaining)
         var merged = Object.assign({}, this.form, settings)
-
-        merged.enabled        = this.normalizeBool(settings && settings.enabled)
+        merged.enabled = this.normalizeBool(settings && settings.enabled)
         merged.registration_enabled = this.normalizeBool(settings && (settings.registration_enabled ?? true))
         merged.require_invite_code = this.normalizeBool(settings && (settings.require_invite_code ?? false))
         merged.require_admin_approval = this.normalizeBool(settings && (settings.require_admin_approval ?? false))
-        merged.menus          = this.normalizeMenus(settings && settings.menus)
-        merged.social_links   = this.normalizeSocialLinks(settings && settings.social_links)
-        merged.store_slug     = (settings && settings.store_slug) ? settings.store_slug : this.form.store_slug
+        merged.menus = this.normalizeMenus(settings && settings.menus)
+        merged.social_links = this.normalizeSocialLinks(settings && settings.social_links)
+        merged.store_slug = (settings && settings.store_slug) ? settings.store_slug : this.form.store_slug
 
         var lineupRaw = settings && settings.homepage_lineup
         merged.homepage_lineup = Array.isArray(lineupRaw)
@@ -739,7 +834,6 @@ export default {
         merged.hide_prices_for_guests = this.normalizeBool(settings && settings.hide_prices_for_guests)
         merged.show_stock = this.normalizeBool(settings && (settings.show_stock ?? true))
 
-        // Ensure default_warehouse_id is a Number; pick first if empty
         if (merged.default_warehouse_id != null) {
           merged.default_warehouse_id = Number(merged.default_warehouse_id)
         } else if (this.warehouses.length) {
@@ -748,7 +842,6 @@ export default {
           merged.default_warehouse_id = null
         }
 
-         // Ensure default_currency_id is a Number; pick first if empty
         if (merged.default_currency_id != null) {
           merged.default_currency_id = Number(merged.default_currency_id)
         } else if (this.currencies.length) {
@@ -773,7 +866,6 @@ export default {
         }
         this.districtRows = dRows
 
-        // Collections: from settings or endpoint fallback (unchanged)
         var cols = []
         var dataCollections = settings && settings.collections
         if (Array.isArray(dataCollections) && dataCollections.length) {
@@ -785,7 +877,6 @@ export default {
           } catch (e) { cols = [] }
         }
         this.collections = this.normalizeCollectionsArray(cols)
-
         this.buildHomeRows()
       } catch (e) {
         this.makeToast('danger', this.$t('InvalidData'), this.$t('Failed'))
@@ -794,10 +885,9 @@ export default {
       }
     },
 
-    async save () {
+    async save() {
       this.saving = true
       try {
-        // 1) Build homepage_lineup from active rows (keep order)
         var lineup = []
         for (var i = 0; i < this.homeRows.length; i++) {
           var r = this.homeRows[i]
@@ -818,7 +908,6 @@ export default {
         }
         this.form.homepage_lineup = lineup
 
-        // 2) Ensure numeric fields are numbers (esp. default_warehouse_id)
         if (this.form.default_warehouse_id != null && this.form.default_warehouse_id !== '') {
           this.form.default_warehouse_id = Number(this.form.default_warehouse_id)
         } else {
@@ -840,21 +929,16 @@ export default {
         }
         this.form.shipping_district_charges = distObj
 
-        // 3) Build FormData (Vue 2 compatible)
         var fd = new FormData()
         var jsonFields = ['menus', 'social_links', 'homepage_lineup', 'shipping_district_charges']
 
         for (var k in this.form) {
           if (!Object.prototype.hasOwnProperty.call(this.form, k)) continue
           var v = this.form[k]
-
-          // Booleans as 1/0 for Laravel convenience
           if (typeof v === 'boolean') {
             fd.append(k, v ? 1 : 0)
             continue
           }
-
-          // JSON fields (arrays/objects) → stringify
           if (jsonFields.indexOf(k) !== -1) {
             try {
               fd.append(k, JSON.stringify(v || []))
@@ -863,31 +947,25 @@ export default {
             }
             continue
           }
-
-          // Null/undefined → empty string
           if (v === null || typeof v === 'undefined') {
             fd.append(k, '')
             continue
           }
-
-          // Everything else (numbers/strings) as-is
           fd.append(k, v)
         }
 
-        // 4) Attach files (if any)
         for (var fk in this.files) {
           if (!Object.prototype.hasOwnProperty.call(this.files, fk)) continue
           var f = this.files[fk]
           if (f) fd.append(fk, f)
         }
 
-        // 5) POST (multipart) — Laravel will read request->all()/files normally
         await axios.post('/admin/store/settings', fd, {
           headers: { 'Content-Type': 'multipart/form-data' }
         })
 
         this.makeToast('success', this.$t('Successfully_Updated'), this.$t('Success'))
-        await this.fetch()   // reload latest (also refreshes warehouses/default if backend changed)
+        await this.fetch()
         this.files = {}
       } catch (e) {
         this.makeToast('danger', this.$t('InvalidData'), this.$t('Failed'))
@@ -895,37 +973,11 @@ export default {
         this.saving = false
       }
     }
-
   }
 }
 </script>
 
 <style scoped>
-/* Cards */
-.settings-card .card-header{
-  background: #f8fafc;
-  border-bottom: 1px solid #e5e7eb;
-}
-.settings-card .card-body{
-  background: #fff;
-}
-
-/* Social links row */
-.section-row {
-  background: #f8fafc;
-  border: 1px dashed #e2e8f0;
-  border-radius: .5rem;
-  padding: .5rem;
-}
-.pill-type {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 999px;
-  padding: .15rem .5rem;
-  font-size: .85rem;
-}
-
-/* Homepage blocks list */
 .empty-state {
   border: 2px dashed #e2e8f0;
   border-radius: 1rem;
@@ -934,24 +986,31 @@ export default {
   background: #fafafa;
   color: #6b7280;
 }
-.empty-state .emoji { font-size: 1.6rem; }
-.empty-state .title { font-weight: 700; margin-top: .2rem; }
-
-.simple-row{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:.75rem .8rem; background:#fff; border:1px solid #e5e7eb;
-  border-radius:.9rem; margin-bottom:.6rem;
+.empty-state .title {
+  font-weight: 700;
+  margin-top: .2rem;
 }
-.simple-row .left{ min-width:0; }
-.muted-row { color:#6b7280; font-size:.85rem; }
-.a-muted { color:#6b7280; }
-.a-muted:hover { color:#111827; text-decoration:none; }
-
-.fade-enter-active, .fade-leave-active { transition: all .15s ease; }
-.fade-enter, .fade-leave-to { opacity:0; transform: translateY(-4px); }
-
-/* Sticky Save Bar */
-.savebar{
+.simple-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .75rem .8rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: .9rem;
+  margin-bottom: .6rem;
+}
+.simple-row .left {
+  min-width: 0;
+}
+.fade-enter-active, .fade-leave-active {
+  transition: all .15s ease;
+}
+.fade-enter, .fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.savebar {
   position: sticky;
   bottom: 0;
   background: linear-gradient(180deg, rgba(255,255,255,.0), rgba(255,255,255,.95) 20%);
