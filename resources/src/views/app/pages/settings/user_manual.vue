@@ -377,12 +377,20 @@ export default {
         win.print();
       }, 250);
     },
+    sanitizePdfText(str) {
+      return String(str || '')
+        .replace(/→/g, '>')
+        .replace(/—|–/g, '-')
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'");
+    },
     exportPdf() {
       try {
         const pdf = new jsPDF('p', 'pt', 'a4');
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
         const margin = 40;
+        const contentWidth = pageWidth - margin * 2;
         let y = 48;
 
         pdf.setFontSize(18);
@@ -393,7 +401,7 @@ export default {
         pdf.setFontSize(10);
         pdf.setTextColor(75, 85, 99);
         const subtitle = this.customerName
-          ? `Prepared for: ${this.customerName}  |  Generated: ${new Date().toLocaleDateString()}`
+          ? `Prepared for: ${this.sanitizePdfText(this.customerName)}  |  Generated: ${new Date().toLocaleDateString()}`
           : `Generated: ${new Date().toLocaleDateString()}`;
         pdf.text(subtitle, margin, y);
         y += 22;
@@ -408,45 +416,51 @@ export default {
         this.filteredSections.forEach((sec) => {
           ensureSpace(50);
           pdf.setFillColor(238, 242, 255);
-          pdf.rect(margin, y, pageWidth - margin * 2, 24, 'F');
+          pdf.rect(margin, y, contentWidth, 24, 'F');
           pdf.setFontSize(12);
           pdf.setTextColor(30, 64, 175);
-          pdf.text(`Main Menu: ${sec.title}`, margin + 8, y + 16);
+          pdf.text(this.sanitizePdfText(`Main Menu: ${sec.title}`), margin + 8, y + 16);
           y += 34;
 
           sec.subMenus.forEach((sub, idx) => {
             ensureSpace(90);
             pdf.setFontSize(11);
             pdf.setTextColor(17, 24, 39);
-            pdf.text(`${idx + 1}. ${sub.title}`, margin, y);
+            pdf.text(this.sanitizePdfText(`${idx + 1}. ${sub.title}`), margin, y);
             y += 14;
 
             pdf.setFontSize(9);
             pdf.setTextColor(55, 65, 81);
-            const dirLines = pdf.splitTextToSize(`Menu Direction: ${sub.menuDirection}`, pageWidth - margin * 2);
+            const dirLines = pdf.splitTextToSize(
+              this.sanitizePdfText(`Menu Direction: ${sub.menuDirection}`),
+              contentWidth
+            );
             pdf.text(dirLines, margin, y);
             y += dirLines.length * 12 + 4;
 
-            const overLines = pdf.splitTextToSize(sub.overview, pageWidth - margin * 2);
+            const overLines = pdf.splitTextToSize(this.sanitizePdfText(sub.overview), contentWidth);
             pdf.text(overLines, margin, y);
             y += overLines.length * 12 + 6;
 
-            const stepRows = sub.steps.map((s, i) => [`Step ${i + 1}`, s]);
+            const stepRows = sub.steps.map((s, i) => [`Step ${i + 1}`, this.sanitizePdfText(s)]);
             autoTable(pdf, {
               startY: y,
               margin: { left: margin, right: margin },
               head: [['Step', 'Instruction']],
               body: stepRows,
               theme: 'grid',
-              styles: { fontSize: 8.5, cellPadding: 4 },
+              styles: { fontSize: 8.5, cellPadding: 4, overflow: 'linebreak' },
               headStyles: { fillColor: [102, 51, 153] },
-              columnStyles: { 0: { cellWidth: 55 } },
+              columnStyles: {
+                0: { cellWidth: 55 },
+                1: { cellWidth: contentWidth - 55 },
+              },
             });
             y = (pdf.lastAutoTable ? pdf.lastAutoTable.finalY : y + 40) + 8;
 
             const exRows = sub.examples.map((ex) => [
-              ex.title,
-              `${ex.scenario}\nInput: ${ex.input}\nResult: ${ex.result}`,
+              this.sanitizePdfText(ex.title),
+              this.sanitizePdfText(`${ex.scenario}\nInput: ${ex.input}\nResult: ${ex.result}`),
             ]);
             autoTable(pdf, {
               startY: y,
@@ -454,9 +468,12 @@ export default {
               head: [['Example', 'Scenario, Input & Result']],
               body: exRows,
               theme: 'striped',
-              styles: { fontSize: 8.5, cellPadding: 4 },
+              styles: { fontSize: 8.5, cellPadding: 4, overflow: 'linebreak' },
               headStyles: { fillColor: [16, 185, 129] },
-              columnStyles: { 0: { cellWidth: 145 } },
+              columnStyles: {
+                0: { cellWidth: 145 },
+                1: { cellWidth: contentWidth - 145 },
+              },
             });
             y = (pdf.lastAutoTable ? pdf.lastAutoTable.finalY : y + 40) + 18;
           });

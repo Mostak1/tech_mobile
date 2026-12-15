@@ -17,12 +17,12 @@ export const USER_MANUAL_SECTIONS = [
       {
         id: 'expense_category',
         title: 'Expense Category',
-        menuDirection: 'Left Sidebar → Accounting / Expenses → Expense Category',
+        menuDirection: 'Left Sidebar > Accounting / Expenses > Expense Category',
         route: '/app/expenses/category',
         overview:
           'Before recording any office or store expense, create categories so every expense is grouped properly in reports and Profit & Loss calculations.',
         steps: [
-          'Open Left Sidebar → Expenses → Expense Category.',
+          'Open Left Sidebar > Expenses > Expense Category.',
           'Click the "Create" button to open the category popup modal.',
           'Enter the Category Name (e.g., Office Rent, Utility Bill) and optional Description.',
           'Click Submit to save. You can edit or delete categories anytime from the table actions.',
@@ -45,12 +45,12 @@ export const USER_MANUAL_SECTIONS = [
       {
         id: 'create_expense',
         title: 'Create Expense',
-        menuDirection: 'Left Sidebar → Accounting / Expenses → Create Expense',
+        menuDirection: 'Left Sidebar > Accounting / Expenses > Create Expense',
         route: '/app/expenses/store',
         overview:
           'Record any office or business expense. Selecting an Account automatically deducts the expense amount from that account balance and updates Profit & Loss.',
         steps: [
-          'Open Left Sidebar → Expenses → Create Expense.',
+          'Open Left Sidebar > Expenses > Create Expense.',
           'Select the Date and Warehouse (branch/office location).',
           'Select Payment Method (e.g., Cash, Bank Transfer, bKash) and the Account (e.g., Main Cash).',
           'Choose the Expense Category, enter the Amount, and write clear Details.',
@@ -74,12 +74,12 @@ export const USER_MANUAL_SECTIONS = [
       {
         id: 'expenses_list',
         title: 'Expenses List & Voucher Documents',
-        menuDirection: 'Left Sidebar → Accounting / Expenses → Expenses List',
+        menuDirection: 'Left Sidebar > Accounting / Expenses > Expenses List',
         route: '/app/expenses/list',
         overview:
           'View, search, filter, edit, or delete recorded expenses, and upload scanned receipts or PDF vouchers for audit records.',
         steps: [
-          'Open Left Sidebar → Expenses → Expenses List.',
+          'Open Left Sidebar > Expenses > Expenses List.',
           'Use Search or Filter (Date, Reference, Warehouse, Category) to locate an expense.',
           'Click the Documents icon on a row to upload/download receipt images or PDFs.',
           'Editing or deleting an expense automatically adjusts the linked Account balance back.',
@@ -88,13 +88,13 @@ export const USER_MANUAL_SECTIONS = [
           {
             title: 'Example 1: Attaching a Scanned Utility Bill Receipt',
             scenario: 'After paying the electricity bill, you want to store the paid receipt copy with EXP_1001.',
-            input: 'Open Expenses List → Click Documents on EXP_1001 → Upload "desco-dec-2026.pdf".',
+            input: 'Open Expenses List > Click Documents on EXP_1001 > Upload "desco-dec-2026.pdf".',
             result: 'The PDF voucher is permanently attached to EXP_1001 and can be downloaded anytime by authorized staff.',
           },
           {
             title: 'Example 2: Correcting a Wrong Expense Amount',
             scenario: 'Stationery expense was entered as 1,500 instead of 1,200.',
-            input: 'Click Edit on the expense row → Change Amount from 1500 to 1200 → Save.',
+            input: 'Click Edit on the expense row > Change Amount from 1500 to 1200 > Save.',
             result: 'The system refunds 1,500 to the Account and deducts 1,200, keeping the Account balance 100% accurate.',
           },
         ],
@@ -102,12 +102,12 @@ export const USER_MANUAL_SECTIONS = [
       {
         id: 'expenses_report',
         title: 'Expenses Report',
-        menuDirection: 'Left Sidebar → Reports → Expenses Report',
+        menuDirection: 'Left Sidebar > Reports > Expenses Report',
         route: '/app/reports/expenses_report',
         overview:
           'Analyze total expenses grouped by category, warehouse, and date range—even if you do not use double-entry Journal Entries or Balance Sheet.',
         steps: [
-          'Open Left Sidebar → Reports → Expenses Report.',
+          'Open Left Sidebar > Reports > Expenses Report.',
           'Select the Date Range (e.g., This Month) and optional Warehouse filter.',
           'Review category-wise totals and export or print the report for management review.',
         ],
