@@ -102,6 +102,9 @@ class StorefrontV1ThemeService
         $tenant = TenantConnectionManager::getTenant();
 
         $activeId = store_active_theme($s);
+        if ($activeId === 'modern') {
+            $activeId = 'theme-d';
+        }
         if (! array_key_exists($activeId, self::THEMES)) {
             $activeId = 'theme-a';
         }

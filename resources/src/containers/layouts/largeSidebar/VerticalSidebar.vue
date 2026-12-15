@@ -60,8 +60,8 @@
               <lucide-icon class="submenu-arrow" name="chevron-down" v-if="!isCollapsed" />
             </a>
             <ul class="submenu" v-if="openMenus.includes('Store') && !isCollapsed">
-              <li class="submenu-item">
-                <a href="/online_store" target="_blank" class="submenu-link">
+              <li class="submenu-item" v-if="currentUser && currentUser.public_store_url">
+                <a :href="currentUser.public_store_url" target="_blank" rel="noopener" class="submenu-link">
                   <lucide-icon class="submenu-icon" name="store" />
                   <span>{{ $t('Visit_Online_Store') }}</span>
                 </a>

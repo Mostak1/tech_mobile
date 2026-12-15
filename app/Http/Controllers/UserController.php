@@ -90,6 +90,9 @@ class UserController extends BaseController
         $user = Auth::user();
         $settings = Setting::first();
 
+        $tenant = \App\Services\TenantConnectionManager::getTenant();
+        $publicStoreUrl = $tenant ? $tenant->storeUrl() : null;
+
         $userData = [
             'id' => $user->id,
             'avatar' => $user->avatar,
@@ -110,6 +113,7 @@ class UserController extends BaseController
             'dark_mode' => (bool) ($settings->dark_mode ?? false),
             'timezone' => $this->getEnvValue('APP_TIMEZONE', 'UTC'),
             'is_landlord_super_admin' => SuperAdminContext::isAllowed($request, $user),
+            'public_store_url' => $publicStoreUrl,
         ];
 
         $permissions = $user->roles()->first()?->permissions->pluck('name') ?? [];

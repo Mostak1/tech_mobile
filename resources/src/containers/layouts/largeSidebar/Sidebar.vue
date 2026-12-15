@@ -566,8 +566,8 @@
         :class="{ 'd-block': selectedParentMenu == 'Store' }"
       >
         <!-- Visit Online Store (external link) -->
-        <li class="nav-item">
-          <a class="nav-item-hold" href="/online_store" target="_blank">
+        <li class="nav-item" v-if="currentUser && currentUser.public_store_url">
+          <a class="nav-item-hold" :href="currentUser.public_store_url" target="_blank" rel="noopener">
             <lucide-icon class="nav-icon" name="store" />
             <span class="item-name">{{ $t('Visit_Online_Store') }}</span>
           </a>
@@ -2372,7 +2372,7 @@ export default {
   },
 
   computed: {
-    ...mapGetters(["getSideBarToggleProperties", "currentUserPermissions"])
+    ...mapGetters(["getSideBarToggleProperties", "currentUserPermissions", "currentUser"])
   },
 
   methods: {
