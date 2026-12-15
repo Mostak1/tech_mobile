@@ -489,6 +489,7 @@ Route::group(['middleware' => ['web', 'auth:web', 'Is_Active']], function () {
         $allowed = [
             'BabyShopDemoSeeder' => \Database\Seeders\BabyShopDemoSeeder::class,
             'EcommerceCmsDemoSeeder' => \Database\Seeders\EcommerceCmsDemoSeeder::class,
+            'BusinessRolesSeeder' => \Database\Seeders\BusinessRolesSeeder::class,
         ];
         if (! isset($allowed[$seeder])) {
             abort(404, 'Unknown seeder.');

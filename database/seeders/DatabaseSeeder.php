@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             UserRoleSeeder::class,
             PermissionRoleSeeder::class,
+            BusinessRolesSeeder::class,
             Warehouse::class,
             StoreSettingSeeder::class,
             // DummyDataSeeder::class,
