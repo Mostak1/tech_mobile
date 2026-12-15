@@ -11,6 +11,9 @@ class MetaConversionsService
     public function sendPurchase(OnlineOrder $order, array $attribution = [], ?string $email = null, ?string $phone = null): void
     {
         $s = store_settings();
+        if (! ($s->meta_pixel_enabled ?? true) || ! ($s->meta_capi_enabled ?? true)) {
+            return;
+        }
         $pixelId = preg_replace('/[^0-9]/', '', (string) ($s->meta_pixel_id ?? ''));
         $token = trim((string) ($s->meta_capi_token ?? ''));
 

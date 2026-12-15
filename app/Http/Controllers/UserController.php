@@ -93,6 +93,10 @@ class UserController extends BaseController
         $tenant = \App\Services\TenantConnectionManager::getTenant();
         $publicStoreUrl = $tenant ? $tenant->storeUrl() : null;
 
+        $role = $user->roles()->first();
+        $isAdmin = (int) ($user->role_id ?? 0) === 1
+            || ($role && ((int) $role->id === 1 || in_array(strtolower(trim((string) $role->name)), ['owner', 'admin', 'super admin'], true)));
+
         $userData = [
             'id' => $user->id,
             'avatar' => $user->avatar,
@@ -113,10 +117,11 @@ class UserController extends BaseController
             'dark_mode' => (bool) ($settings->dark_mode ?? false),
             'timezone' => $this->getEnvValue('APP_TIMEZONE', 'UTC'),
             'is_landlord_super_admin' => SuperAdminContext::isAllowed($request, $user),
+            'is_admin' => $isAdmin,
             'public_store_url' => $publicStoreUrl,
         ];
 
-        $permissions = $user->roles()->first()?->permissions->pluck('name') ?? [];
+        $permissions = $role?->permissions->pluck('name') ?? [];
 
         $productsAlerts = product_warehouse::join('products', 'product_warehouse.product_id', '=', 'products.id')
             ->whereRaw('qte <= stock_alert')

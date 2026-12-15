@@ -105,7 +105,7 @@ class SettingsApiController extends Controller
                 'enabled' => (int) filter_var($request->input('enabled'), FILTER_VALIDATE_BOOLEAN),
             ]);
         }
-        foreach (['registration_enabled', 'require_invite_code', 'require_admin_approval'] as $regField) {
+        foreach (['registration_enabled', 'require_invite_code', 'require_admin_approval', 'meta_pixel_enabled', 'gtm_enabled', 'ga4_enabled', 'meta_capi_enabled'] as $regField) {
             if ($request->has($regField)) {
                 $request->merge([
                     $regField => (int) filter_var($request->input($regField), FILTER_VALIDATE_BOOLEAN),
@@ -163,10 +163,14 @@ class SettingsApiController extends Controller
             'seo_meta_title' => 'nullable|string|max:255',
             'seo_meta_description' => 'nullable|string|max:1000',
             'meta_pixel_id' => 'nullable|string|max:64',
+            'meta_pixel_enabled' => 'nullable|in:0,1',
             'gtm_id' => 'nullable|string|max:64',
+            'gtm_enabled' => 'nullable|in:0,1',
             'ga4_id' => 'nullable|string|max:64',
+            'ga4_enabled' => 'nullable|in:0,1',
             'meta_capi_token' => 'nullable|string|max:1000',
             'meta_capi_test_code' => 'nullable|string|max:64',
+            'meta_capi_enabled' => 'nullable|in:0,1',
             'google_site_verification' => 'nullable|string|max:128',
             'shipping_default_charge' => 'nullable|numeric|min:0',
             'shipping_district_charges' => 'nullable',

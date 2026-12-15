@@ -363,8 +363,155 @@
               </div>
             </b-tab>
 
-            <!-- ===== TAB 5: Analytics & SEO ===== -->
-            <b-tab title="Analytics & SEO">
+            <!-- ===== TAB 5: Analytics & Tracking ===== -->
+            <b-tab title="Analytics &amp; Tracking">
+              <div class="row">
+                <div class="col-md-3">
+                  <b-form-group label="Meta Pixel ID">
+                    <b-form-input v-model="form.meta_pixel_id" placeholder="e.g. 123456789012345" />
+                    <b-form-checkbox v-model="form.meta_pixel_enabled" class="mt-2">
+                      Enable Meta Pixel
+                    </b-form-checkbox>
+                  </b-form-group>
+                </div>
+                <div class="col-md-3">
+                  <b-form-group label="Google Tag Manager ID">
+                    <b-form-input v-model="form.gtm_id" placeholder="e.g. GTM-XXXXXXX" />
+                    <b-form-checkbox v-model="form.gtm_enabled" class="mt-2">
+                      Enable GTM
+                    </b-form-checkbox>
+                  </b-form-group>
+                </div>
+                <div class="col-md-3">
+                  <b-form-group label="GA4 Measurement ID">
+                    <b-form-input v-model="form.ga4_id" placeholder="e.g. G-XXXXXXXXXX" />
+                    <b-form-checkbox v-model="form.ga4_enabled" class="mt-2">
+                      Enable GA4
+                    </b-form-checkbox>
+                  </b-form-group>
+                </div>
+                <div class="col-md-3">
+                  <b-form-group label="Google Site Verification">
+                    <b-form-input v-model="form.google_site_verification" placeholder="Verification token" />
+                    <small class="text-muted d-block mt-1">Google Search Console verification token</small>
+                  </b-form-group>
+                </div>
+              </div>
+
+              <div class="row mt-2">
+                <div class="col-md-4">
+                  <b-form-group label="Conversions API access token">
+                    <b-form-input v-model="form.meta_capi_token" placeholder="Paste token" />
+                    <b-form-input v-model="form.meta_capi_test_code" class="mt-2" placeholder="Test event code (optional, e.g. TEST12345)" />
+                    <b-form-checkbox v-model="form.meta_capi_enabled" class="mt-2">
+                      Send server-side Purchase events (CAPI)
+                    </b-form-checkbox>
+                  </b-form-group>
+                </div>
+              </div>
+
+              <!-- Collapsible: E-commerce Events Dispatched by Storefront -->
+              <b-card no-body class="mb-3 mt-2 border">
+                <b-card-header header-tag="header" class="p-2 bg-light d-flex align-items-center justify-content-between" role="button" v-b-toggle.collapse-ecom-events>
+                  <span class="font-weight-bold text-dark">
+                    <lucide-icon name="zap" class="mr-1 text-warning" /> E-commerce Events Dispatched by Storefront
+                  </span>
+                  <lucide-icon name="chevron-down" />
+                </b-card-header>
+                <b-collapse id="collapse-ecom-events" visible>
+                  <b-card-body>
+                    <p class="text-muted small mb-3">
+                      When enabled, the Storefront automatically triggers standard e-commerce events across your configured tracking tools. Use these event names in your Meta Events Manager or GTM Triggers:
+                    </p>
+                    <div class="table-responsive">
+                      <table class="table table-sm table-bordered mb-0">
+                        <thead class="thead-light">
+                          <tr>
+                            <th>User Action</th>
+                            <th>Meta Pixel Event (<code>fbq</code>)</th>
+                            <th>GTM DataLayer Event</th>
+                            <th>Payload Data Included</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>Page Navigation</td>
+                            <td><code>fbq('track', 'PageView')</code></td>
+                            <td><code>event: 'page_view'</code></td>
+                            <td><code>page_location, page_title, page_path</code></td>
+                          </tr>
+                          <tr>
+                            <td>View Product Detail</td>
+                            <td><code>fbq('track', 'ViewContent')</code></td>
+                            <td><code>event: 'view_item'</code></td>
+                            <td><code>content_ids, content_name, value, currency, items</code></td>
+                          </tr>
+                          <tr>
+                            <td>Add Item to Cart</td>
+                            <td><code>fbq('track', 'AddToCart')</code></td>
+                            <td><code>event: 'add_to_cart'</code></td>
+                            <td><code>content_ids, content_name, value, quantity, items</code></td>
+                          </tr>
+                          <tr>
+                            <td>Begin Checkout</td>
+                            <td><code>fbq('track', 'InitiateCheckout')</code></td>
+                            <td><code>event: 'begin_checkout'</code></td>
+                            <td><code>content_ids, value, currency, num_items, items</code></td>
+                          </tr>
+                          <tr>
+                            <td>Order Placed (Purchase)</td>
+                            <td>
+                              <code>fbq('track', 'Purchase', data, {eventID})</code>
+                              <div class="text-muted small mt-1">
+                                Plus a server event (Conversions API) with the same event ID when CAPI is enabled, so Meta counts each order once.
+                              </div>
+                            </td>
+                            <td><code>event: 'purchase'</code></td>
+                            <td><code>transaction_id, value, currency, shipping, discount, items</code></td>
+                          </tr>
+                          <tr>
+                            <td>Payment Method Chosen</td>
+                            <td><code>fbq('track', 'AddPaymentInfo')</code></td>
+                            <td><code>event: 'add_payment_info'</code></td>
+                            <td><code>content_ids, value, currency</code></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </b-card-body>
+                </b-collapse>
+              </b-card>
+
+              <!-- Collapsible: Injected Script Tags & GTM Custom Trigger Samples -->
+              <b-card no-body class="mb-3 border">
+                <b-card-header header-tag="header" class="p-2 bg-light d-flex align-items-center justify-content-between" role="button" v-b-toggle.collapse-script-samples>
+                  <span class="font-weight-bold text-dark">
+                    <lucide-icon name="code" class="mr-1 text-info" /> Injected Script Tags &amp; GTM Custom Trigger Samples
+                  </span>
+                  <lucide-icon name="chevron-down" />
+                </b-card-header>
+                <b-collapse id="collapse-script-samples">
+                  <b-card-body>
+                    <p class="text-muted small mb-2">
+                      These tags are automatically injected into the SmartWebUI storefront head when enabled:
+                    </p>
+                    <pre class="bg-light p-3 rounded small mb-0"><code>&lt;!-- Meta Pixel --&gt;
+fbq('init', '{{ form.meta_pixel_id || 'YOUR_PIXEL_ID' }}');
+fbq('track', 'PageView');
+
+&lt;!-- Google Tag Manager --&gt;
+GTM Container: {{ form.gtm_id || 'GTM-XXXXXXX' }}
+
+&lt;!-- Google Analytics 4 --&gt;
+gtag('config', '{{ form.ga4_id || 'G-XXXXXXXXXX' }}');
+
+&lt;!-- Google Site Verification --&gt;
+&lt;meta name="google-site-verification" content="{{ form.google_site_verification || 'YOUR_TOKEN' }}" /&gt;</code></pre>
+                  </b-card-body>
+                </b-collapse>
+              </b-card>
+
+              <h6 class="text-muted border-bottom pb-2 mt-4 mb-3">SEO Meta</h6>
               <div class="row">
                 <div class="col-md-12">
                   <b-form-group :label="$t('SEO_Title')">
@@ -374,40 +521,6 @@
                 <div class="col-md-12">
                   <b-form-group :label="$t('SEO_Description')">
                     <b-form-textarea rows="2" v-model="form.seo_meta_description" />
-                  </b-form-group>
-                </div>
-              </div>
-
-              <h6 class="text-muted border-bottom pb-2 mt-3 mb-3">Tracking & Conversions API</h6>
-              <div class="row">
-                <div class="col-md-3">
-                  <b-form-group label="Meta Pixel ID">
-                    <b-form-input v-model="form.meta_pixel_id" placeholder="e.g. 123456789012345" />
-                  </b-form-group>
-                </div>
-                <div class="col-md-3">
-                  <b-form-group label="Google Tag Manager (GTM) ID">
-                    <b-form-input v-model="form.gtm_id" placeholder="e.g. GTM-XXXXXXX" />
-                  </b-form-group>
-                </div>
-                <div class="col-md-3">
-                  <b-form-group label="Google Analytics 4 (GA4) ID">
-                    <b-form-input v-model="form.ga4_id" placeholder="e.g. G-XXXXXXXXXX" />
-                  </b-form-group>
-                </div>
-                <div class="col-md-3">
-                  <b-form-group label="Google Site Verification">
-                    <b-form-input v-model="form.google_site_verification" placeholder="Verification token" />
-                  </b-form-group>
-                </div>
-                <div class="col-md-8">
-                  <b-form-group label="Meta Conversions API (CAPI) Access Token">
-                    <b-form-input v-model="form.meta_capi_token" placeholder="Paste Meta CAPI access token for server-side Purchase events" />
-                  </b-form-group>
-                </div>
-                <div class="col-md-4">
-                  <b-form-group label="Meta CAPI Test Event Code">
-                    <b-form-input v-model="form.meta_capi_test_code" placeholder="e.g. TEST12345 (optional)" />
                   </b-form-group>
                 </div>
               </div>
@@ -589,10 +702,14 @@ export default {
         seo_meta_title: '',
         seo_meta_description: '',
         meta_pixel_id: '',
+        meta_pixel_enabled: true,
         gtm_id: '',
+        gtm_enabled: true,
         ga4_id: '',
+        ga4_enabled: true,
         meta_capi_token: '',
         meta_capi_test_code: '',
+        meta_capi_enabled: true,
         google_site_verification: '',
         shipping_default_charge: 0,
         shipping_district_charges: {},
@@ -833,6 +950,10 @@ export default {
         merged.hide_out_of_stock = this.normalizeBool(settings && settings.hide_out_of_stock)
         merged.hide_prices_for_guests = this.normalizeBool(settings && settings.hide_prices_for_guests)
         merged.show_stock = this.normalizeBool(settings && (settings.show_stock ?? true))
+        merged.meta_pixel_enabled = this.normalizeBool(settings && (settings.meta_pixel_enabled ?? true))
+        merged.gtm_enabled = this.normalizeBool(settings && (settings.gtm_enabled ?? true))
+        merged.ga4_enabled = this.normalizeBool(settings && (settings.ga4_enabled ?? true))
+        merged.meta_capi_enabled = this.normalizeBool(settings && (settings.meta_capi_enabled ?? true))
 
         if (merged.default_warehouse_id != null) {
           merged.default_warehouse_id = Number(merged.default_warehouse_id)

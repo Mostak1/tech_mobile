@@ -30,10 +30,11 @@
         :styleClass="showDropdown?'tableOne table-hover vgt-table full-height':'tableOne table-hover vgt-table non-height'"
       >
         <div slot="table-actions" class="mt-2 mb-3">
-          <b-button @click="Shipments_pdf()" size="sm" variant="outline-success ripple m-1">
+          <b-button v-if="isAdmin" @click="Shipments_pdf()" size="sm" variant="outline-success ripple m-1">
             <lucide-icon name="copy" /> PDF
           </b-button>
            <vue-excel-xlsx
+              v-if="isAdmin"
               class="btn btn-sm btn-outline-danger ripple m-1"
               :data="shipments"
               :columns="columns"
@@ -206,7 +207,7 @@ export default {
   },
 
   computed: {
-    ...mapGetters(["currentUserPermissions"]),
+    ...mapGetters(["currentUserPermissions", "isAdmin"]),
     columns() {
       return [
         {

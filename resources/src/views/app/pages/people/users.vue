@@ -29,10 +29,11 @@
             <lucide-icon name="filter" />
             {{ $t("Filter") }}
           </b-button>
-          <b-button @click="Users_PDF()" size="sm" variant="outline-success m-1">
+          <b-button v-if="isAdmin" @click="Users_PDF()" size="sm" variant="outline-success m-1">
             <lucide-icon name="copy" /> PDF
           </b-button>
            <vue-excel-xlsx
+              v-if="isAdmin"
               class="btn btn-sm btn-outline-danger ripple m-1"
               :data="users"
               :columns="columns"
@@ -200,7 +201,7 @@ export default {
   },
 
   computed: {
-    ...mapGetters(["currentUserPermissions", "currentUser"]),
+    ...mapGetters(["currentUserPermissions", "currentUser", "isAdmin"]),
     columns() {
       return [
         {

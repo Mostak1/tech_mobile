@@ -32,6 +32,7 @@ const getters = {
     getPriceFormat: state => state.price_format,
     getDarkMode: state => state.dark_mode,
     getTimezone: state => (state.user && state.user.timezone) || 'UTC',
+    isAdmin: state => Boolean(state.user && state.user.is_admin),
 };
 
 const mutations = {

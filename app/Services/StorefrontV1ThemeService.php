@@ -225,9 +225,9 @@ class StorefrontV1ThemeService
                 ],
             ],
             'tracking' => [
-                'meta_pixel_id' => $s->meta_pixel_id ?: null,
-                'gtm_id' => $s->gtm_id ?: null,
-                'ga4_id' => $s->ga4_id ?: null,
+                'meta_pixel_id' => ($s->meta_pixel_enabled ?? true) ? ($s->meta_pixel_id ?: null) : null,
+                'gtm_id' => ($s->gtm_enabled ?? true) ? ($s->gtm_id ?: null) : null,
+                'ga4_id' => ($s->ga4_enabled ?? true) ? ($s->ga4_id ?: null) : null,
                 'google_site_verification' => $s->google_site_verification ?: null,
             ],
         ];
