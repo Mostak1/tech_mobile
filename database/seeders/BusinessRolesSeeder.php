@@ -156,6 +156,37 @@ class BusinessRolesSeeder extends Seeder
 
         $managerPermissions = array_values(array_diff($allPermissions, $managerExcluded));
 
+        $ecommerceManagerPermissions = [
+            'dashboard',
+            'Store_settings_view',
+            'Orders_view',
+            'Collections_view',
+            'Banners_view',
+            'Subscribers_view',
+            'Messages_view',
+            'ecommerce_cms_manage',
+            'products_view',
+            'products_add',
+            'products_edit',
+            'products_delete',
+            'barcode_view',
+            'product_import',
+            'opening_stock_import',
+            'count_stock',
+            'Reports_quantity_alerts',
+            'category',
+            'subcategory',
+            'brand',
+            'unit',
+            'warehouse',
+            'stock_report',
+            'Warehouse_report',
+            'Customers_view',
+            'Customers_add',
+            'Customers_edit',
+            'shipment',
+        ];
+
         return [
             [
                 'name' => 'Salesman',
@@ -174,6 +205,12 @@ class BusinessRolesSeeder extends Seeder
                 'label' => 'Manager',
                 'description' => 'Full POS, Inventory, E-commerce, and operational data access without system/user administration.',
                 'permissions' => $managerPermissions,
+            ],
+            [
+                'name' => 'Ecommerce Manager',
+                'label' => 'Ecommerce Manager',
+                'description' => 'Dedicated E-commerce Storefront, Orders, CMS, Catalog, and Online Customers access without POS or system administration.',
+                'permissions' => $ecommerceManagerPermissions,
             ],
         ];
     }
