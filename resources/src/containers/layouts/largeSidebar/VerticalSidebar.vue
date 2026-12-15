@@ -114,6 +114,30 @@
                   <span>{{ $t('Pending_Customers') }}</span>
                 </router-link>
               </li>
+              <li class="submenu-item" v-if="currentUserPermissions && (currentUserPermissions.includes('ecommerce_cms_manage') || currentUserPermissions.includes('Store_settings_view'))">
+                <router-link to="/app/Store/CmsDashboard" class="submenu-link">
+                  <lucide-icon class="submenu-icon" name="layout-dashboard" />
+                  <span>CMS Dashboard</span>
+                </router-link>
+              </li>
+              <li class="submenu-item" v-if="currentUserPermissions && (currentUserPermissions.includes('ecommerce_cms_manage') || currentUserPermissions.includes('Store_settings_view'))">
+                <router-link to="/app/Store/CmsPages" class="submenu-link">
+                  <lucide-icon class="submenu-icon" name="file-text" />
+                  <span>CMS Pages</span>
+                </router-link>
+              </li>
+              <li class="submenu-item" v-if="currentUserPermissions && (currentUserPermissions.includes('ecommerce_cms_manage') || currentUserPermissions.includes('Store_settings_view'))">
+                <router-link to="/app/Store/CmsBlogs" class="submenu-link">
+                  <lucide-icon class="submenu-icon" name="book-open" />
+                  <span>CMS Blogs</span>
+                </router-link>
+              </li>
+              <li class="submenu-item" v-if="currentUserPermissions && (currentUserPermissions.includes('ecommerce_cms_manage') || currentUserPermissions.includes('Store_settings_view'))">
+                <router-link to="/app/Store/CmsMarketing" class="submenu-link">
+                  <lucide-icon class="submenu-icon" name="megaphone" />
+                  <span>CMS Marketing</span>
+                </router-link>
+              </li>
             </ul>
           </li>
 

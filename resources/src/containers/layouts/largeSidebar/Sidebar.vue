@@ -584,6 +584,50 @@
           </router-link>
         </li>
 
+        <!-- CMS Dashboard -->
+        <li
+          class="nav-item"
+          v-if="currentUserPermissions && (currentUserPermissions.includes('ecommerce_cms_manage') || currentUserPermissions.includes('Store_settings_view'))"
+        >
+          <router-link tag="a" class="nav-item-hold" to="/app/Store/CmsDashboard">
+            <lucide-icon class="nav-icon" name="layout-dashboard" />
+            <span class="item-name">CMS Dashboard</span>
+          </router-link>
+        </li>
+
+        <!-- CMS Pages -->
+        <li
+          class="nav-item"
+          v-if="currentUserPermissions && (currentUserPermissions.includes('ecommerce_cms_manage') || currentUserPermissions.includes('Store_settings_view'))"
+        >
+          <router-link tag="a" class="nav-item-hold" to="/app/Store/CmsPages">
+            <lucide-icon class="nav-icon" name="file-text" />
+            <span class="item-name">CMS Pages</span>
+          </router-link>
+        </li>
+
+        <!-- CMS Blogs -->
+        <li
+          class="nav-item"
+          v-if="currentUserPermissions && (currentUserPermissions.includes('ecommerce_cms_manage') || currentUserPermissions.includes('Store_settings_view'))"
+        >
+          <router-link tag="a" class="nav-item-hold" to="/app/Store/CmsBlogs">
+            <lucide-icon class="nav-icon" name="book-open" />
+            <span class="item-name">CMS Blogs</span>
+          </router-link>
+        </li>
+
+        <!-- CMS Marketing -->
+        <li
+          class="nav-item"
+          v-if="currentUserPermissions && (currentUserPermissions.includes('ecommerce_cms_manage') || currentUserPermissions.includes('Store_settings_view'))"
+        >
+          <router-link tag="a" class="nav-item-hold" to="/app/Store/CmsMarketing">
+            <lucide-icon class="nav-icon" name="megaphone" />
+            <span class="item-name">CMS Marketing</span>
+          </router-link>
+        </li>
+
         <!-- Orders -->
         <li
           class="nav-item"

@@ -280,20 +280,86 @@
                   <b-form-textarea rows="2" v-model="form.seo_meta_description"/>
                 </b-form-group>
               </div>
-              <div class="col-md-4">
-                <b-form-group label="Meta Pixel ID (Facebook Pixel)">
+              <div class="col-md-3">
+                <b-form-group label="Meta Pixel ID">
                   <b-form-input v-model="form.meta_pixel_id" placeholder="e.g. 123456789012345" />
                 </b-form-group>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <b-form-group label="Google Tag Manager (GTM) ID">
                   <b-form-input v-model="form.gtm_id" placeholder="e.g. GTM-XXXXXXX" />
                 </b-form-group>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <b-form-group label="Google Analytics 4 (GA4) ID">
                   <b-form-input v-model="form.ga4_id" placeholder="e.g. G-XXXXXXXXXX" />
                 </b-form-group>
+              </div>
+              <div class="col-md-3">
+                <b-form-group label="Google Site Verification">
+                  <b-form-input v-model="form.google_site_verification" placeholder="Verification token" />
+                </b-form-group>
+              </div>
+              <div class="col-md-8">
+                <b-form-group label="Meta Conversions API (CAPI) Access Token">
+                  <b-form-input v-model="form.meta_capi_token" placeholder="Paste Meta CAPI access token for server-side Purchase events" />
+                </b-form-group>
+              </div>
+              <div class="col-md-4">
+                <b-form-group label="Meta CAPI Test Event Code">
+                  <b-form-input v-model="form.meta_capi_test_code" placeholder="e.g. TEST12345 (optional)" />
+                </b-form-group>
+              </div>
+            </div>
+          </div>
+        </b-card>
+
+        <!-- ===== Delivery, Shipping & WhatsApp ===== -->
+        <b-card class="settings-card shadow-sm mb-3" no-body>
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <div class="h6 mb-0">Delivery, Shipping &amp; WhatsApp / Contact</div>
+            <b-badge pill variant="light">#5b</b-badge>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-4">
+                <b-form-group label="Default Delivery Charge">
+                  <b-form-input type="number" step="0.01" min="0" v-model="form.shipping_default_charge" placeholder="e.g. 130" />
+                </b-form-group>
+              </div>
+              <div class="col-md-4">
+                <b-form-group label="WhatsApp Default Message">
+                  <b-form-input v-model="form.whatsapp_message" placeholder="e.g. Hello, I want to order" />
+                </b-form-group>
+              </div>
+              <div class="col-md-4">
+                <b-form-group label="Contact Hours">
+                  <b-form-input v-model="form.contact_hours" placeholder="e.g. Sat-Thu 9am - 9pm" />
+                </b-form-group>
+              </div>
+              <div class="col-md-12">
+                <b-form-group label="Contact Map / Google Maps URL">
+                  <b-form-input v-model="form.contact_map_url" placeholder="https://maps.google.com/..." />
+                </b-form-group>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between mt-2 mb-2">
+              <strong class="small text-uppercase text-muted">District-Specific Delivery Charges (Overrides)</strong>
+              <b-button size="sm" variant="outline-info" @click="districtRows.push({ district: '', charge: 0 })">
+                + Add District Override
+              </b-button>
+            </div>
+            <div v-if="!districtRows.length" class="text-muted small">No district overrides added. Default delivery charge will apply to all districts.</div>
+            <div v-for="(dRow, idx) in districtRows" :key="'dist-'+idx" class="row align-items-center mb-2">
+              <div class="col-md-5">
+                <b-form-input size="sm" v-model.trim="dRow.district" placeholder="District name (e.g. Dhaka)" />
+              </div>
+              <div class="col-md-5">
+                <b-form-input size="sm" type="number" step="0.01" min="0" v-model.number="dRow.charge" placeholder="Charge (e.g. 80)" />
+              </div>
+              <div class="col-md-2 text-right">
+                <b-button size="sm" variant="outline-danger" @click="districtRows.splice(idx, 1)">Remove</b-button>
               </div>
             </div>
           </div>
@@ -445,6 +511,14 @@ export default {
         meta_pixel_id: '',
         gtm_id: '',
         ga4_id: '',
+        meta_capi_token: '',
+        meta_capi_test_code: '',
+        google_site_verification: '',
+        shipping_default_charge: 0,
+        shipping_district_charges: {},
+        whatsapp_message: '',
+        contact_hours: '',
+        contact_map_url: '',
         topbar_text_left: '',
         topbar_text_right: '',
         footer_text: '',
@@ -462,6 +536,7 @@ export default {
         custom_js: '',
         store_slug: 'online_store',
       },
+      districtRows: [],
       files: {},
       themes: [
         { value: 'default', text: 'Default Storefront' },
@@ -684,6 +759,20 @@ export default {
 
         this.form = merged
 
+        var distRaw = settings && settings.shipping_district_charges
+        if (typeof distRaw === 'string') {
+          distRaw = this.tryParseJson(distRaw) || {}
+        }
+        var dRows = []
+        if (distRaw && typeof distRaw === 'object' && !Array.isArray(distRaw)) {
+          for (var dk in distRaw) {
+            if (Object.prototype.hasOwnProperty.call(distRaw, dk)) {
+              dRows.push({ district: dk, charge: Number(distRaw[dk] || 0) })
+            }
+          }
+        }
+        this.districtRows = dRows
+
         // Collections: from settings or endpoint fallback (unchanged)
         var cols = []
         var dataCollections = settings && settings.collections
@@ -742,9 +831,18 @@ export default {
           this.form.default_currency_id = null
         }
 
+        var distObj = {}
+        for (var di = 0; di < this.districtRows.length; di++) {
+          var dr = this.districtRows[di]
+          if (dr && dr.district && String(dr.district).trim() !== '') {
+            distObj[String(dr.district).trim()] = Number(dr.charge || 0)
+          }
+        }
+        this.form.shipping_district_charges = distObj
+
         // 3) Build FormData (Vue 2 compatible)
         var fd = new FormData()
-        var jsonFields = ['menus', 'social_links', 'homepage_lineup']
+        var jsonFields = ['menus', 'social_links', 'homepage_lineup', 'shipping_district_charges']
 
         for (var k in this.form) {
           if (!Object.prototype.hasOwnProperty.call(this.form, k)) continue

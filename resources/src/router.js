@@ -1304,6 +1304,46 @@ const baseRoutes = [
                         )
                     },
 
+                    // CMS Dashboard
+                    {
+                    name: "StorefrontCmsDashboard",
+                    path: "CmsDashboard",
+                    component: () =>
+                        import(
+                        /* webpackChunkName: "StorefrontCmsDashboard" */ "./views/app/pages/store/StorefrontCmsDashboard.vue"
+                        )
+                    },
+
+                    // CMS Pages
+                    {
+                    name: "StorefrontPages",
+                    path: "CmsPages",
+                    component: () =>
+                        import(
+                        /* webpackChunkName: "StorefrontPages" */ "./views/app/pages/store/StorefrontPages.vue"
+                        )
+                    },
+
+                    // CMS Blogs
+                    {
+                    name: "StorefrontBlogs",
+                    path: "CmsBlogs",
+                    component: () =>
+                        import(
+                        /* webpackChunkName: "StorefrontBlogs" */ "./views/app/pages/store/StorefrontBlogs.vue"
+                        )
+                    },
+
+                    // CMS Marketing
+                    {
+                    name: "StorefrontMarketing",
+                    path: "CmsMarketing",
+                    component: () =>
+                        import(
+                        /* webpackChunkName: "StorefrontMarketing" */ "./views/app/pages/store/StorefrontMarketing.vue"
+                        )
+                    },
+
                     // Orders
                     {
                     name: "StoreOrders",

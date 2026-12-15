@@ -494,6 +494,8 @@ Route::group(['middleware' => ['web', 'auth:web', 'Is_Active']], function () {
             abort(404, 'Unknown seeder.');
         }
 
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+
         $class = $allowed[$seeder];
         (new $class)->run();
 

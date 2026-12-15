@@ -189,13 +189,7 @@ class StorefrontV1ThemeService
                     'announcement_right' => $s->topbar_text_right ?: '',
                     'logo_url' => $logoUrl,
                 ],
-                'footer' => [
-                    'about_text' => $s->footer_text ?: ($s->seo_meta_description ?? ''),
-                    'address' => $s->contact_address ?: '',
-                    'phone' => $phone,
-                    'email' => $s->contact_email ?: '',
-                    'social_links' => $socialLinks,
-                ],
+                'footer' => $this->buildFooter($s, $tenant, $socialLinks, $phone),
                 'hero_banners' => [
                     'enabled' => true,
                     'main' => $mainBanners,
@@ -259,6 +253,81 @@ class StorefrontV1ThemeService
                 'slug' => (Str::slug($c->name) ?: 'category') . '-' . $c->id,
                 'parent_id' => (int) ($c->parent_id ?? 0),
             ])->values()->all(),
+        ];
+    }
+
+    protected function buildFooter(StoreSetting $s, $tenant, array $socialLinks, string $phone): array
+    {
+        $siteName = $s->store_name ?: ($tenant->name ?? 'Store');
+        $description = $s->footer_text ?: ($s->seo_meta_description ?: "Welcome to {$siteName}. Quality products delivered to your doorstep.");
+
+        $categories = Category::whereNull('deleted_at')->orderBy('name')->take(5)->get();
+        $shopByItems = $categories->map(fn ($c) => [
+            'type' => 'link',
+            'label' => (string) $c->name,
+            'url' => '/category/' . ((Str::slug($c->name) ?: 'category') . '-' . $c->id),
+            'icon' => 'none',
+        ])->values()->all();
+
+        if (empty($shopByItems)) {
+            $shopByItems[] = ['type' => 'link', 'label' => 'All Products', 'url' => '/shop', 'icon' => 'none'];
+        }
+
+        $contactItems = [];
+        if (! empty($s->contact_address)) {
+            $contactItems[] = ['type' => 'text', 'label' => (string) $s->contact_address, 'icon' => 'map-pin'];
+        }
+        if ($phone !== '') {
+            $contactItems[] = ['type' => 'text', 'label' => $phone, 'icon' => 'phone'];
+        }
+        if (! empty($s->contact_email)) {
+            $contactItems[] = ['type' => 'text', 'label' => (string) $s->contact_email, 'icon' => 'mail'];
+        }
+        if (! empty($s->contact_hours)) {
+            $contactItems[] = ['type' => 'text', 'label' => (string) $s->contact_hours, 'icon' => 'clock'];
+        }
+
+        return [
+            'description' => $description,
+            'about_text' => $description,
+            'address' => (string) ($s->contact_address ?? ''),
+            'phone' => $phone,
+            'email' => (string) ($s->contact_email ?? ''),
+            'copyright' => '© ' . date('Y') . ' ' . $siteName . '. All rights reserved.',
+            'social_links' => $socialLinks,
+            'social_icon_color' => 'brand',
+            'social_link_target' => 'new_tab',
+            'columns' => [
+                [
+                    'title' => 'Information',
+                    'items' => [
+                        ['type' => 'link', 'label' => 'About Us', 'url' => '/pages/about-us', 'icon' => 'none'],
+                        ['type' => 'link', 'label' => 'Contact Us', 'url' => '/contact', 'icon' => 'none'],
+                        ['type' => 'link', 'label' => 'Privacy Policy', 'url' => '/pages/privacy-policy', 'icon' => 'none'],
+                        ['type' => 'link', 'label' => 'Terms & Conditions', 'url' => '/pages/terms', 'icon' => 'none'],
+                        ['type' => 'link', 'label' => 'Refund Policy', 'url' => '/pages/refund-policy', 'icon' => 'none'],
+                    ],
+                ],
+                [
+                    'title' => 'Shop By',
+                    'items' => $shopByItems,
+                ],
+                [
+                    'title' => 'Support',
+                    'items' => [
+                        ['type' => 'link', 'label' => 'Track Order', 'url' => '/account/orders', 'icon' => 'none'],
+                        ['type' => 'link', 'label' => 'My Account', 'url' => '/account', 'icon' => 'none'],
+                        ['type' => 'link', 'label' => 'Shopping Cart', 'url' => '/cart', 'icon' => 'none'],
+                        ['type' => 'link', 'label' => 'FAQ', 'url' => '/pages/faq', 'icon' => 'none'],
+                    ],
+                ],
+                [
+                    'title' => 'Contact Us',
+                    'items' => $contactItems ?: [
+                        ['type' => 'link', 'label' => 'Contact Support', 'url' => '/contact', 'icon' => 'none'],
+                    ],
+                ],
+            ],
         ];
     }
 
