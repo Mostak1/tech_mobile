@@ -1227,6 +1227,13 @@
                 </router-link>
               </li>
 
+              <li class="submenu-item" v-if="currentUser && currentUser.is_landlord_super_admin">
+                <router-link to="/app/settings/user_manual" class="submenu-link">
+                  <lucide-icon class="submenu-icon" name="book-open" />
+                  <span>User Manual (PDF)</span>
+                </router-link>
+              </li>
+
             </ul>
           </li>
 

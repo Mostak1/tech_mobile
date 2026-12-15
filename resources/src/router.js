@@ -2008,6 +2008,23 @@ const baseRoutes = [
                             )
                     },
 
+                    // Super Admin User Manual Builder (PDF)
+                    {
+                        name: "user_manual",
+                        path: "user_manual",
+                        beforeEnter: (to, from, next) => {
+                            const user = store.getters.currentUser;
+                            if (user && user.id && !user.is_landlord_super_admin) {
+                                return next("/app/NotAuthorize");
+                            }
+                            return next();
+                        },
+                        component: () =>
+                            import(
+                                /* webpackChunkName: "user_manual" */ "./views/app/pages/settings/user_manual"
+                            )
+                    },
+
                     // Custom Fields
                     {
                         name: "custom_fields",

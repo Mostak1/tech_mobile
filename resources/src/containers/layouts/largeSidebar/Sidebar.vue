@@ -1807,6 +1807,16 @@
             </router-link>
           </li>
 
+          <li
+            class="nav-item"
+            v-if="currentUser && currentUser.is_landlord_super_admin"
+          >
+            <router-link tag="a" class to="/app/settings/user_manual">
+              <lucide-icon class="nav-icon" name="book-open" />
+              <span class="item-name">User Manual (PDF)</span>
+            </router-link>
+          </li>
+
         </ul>
 
         <ul
