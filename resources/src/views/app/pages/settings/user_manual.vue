@@ -1,58 +1,78 @@
 <template>
   <div class="main-content">
-    <breadcumb page="User Manual Builder (PDF)" folder="Settings" />
+    <breadcumb page="User Manual Builder (PDF)" :folder="$t('Settings')" />
 
-    <b-card class="shadow-sm mb-3">
-      <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+    <!-- Filter & Export Card -->
+    <b-card class="mb-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between border-bottom pb-3 mb-3">
         <div>
-          <h5 class="mb-1">Customer User Manual Generator</h5>
-          <small class="text-muted">
-            Filter by Main Menu or Sub Menu, preview instructions &amp; examples, and export a tailored PDF for your customer.
-          </small>
+          <h5 class="mb-1 font-weight-bold text-dark">Customer User Manual Generator</h5>
+          <div class="text-muted small">
+            Select one or multiple Main Menus / Sub Menus, preview instructions &amp; examples, and export as PDF.
+          </div>
         </div>
         <div class="d-flex align-items-center mt-2 mt-md-0">
-          <b-button variant="outline-secondary" size="sm" class="mr-2" @click="printManual" :disabled="!filteredSubMenusCount">
+          <b-button
+            variant="outline-info"
+            size="sm"
+            class="mr-2"
+            @click="printManual"
+            :disabled="!filteredSubMenusCount"
+          >
             <lucide-icon name="printer" class="mr-1" /> Print / Save PDF
           </b-button>
-          <b-button variant="primary" size="sm" @click="exportPdf" :disabled="!filteredSubMenusCount">
+          <b-button
+            variant="primary"
+            size="sm"
+            @click="exportPdf"
+            :disabled="!filteredSubMenusCount"
+          >
             <lucide-icon name="download" class="mr-1" /> Download PDF ({{ filteredSubMenusCount }})
           </b-button>
         </div>
       </div>
 
-      <!-- Filter Controls -->
       <b-row>
-        <b-col md="3">
-          <b-form-group label="Customer / Business Name (for PDF Header)">
+        <b-col lg="3" md="6" sm="12">
+          <b-form-group label="Customer / Business Name (PDF Header)">
             <b-form-input v-model.trim="customerName" placeholder="e.g. Ilhan Baby Shop" />
           </b-form-group>
         </b-col>
 
-        <b-col md="3">
-          <b-form-group label="Filter Main Menu">
-            <b-form-select v-model="selectedMainMenuId" :options="mainMenuOptions" @change="onMainMenuChange" />
+        <b-col lg="4" md="6" sm="12">
+          <b-form-group label="Main Menus (Multiple Select)">
+            <v-select
+              v-model="selectedMainMenuIds"
+              multiple
+              :options="mainMenuOptions"
+              :reduce="opt => opt.value"
+              placeholder="All Main Menus (select one or more)"
+              @input="onMainMenusChange"
+            />
           </b-form-group>
         </b-col>
 
-        <b-col md="4">
+        <b-col lg="3" md="8" sm="12">
           <b-form-group label="Search Keyword">
             <b-form-input v-model.trim="searchQuery" placeholder="Search menu, direction, example..." />
           </b-form-group>
         </b-col>
 
-        <b-col md="2" class="d-flex align-items-end">
+        <b-col lg="2" md="4" sm="12" class="d-flex align-items-end">
           <b-form-group class="w-100">
-            <b-button variant="outline-info" size="sm" block @click="selectAllVisible">
+            <b-button variant="outline-primary" size="sm" block @click="toggleSelectAllVisible">
               {{ allVisibleSelected ? 'Unselect All' : 'Select All Visible' }}
             </b-button>
           </b-form-group>
         </b-col>
       </b-row>
 
-      <!-- Sub Menu Checkboxes -->
-      <div class="bg-light rounded p-3 border mt-1">
-        <div class="small font-weight-bold text-uppercase text-muted mb-2">
-          Select Sub Menus to Include in PDF:
+      <!-- Sub Menu Selector -->
+      <div class="border rounded p-3 bg-white mt-1">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="small font-weight-bold text-uppercase text-dark">
+            Sub Menus Included in PDF ({{ filteredSubMenusCount }} selected)
+          </span>
         </div>
         <div class="d-flex flex-wrap" style="gap: 0.75rem 1.5rem;">
           <b-form-checkbox
@@ -61,84 +81,117 @@
             v-model="selectedSubMenuIds"
             :value="item.id"
           >
-            <strong>{{ item.mainTitle }}</strong> → {{ item.title }}
+            <span class="text-dark">
+              <strong>{{ item.mainTitle }}</strong> &rarr; {{ item.title }}
+            </span>
           </b-form-checkbox>
         </div>
       </div>
     </b-card>
 
-    <!-- Preview Cards -->
-    <div v-if="!filteredSections.length" class="alert alert-info">
-      No manual sections selected. Select at least one Main Menu or Sub Menu above.
-    </div>
+    <!-- Data Table View (matches existing tech_mobile table UI) -->
+    <b-card>
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h6 class="mb-0 font-weight-bold text-dark">Manual Sections Preview</h6>
+        <b-badge variant="primary" pill>{{ filteredSubMenusCount }} Sub Menu(s)</b-badge>
+      </div>
 
-    <div v-for="section in filteredSections" :key="section.id" class="mb-4">
-      <b-card class="shadow-sm border">
-        <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
-          <div>
-            <h5 class="mb-0 text-primary">{{ section.title }}</h5>
-            <small class="text-muted">{{ section.description }}</small>
-          </div>
-          <b-badge variant="info" pill>{{ section.subMenus.length }} Sub Menu(s)</b-badge>
-        </div>
+      <div v-if="!filteredFlatRows.length" class="alert alert-info mb-0">
+        No manual sections selected. Please select at least one Main Menu or Sub Menu above.
+      </div>
 
-        <div v-for="(sub, idx) in section.subMenus" :key="sub.id" class="manual-sub-card p-3 mb-3 rounded border bg-white">
-          <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
-            <div>
-              <h6 class="mb-1 font-weight-bold">{{ idx + 1 }}. {{ sub.title }}</h6>
-              <div class="small text-muted">
-                <strong>Menu Direction:</strong> <code>{{ sub.menuDirection }}</code>
-              </div>
-            </div>
-            <b-button size="sm" variant="outline-primary" @click="openDetailSidebar(section, sub)">
-              <lucide-icon name="eye" class="mr-1" /> View Details
-            </b-button>
-          </div>
-
-          <p class="mb-2 text-dark small">{{ sub.overview }}</p>
-
-          <div class="row">
-            <div class="col-md-5">
-              <div class="small font-weight-bold text-uppercase text-muted mb-1">How to Use (Steps):</div>
-              <ol class="pl-3 small mb-0">
-                <li v-for="(step, sIdx) in sub.steps" :key="sIdx" class="mb-1">{{ step }}</li>
-              </ol>
-            </div>
-            <div class="col-md-7 mt-2 mt-md-0">
-              <div class="small font-weight-bold text-uppercase text-muted mb-1">Examples ({{ sub.examples.length }}):</div>
-              <div v-for="(ex, eIdx) in sub.examples" :key="eIdx" class="bg-light rounded p-2 mb-2 border-left border-primary">
-                <div class="font-weight-bold small text-dark">{{ ex.title }}</div>
-                <div class="small text-muted">{{ ex.scenario }}</div>
-                <div class="small mt-1"><strong>Input:</strong> {{ ex.input }}</div>
-                <div class="small text-success"><strong>Result:</strong> {{ ex.result }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </b-card>
-    </div>
+      <div v-else class="table-responsive">
+        <table class="table table-hover table-bordered mb-0">
+          <thead>
+            <tr>
+              <th width="160">Main Menu</th>
+              <th width="220">Sub Menu</th>
+              <th>Menu Direction &amp; Overview</th>
+              <th width="110" class="text-center">Examples</th>
+              <th width="130" class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in filteredFlatRows" :key="row.sub.id">
+              <td>
+                <b-badge variant="info">{{ row.mainTitle }}</b-badge>
+              </td>
+              <td class="font-weight-bold text-dark">{{ row.sub.title }}</td>
+              <td>
+                <div class="small font-weight-bold text-primary mb-1">{{ row.sub.menuDirection }}</div>
+                <div class="small text-muted">{{ row.sub.overview }}</div>
+              </td>
+              <td class="text-center">
+                <b-badge variant="success" pill>{{ row.sub.examples.length }} Examples</b-badge>
+              </td>
+              <td class="text-right">
+                <b-button size="sm" variant="outline-primary" @click="openDetailSidebar(row.mainTitle, row.sub)">
+                  <lucide-icon name="eye" class="mr-1" /> View
+                </b-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </b-card>
 
     <!-- Right Sidebar Details Drawer -->
-    <b-sidebar id="manual-detail-sidebar" :title="activeDetail ? activeDetail.title : 'Manual Details'" right shadow backdrop width="480px">
-      <div v-if="activeDetail" class="p-3">
-        <b-badge variant="primary" class="mb-2">{{ activeDetail.mainTitle }}</b-badge>
-        <div class="small text-muted mb-3">
-          <strong>Menu Direction:</strong><br />
-          <code>{{ activeDetail.menuDirection }}</code>
+    <b-sidebar
+      id="manual-detail-sidebar"
+      right
+      shadow
+      backdrop
+      width="520px"
+      bg-variant="white"
+      text-variant="dark"
+      header-class="border-bottom px-3 py-3"
+    >
+      <template #title>
+        <div class="d-flex align-items-center">
+          <lucide-icon name="book-open" class="mr-2 text-primary" />
+          <span class="font-weight-bold text-dark">{{ activeDetail ? activeDetail.title : 'Manual Details' }}</span>
         </div>
-        <p class="small">{{ activeDetail.overview }}</p>
+      </template>
 
-        <h6 class="text-muted text-uppercase small mt-3 mb-2">Step-by-Step Guide</h6>
-        <ol class="pl-3 small">
-          <li v-for="(step, i) in activeDetail.steps" :key="i" class="mb-1">{{ step }}</li>
-        </ol>
+      <div v-if="activeDetail" class="p-3">
+        <div class="mb-3">
+          <b-badge variant="primary" class="mr-2">{{ activeDetail.mainTitle }}</b-badge>
+          <b-badge variant="light" class="border text-dark">{{ activeDetail.route }}</b-badge>
+        </div>
 
-        <h6 class="text-muted text-uppercase small mt-3 mb-2">Practical Examples</h6>
-        <div v-for="(ex, i) in activeDetail.examples" :key="i" class="bg-light rounded p-2 mb-2 border">
-          <div class="font-weight-bold small">{{ ex.title }}</div>
-          <div class="small text-muted mb-1">{{ ex.scenario }}</div>
-          <div class="small"><strong>Input:</strong> {{ ex.input }}</div>
-          <div class="small text-success"><strong>Result:</strong> {{ ex.result }}</div>
+        <div class="border rounded p-2 mb-3" style="border-left: 3px solid #663399 !important;">
+          <div class="small text-uppercase font-weight-bold text-muted">Menu Direction</div>
+          <div class="small font-weight-bold text-dark mt-1">{{ activeDetail.menuDirection }}</div>
+        </div>
+
+        <p class="text-dark small mb-3">{{ activeDetail.overview }}</p>
+
+        <h6 class="text-uppercase small font-weight-bold text-primary border-bottom pb-1 mb-2">
+          Step-by-Step Guide
+        </h6>
+        <ul class="list-group list-group-flush mb-4 border rounded">
+          <li v-for="(step, i) in activeDetail.steps" :key="i" class="list-group-item py-2 px-3 small text-dark">
+            <strong class="text-primary mr-1">Step {{ i + 1 }}:</strong> {{ step }}
+          </li>
+        </ul>
+
+        <h6 class="text-uppercase small font-weight-bold text-success border-bottom pb-1 mb-2">
+          Practical Examples ({{ activeDetail.examples.length }})
+        </h6>
+        <div
+          v-for="(ex, i) in activeDetail.examples"
+          :key="i"
+          class="border rounded p-3 mb-2 bg-white"
+          style="border-left: 3px solid #10b981 !important;"
+        >
+          <div class="font-weight-bold text-dark small mb-1">{{ ex.title }}</div>
+          <div class="small text-muted mb-2">{{ ex.scenario }}</div>
+          <div class="small text-dark mb-1">
+            <b-badge variant="info" class="mr-1">Input</b-badge> {{ ex.input }}
+          </div>
+          <div class="small text-success">
+            <b-badge variant="success" class="mr-1">Result</b-badge> {{ ex.result }}
+          </div>
         </div>
       </div>
     </b-sidebar>
@@ -147,7 +200,7 @@
 
 <script>
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import { USER_MANUAL_SECTIONS } from '@/data/userManualData';
 
 export default {
@@ -159,7 +212,7 @@ export default {
     return {
       sections: USER_MANUAL_SECTIONS,
       customerName: '',
-      selectedMainMenuId: 'all',
+      selectedMainMenuIds: [],
       selectedSubMenuIds: allIds,
       searchQuery: '',
       activeDetail: null,
@@ -167,16 +220,19 @@ export default {
   },
   computed: {
     mainMenuOptions() {
-      return [
-        { value: 'all', text: 'All Main Menus' },
-        ...this.sections.map((sec) => ({ value: sec.id, text: sec.title })),
-      ];
+      return this.sections.map((sec) => ({ value: sec.id, label: sec.title }));
+    },
+    activeMainIds() {
+      if (Array.isArray(this.selectedMainMenuIds) && this.selectedMainMenuIds.length > 0) {
+        return this.selectedMainMenuIds;
+      }
+      return this.sections.map((sec) => sec.id);
     },
     visibleSubMenuFlatList() {
       const q = this.searchQuery.toLowerCase();
       const list = [];
       this.sections.forEach((sec) => {
-        if (this.selectedMainMenuId !== 'all' && sec.id !== this.selectedMainMenuId) return;
+        if (!this.activeMainIds.includes(sec.id)) return;
         sec.subMenus.forEach((sub) => {
           if (q) {
             const hay = `${sec.title} ${sub.title} ${sub.menuDirection} ${sub.overview}`.toLowerCase();
@@ -194,7 +250,7 @@ export default {
     filteredSections() {
       const q = this.searchQuery.toLowerCase();
       return this.sections
-        .filter((sec) => this.selectedMainMenuId === 'all' || sec.id === this.selectedMainMenuId)
+        .filter((sec) => this.activeMainIds.includes(sec.id))
         .map((sec) => {
           const subMenus = sec.subMenus.filter((sub) => {
             if (!this.selectedSubMenuIds.includes(sub.id)) return false;
@@ -206,16 +262,25 @@ export default {
         })
         .filter((sec) => sec.subMenus.length > 0);
     },
+    filteredFlatRows() {
+      const rows = [];
+      this.filteredSections.forEach((sec) => {
+        sec.subMenus.forEach((sub) => {
+          rows.push({ mainId: sec.id, mainTitle: sec.title, sub });
+        });
+      });
+      return rows;
+    },
     filteredSubMenusCount() {
-      return this.filteredSections.reduce((sum, sec) => sum + sec.subMenus.length, 0);
+      return this.filteredFlatRows.length;
     },
   },
   methods: {
-    onMainMenuChange() {
+    onMainMenusChange() {
       const visibleIds = this.visibleSubMenuFlatList.map((i) => i.id);
       this.selectedSubMenuIds = visibleIds;
     },
-    selectAllVisible() {
+    toggleSelectAllVisible() {
       const visibleIds = this.visibleSubMenuFlatList.map((i) => i.id);
       if (this.allVisibleSelected) {
         this.selectedSubMenuIds = this.selectedSubMenuIds.filter((id) => !visibleIds.includes(id));
@@ -223,108 +288,193 @@ export default {
         this.selectedSubMenuIds = Array.from(new Set([...this.selectedSubMenuIds, ...visibleIds]));
       }
     },
-    openDetailSidebar(section, sub) {
-      this.activeDetail = { ...sub, mainTitle: section.title };
+    openDetailSidebar(mainTitle, sub) {
+      this.activeDetail = { ...sub, mainTitle };
       this.$root.$emit('bv::toggle::collapse', 'manual-detail-sidebar');
     },
-    printManual() {
-      window.print();
+    escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     },
-    exportPdf() {
-      const pdf = new jsPDF('p', 'pt', 'a4');
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const margin = 40;
-      let y = 48;
+    printManual() {
+      const win = window.open('', '_blank', 'width=960,height=720');
+      if (!win) {
+        this.$root.$bvToast?.toast('Please allow popups to print the manual.', {
+          title: 'Popup Blocked',
+          variant: 'warning',
+          solid: true,
+        });
+        return;
+      }
 
-      pdf.setFontSize(18);
-      pdf.setTextColor(33, 37, 41);
-      pdf.text('Software User Manual', margin, y);
-      y += 18;
-
-      pdf.setFontSize(10);
-      pdf.setTextColor(100, 116, 139);
       const subtitle = this.customerName
-        ? `Prepared for: ${this.customerName}  |  Generated: ${new Date().toLocaleDateString()}`
+        ? `Prepared for: ${this.escapeHtml(this.customerName)} | Generated: ${new Date().toLocaleDateString()}`
         : `Generated: ${new Date().toLocaleDateString()}`;
-      pdf.text(subtitle, margin, y);
-      y += 20;
 
-      const ensureSpace = (needed) => {
-        if (y + needed > pdf.internal.pageSize.getHeight() - 40) {
-          pdf.addPage();
-          y = 45;
-        }
-      };
-
+      let bodyHtml = '';
       this.filteredSections.forEach((sec) => {
-        ensureSpace(50);
-        pdf.setFillColor(241, 245, 249);
-        pdf.rect(margin, y, pageWidth - margin * 2, 24, 'F');
-        pdf.setFontSize(13);
-        pdf.setTextColor(30, 64, 175);
-        pdf.text(`Main Menu: ${sec.title}`, margin + 8, y + 16);
-        y += 34;
-
+        bodyHtml += `<div class="section-header">Main Menu: ${this.escapeHtml(sec.title)}</div>`;
         sec.subMenus.forEach((sub, idx) => {
-          ensureSpace(90);
-          pdf.setFontSize(11);
-          pdf.setTextColor(15, 23, 42);
-          pdf.text(`${idx + 1}. ${sub.title}`, margin, y);
-          y += 14;
+          const stepsHtml = sub.steps
+            .map((s, i) => `<tr><td style="width:70px;font-weight:600;">Step ${i + 1}</td><td>${this.escapeHtml(s)}</td></tr>`)
+            .join('');
+          const exHtml = sub.examples
+            .map(
+              (ex) => `
+              <tr>
+                <td style="width:180px;font-weight:600;">${this.escapeHtml(ex.title)}</td>
+                <td>
+                  <div>${this.escapeHtml(ex.scenario)}</div>
+                  <div><strong>Input:</strong> ${this.escapeHtml(ex.input)}</div>
+                  <div style="color:#047857;"><strong>Result:</strong> ${this.escapeHtml(ex.result)}</div>
+                </td>
+              </tr>`
+            )
+            .join('');
 
-          pdf.setFontSize(9);
-          pdf.setTextColor(71, 85, 105);
-          const dirLines = pdf.splitTextToSize(`Menu Direction: ${sub.menuDirection}`, pageWidth - margin * 2);
-          pdf.text(dirLines, margin, y);
-          y += dirLines.length * 12 + 4;
-
-          const overLines = pdf.splitTextToSize(sub.overview, pageWidth - margin * 2);
-          pdf.text(overLines, margin, y);
-          y += overLines.length * 12 + 6;
-
-          const stepRows = sub.steps.map((s, i) => [`Step ${i + 1}`, s]);
-          pdf.autoTable({
-            startY: y,
-            margin: { left: margin, right: margin },
-            head: [['Step', 'Instruction']],
-            body: stepRows,
-            theme: 'grid',
-            styles: { fontSize: 8.5, cellPadding: 4 },
-            headStyles: { fillColor: [59, 130, 246] },
-            columnStyles: { 0: { cellWidth: 55 } },
-          });
-          y = pdf.lastAutoTable.finalY + 8;
-
-          const exRows = sub.examples.map((ex) => [
-            ex.title,
-            `${ex.scenario}\nInput: ${ex.input}\nResult: ${ex.result}`,
-          ]);
-          pdf.autoTable({
-            startY: y,
-            margin: { left: margin, right: margin },
-            head: [['Example', 'Scenario, Input & Result']],
-            body: exRows,
-            theme: 'striped',
-            styles: { fontSize: 8.5, cellPadding: 4 },
-            headStyles: { fillColor: [16, 185, 129] },
-            columnStyles: { 0: { cellWidth: 145 } },
-          });
-          y = pdf.lastAutoTable.finalY + 18;
+          bodyHtml += `
+            <div class="sub-block">
+              <h3>${idx + 1}. ${this.escapeHtml(sub.title)}</h3>
+              <div class="direction"><strong>Menu Direction:</strong> ${this.escapeHtml(sub.menuDirection)}</div>
+              <p>${this.escapeHtml(sub.overview)}</p>
+              <table><thead><tr><th colspan="2">Step-by-Step Instructions</th></tr></thead><tbody>${stepsHtml}</tbody></table>
+              <table><thead><tr><th colspan="2">Practical Examples</th></tr></thead><tbody>${exHtml}</tbody></table>
+            </div>`;
         });
       });
 
-      const slug = (this.customerName || 'customer')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
-      pdf.save(`user-manual-${slug || 'customer'}.pdf`);
+      win.document.write(`<!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="utf-8" />
+            <title>User Manual</title>
+            <style>
+              body { font-family: Arial, sans-serif; color: #111827; margin: 28px; line-height: 1.45; }
+              h1 { margin: 0 0 4px 0; font-size: 22px; }
+              .subtitle { color: #4b5563; font-size: 12px; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+              .section-header { background: #eef2ff; color: #1e40af; font-weight: 700; padding: 8px 12px; border-radius: 4px; margin: 18px 0 12px; font-size: 15px; }
+              .sub-block { margin-bottom: 20px; page-break-inside: avoid; }
+              h3 { margin: 0 0 4px; font-size: 14px; }
+              .direction { font-size: 12px; color: #374151; margin-bottom: 6px; }
+              p { font-size: 12px; margin: 0 0 8px; }
+              table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 11.5px; }
+              th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; vertical-align: top; }
+              th { background: #f3f4f6; }
+            </style>
+          </head>
+          <body>
+            <h1>Software User Manual</h1>
+            <div class="subtitle">${subtitle}</div>
+            ${bodyHtml}
+          </body>
+        </html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => {
+        win.print();
+      }, 250);
+    },
+    exportPdf() {
+      try {
+        const pdf = new jsPDF('p', 'pt', 'a4');
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 40;
+        let y = 48;
+
+        pdf.setFontSize(18);
+        pdf.setTextColor(17, 24, 39);
+        pdf.text('Software User Manual', margin, y);
+        y += 18;
+
+        pdf.setFontSize(10);
+        pdf.setTextColor(75, 85, 99);
+        const subtitle = this.customerName
+          ? `Prepared for: ${this.customerName}  |  Generated: ${new Date().toLocaleDateString()}`
+          : `Generated: ${new Date().toLocaleDateString()}`;
+        pdf.text(subtitle, margin, y);
+        y += 22;
+
+        const ensureSpace = (needed) => {
+          if (y + needed > pageHeight - 45) {
+            pdf.addPage();
+            y = 45;
+          }
+        };
+
+        this.filteredSections.forEach((sec) => {
+          ensureSpace(50);
+          pdf.setFillColor(238, 242, 255);
+          pdf.rect(margin, y, pageWidth - margin * 2, 24, 'F');
+          pdf.setFontSize(12);
+          pdf.setTextColor(30, 64, 175);
+          pdf.text(`Main Menu: ${sec.title}`, margin + 8, y + 16);
+          y += 34;
+
+          sec.subMenus.forEach((sub, idx) => {
+            ensureSpace(90);
+            pdf.setFontSize(11);
+            pdf.setTextColor(17, 24, 39);
+            pdf.text(`${idx + 1}. ${sub.title}`, margin, y);
+            y += 14;
+
+            pdf.setFontSize(9);
+            pdf.setTextColor(55, 65, 81);
+            const dirLines = pdf.splitTextToSize(`Menu Direction: ${sub.menuDirection}`, pageWidth - margin * 2);
+            pdf.text(dirLines, margin, y);
+            y += dirLines.length * 12 + 4;
+
+            const overLines = pdf.splitTextToSize(sub.overview, pageWidth - margin * 2);
+            pdf.text(overLines, margin, y);
+            y += overLines.length * 12 + 6;
+
+            const stepRows = sub.steps.map((s, i) => [`Step ${i + 1}`, s]);
+            autoTable(pdf, {
+              startY: y,
+              margin: { left: margin, right: margin },
+              head: [['Step', 'Instruction']],
+              body: stepRows,
+              theme: 'grid',
+              styles: { fontSize: 8.5, cellPadding: 4 },
+              headStyles: { fillColor: [102, 51, 153] },
+              columnStyles: { 0: { cellWidth: 55 } },
+            });
+            y = (pdf.lastAutoTable ? pdf.lastAutoTable.finalY : y + 40) + 8;
+
+            const exRows = sub.examples.map((ex) => [
+              ex.title,
+              `${ex.scenario}\nInput: ${ex.input}\nResult: ${ex.result}`,
+            ]);
+            autoTable(pdf, {
+              startY: y,
+              margin: { left: margin, right: margin },
+              head: [['Example', 'Scenario, Input & Result']],
+              body: exRows,
+              theme: 'striped',
+              styles: { fontSize: 8.5, cellPadding: 4 },
+              headStyles: { fillColor: [16, 185, 129] },
+              columnStyles: { 0: { cellWidth: 145 } },
+            });
+            y = (pdf.lastAutoTable ? pdf.lastAutoTable.finalY : y + 40) + 18;
+          });
+        });
+
+        const slug = (this.customerName || 'customer')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+        pdf.save(`user-manual-${slug || 'customer'}.pdf`);
+      } catch (err) {
+        this.$root.$bvToast?.toast(err?.message || 'PDF generation failed.', {
+          title: 'Error',
+          variant: 'danger',
+          solid: true,
+        });
+      }
     },
   },
 };
 </script>
-
-<style scoped>
-.border-left.border-primary {
-  border-left-width: 3px !important;
-}
-</style>
