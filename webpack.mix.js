@@ -66,6 +66,31 @@ mix.js('resources/src/main.js', 'public')
         },
         plugins: [
             new MomentLocalesPlugin(),
+            {
+                apply(compiler) {
+                    compiler.hooks.done.tap('CleanStaleBundleChunks', (stats) => {
+                        if (stats.hasErrors()) return;
+                        const fs = require('fs');
+                        const path = require('path');
+                        const bundleDir = path.join(__dirname, 'public', 'js', 'bundle');
+                        if (!fs.existsSync(bundleDir)) return;
+
+                        const active = new Set(
+                            Object.keys(stats.compilation.assets)
+                                .filter((name) => name.startsWith('js/bundle/'))
+                                .map((name) => path.basename(name))
+                        );
+
+                        if (active.size === 0) return;
+
+                        for (const file of fs.readdirSync(bundleDir)) {
+                            if (!active.has(file)) {
+                                fs.unlinkSync(path.join(bundleDir, file));
+                            }
+                        }
+                    });
+                },
+            },
         ]
     });
 
