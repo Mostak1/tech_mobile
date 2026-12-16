@@ -1648,6 +1648,7 @@ export default {
     this.initializeActiveMenu();
     this.autoExpandForModule(this.activeModuleId);
     this.loadCollapsedState();
+    this.syncEmptyGroups();
 
     // Ensure nav text is visible on mobile/tablet
     if (window.innerWidth <= 1024 || this.isMobile) {
@@ -1760,6 +1761,10 @@ export default {
     }
   },
 
+  updated() {
+    this.syncEmptyGroups();
+  },
+
   watch: {
     "$route.path"(newPath) {
       const resolved = resolveModuleFromPath(newPath);
@@ -1768,11 +1773,45 @@ export default {
         setStoredActiveModule(resolved);
         this.autoExpandForModule(resolved);
       }
+      this.syncEmptyGroups();
+    },
+    currentUserPermissions() {
+      this.syncEmptyGroups();
+    },
+    activeModuleId() {
+      this.syncEmptyGroups();
     },
   },
 
   methods: {
     ...mapActions(["logout", "setSidebarLayout", "setVerticalSidebarCollapsed"]),
+
+    syncEmptyGroups() {
+      this.$nextTick(() => {
+        const root = this.$el;
+        if (!root || !root.querySelectorAll) return;
+        const nestedItems = root.querySelectorAll('.vertical-nav-menu .submenu-item');
+        nestedItems.forEach((nli) => {
+          const nestedUl = nli.querySelector(':scope > ul.nested-submenu');
+          if (nestedUl && !nestedUl.querySelector('li')) {
+            nli.classList.add('is-empty-group');
+          } else {
+            nli.classList.remove('is-empty-group');
+          }
+        });
+        const items = root.querySelectorAll('.vertical-nav-menu .nav-item');
+        items.forEach((li) => {
+          const sub = li.querySelector(':scope > ul.submenu');
+          if (!sub) return;
+          const hasVisibleChild = sub.querySelector('.submenu-item:not(.is-empty-group)');
+          if (!hasVisibleChild) {
+            li.classList.add('is-empty-group');
+          } else {
+            li.classList.remove('is-empty-group');
+          }
+        });
+      });
+    },
 
     openModuleLauncher() {
       Fire.$emit("openModuleLauncher");
@@ -2437,6 +2476,11 @@ html[dir="rtl"] .submenu-arrow {
 
 .vertical-sidebar-wrapper:not(.collapsed) .vertical-nav-menu:not(.is-single-group) .nav-item > a.nav-link[href="#"] .nav-icon,
 .vertical-sidebar-wrapper:not(.collapsed) .vertical-nav-menu .nav-item > a.nav-link[href="#"] .submenu-arrow {
+  display: none !important;
+}
+
+.vertical-sidebar-wrapper .nav-item.is-empty-group,
+.vertical-sidebar-wrapper .submenu-item.is-empty-group {
   display: none !important;
 }
 </style>
