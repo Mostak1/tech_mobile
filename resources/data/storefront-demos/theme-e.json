@@ -1,0 +1,934 @@
+{
+  "hero_banners": {
+    "enabled": true,
+    "main": [
+      {
+        "image_url": "https://bysl-com-ilyn.s3.ap-south-1.amazonaws.com/media/images/2026/12/desktop_1__20261213094606390.jpg",
+        "title": "AW26 New Arrivals",
+        "subtitle": "Refined silhouettes & artisanal craftsmanship",
+        "badge": "New Collection",
+        "link": "/shop?sort=latest"
+      },
+      {
+        "image_url": "https://bysl-com-ilyn.s3.ap-south-1.amazonaws.com/media/images/2026/12/02_destop_20261215121806758.jpg",
+        "title": "Year End Sale",
+        "subtitle": "Curated seasonal edits at exclusive value",
+        "badge": "Limited Time",
+        "link": "/offers"
+      }
+    ],
+    "side": [
+      {
+        "image_url": "https://bysl-com-ilyn.s3.ap-south-1.amazonaws.com/media/images/2026/12/home_desktop_384_x_359_20261213185137296.jpg",
+        "title": "YES Victory Week",
+        "subtitle": "Signature editions",
+        "badge": "Featured",
+        "link": "/shop"
+      },
+      {
+        "image_url": "https://bysl-com-ilyn.s3.ap-south-1.amazonaws.com/media/images/2026/12/home_desktop_20261212102002677.jpg",
+        "title": "YES Furniture",
+        "subtitle": "Contemporary living spaces",
+        "badge": "Spaces",
+        "link": "/shop"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": 501,
+      "name": "Menswear",
+      "slug": "menswear-501",
+      "parent_id": 0,
+      "description": "Signature Panjabi, Exicutiv Shirts, and Outerwear.",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp"
+    },
+    {
+      "id": 502,
+      "name": "Womenswear",
+      "slug": "womenswear-502",
+      "parent_id": 0,
+      "description": "Benazir Esita ensembles, Silk Co-ords, and Abayas.",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp"
+    },
+    {
+      "id": 503,
+      "name": "Kidswear",
+      "slug": "kidswear-503",
+      "parent_id": 0,
+      "description": "Refined boys and girls festive & everyday wear.",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp"
+    },
+    {
+      "id": 504,
+      "name": "Fragrance",
+      "slug": "fragrance-504",
+      "parent_id": 0,
+      "description": "Extrait de Parfum & signature scents.",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/fragrance_3_20261205090759307_medium.webp"
+    },
+    {
+      "id": 505,
+      "name": "Accessories",
+      "slug": "accessories-505",
+      "parent_id": 0,
+      "description": "Timepieces, handbags, belts, and wallets.",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/3_watch_20260208050206970_width_600.webp"
+    }
+  ],
+  "brands": [
+    {
+      "id": 601,
+      "name": "ILLIYEEN",
+      "slug": "illiyeen",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/illiyeen_logo_20260119113114834_20260208041615033.webp"
+    },
+    {
+      "id": 602,
+      "name": "EXICUTIV",
+      "slug": "exicutiv",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/exicutive_20260119113112472_20260208041702881.webp"
+    },
+    {
+      "id": 603,
+      "name": "MAX Denim",
+      "slug": "max-denim",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp"
+    },
+    {
+      "id": 604,
+      "name": "SPACES",
+      "slug": "spaces",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/spaces_20260119113119264_20260208041456168.webp"
+    },
+    {
+      "id": 605,
+      "name": "Benazir Esita",
+      "slug": "benazir-esita",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp"
+    },
+    {
+      "id": 606,
+      "name": "Legends of Bengal",
+      "slug": "legends-of-bengal",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp"
+    }
+  ],
+  "products": [
+    {
+      "product_id": 5001,
+      "variation_id": 500101,
+      "slug": "signature-platinum-panjabi-5001",
+      "name": "Signature Platinum Panjabi",
+      "sku": "ILN-PNJ-01",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/ss5110119_1_20260912101356688_medium.webp"
+      ],
+      "short_description": "Artisanal Platinum Edition Panjabi crafted in mercerized cotton.",
+      "description": "<p>Designed with multi-layered collar refinement, concealed placket buttons, and breathable long-staple cotton for effortless elegance from day to evening occasions.</p>",
+      "research_content": "<p><strong>Fabric:</strong> 100% Mercerized Egyptian Cotton<br><strong>Fit:</strong> Tailored Regular<br><strong>Care:</strong> Gentle wash or dry clean</p>",
+      "brand_id": 601,
+      "brand": {
+        "id": 601,
+        "name": "ILLIYEEN",
+        "slug": "illiyeen",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/illiyeen_logo_20260119113114834_20260208041615033.webp"
+      },
+      "category_id": 501,
+      "category": {
+        "id": 501,
+        "name": "Menswear",
+        "slug": "menswear-501",
+        "parent_id": 0,
+        "description": "Signature Panjabi, Exicutiv Shirts, and Outerwear.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp"
+      },
+      "selling_price": 4950,
+      "compare_at_price": 5600,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 12,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 60,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 500101,
+          "option_name": "Size",
+          "value": "S",
+          "sku": "ILN-PNJ-01-1",
+          "selling_price": 4950,
+          "qty_available": 12,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/ss5110119_1_20260912101356688_medium.webp"
+          ]
+        },
+        {
+          "id": 500102,
+          "option_name": "Size",
+          "value": "M",
+          "sku": "ILN-PNJ-01-2",
+          "selling_price": 4950,
+          "qty_available": 20,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/ss5110119_1_20260912101356688_medium.webp"
+          ]
+        },
+        {
+          "id": 500103,
+          "option_name": "Size",
+          "value": "L",
+          "sku": "ILN-PNJ-01-3",
+          "selling_price": 4950,
+          "qty_available": 18,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/ss5110119_1_20260912101356688_medium.webp"
+          ]
+        },
+        {
+          "id": 500104,
+          "option_name": "Size",
+          "value": "XL",
+          "sku": "ILN-PNJ-01-4",
+          "selling_price": 4950,
+          "qty_available": 10,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/ss5110119_1_20260912101356688_medium.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 5002,
+      "variation_id": 500201,
+      "slug": "exicutiv-tailored-dress-shirt-5002",
+      "name": "Exicutiv Tailored Dress Shirt",
+      "sku": "ILN-SHT-02",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/executiv_shirt_20260208003949897_width_600.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/executiv_shirt_20260208003949897_width_600.webp"
+      ],
+      "short_description": "Crisp non-iron finish formal shirt with mother-of-pearl buttons.",
+      "description": "<p>Engineered for executive comfort using high-twist 2-ply cotton twill that resists creasing throughout long workdays.</p>",
+      "research_content": "<p><strong>Fabric:</strong> 2-Ply Giza Cotton<br><strong>Collar:</strong> Semi-Spread</p>",
+      "brand_id": 602,
+      "brand": {
+        "id": 602,
+        "name": "EXICUTIV",
+        "slug": "exicutiv",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/exicutive_20260119113112472_20260208041702881.webp"
+      },
+      "category_id": 501,
+      "category": {
+        "id": 501,
+        "name": "Menswear",
+        "slug": "menswear-501",
+        "parent_id": 0,
+        "description": "Signature Panjabi, Exicutiv Shirts, and Outerwear.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp"
+      },
+      "selling_price": 3450,
+      "compare_at_price": null,
+      "promotion": {
+        "active": false,
+        "discount_type": null,
+        "discount_amount": null,
+        "campaign_name": null
+      },
+      "qty_available": 47,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 500201,
+          "option_name": "Size",
+          "value": "39 (M)",
+          "sku": "ILN-SHT-02-1",
+          "selling_price": 3450,
+          "qty_available": 15,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/executiv_shirt_20260208003949897_width_600.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/executiv_shirt_20260208003949897_width_600.webp"
+          ]
+        },
+        {
+          "id": 500202,
+          "option_name": "Size",
+          "value": "40 (L)",
+          "sku": "ILN-SHT-02-2",
+          "selling_price": 3450,
+          "qty_available": 20,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/executiv_shirt_20260208003949897_width_600.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/executiv_shirt_20260208003949897_width_600.webp"
+          ]
+        },
+        {
+          "id": 500203,
+          "option_name": "Size",
+          "value": "42 (XL)",
+          "sku": "ILN-SHT-02-3",
+          "selling_price": 3450,
+          "qty_available": 12,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/executiv_shirt_20260208003949897_width_600.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/executiv_shirt_20260208003949897_width_600.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 5003,
+      "variation_id": 500301,
+      "slug": "aw26-structured-outerwear-jacket-5003",
+      "name": "AW26 Structured Outerwear Jacket",
+      "sku": "ILN-JKT-03",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/jackets___outerwear2_268303_mx263335_20261205090759679_medium.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/jackets___outerwear2_268303_mx263335_20261205090759679_medium.webp"
+      ],
+      "short_description": "Minimalist autumn-winter outerwear with brushed twill shell.",
+      "description": "<p>Clean architectural lines meet functional warmth\u2014featuring hidden welt pockets, matte metal zipper hardware, and a breathable satin lining.</p>",
+      "research_content": "<p><strong>Season:</strong> AW26 Collection<br><strong>Lining:</strong> Breathable Satin</p>",
+      "brand_id": 603,
+      "brand": {
+        "id": 603,
+        "name": "MAX Denim",
+        "slug": "max-denim",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp"
+      },
+      "category_id": 501,
+      "category": {
+        "id": 501,
+        "name": "Menswear",
+        "slug": "menswear-501",
+        "parent_id": 0,
+        "description": "Signature Panjabi, Exicutiv Shirts, and Outerwear.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp"
+      },
+      "selling_price": 6950,
+      "compare_at_price": 7800,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 11,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 32,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 500301,
+          "option_name": "Size",
+          "value": "M",
+          "sku": "ILN-JKT-03-1",
+          "selling_price": 6950,
+          "qty_available": 10,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/jackets___outerwear2_268303_mx263335_20261205090759679_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/jackets___outerwear2_268303_mx263335_20261205090759679_medium.webp"
+          ]
+        },
+        {
+          "id": 500302,
+          "option_name": "Size",
+          "value": "L",
+          "sku": "ILN-JKT-03-2",
+          "selling_price": 6950,
+          "qty_available": 14,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/jackets___outerwear2_268303_mx263335_20261205090759679_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/jackets___outerwear2_268303_mx263335_20261205090759679_medium.webp"
+          ]
+        },
+        {
+          "id": 500303,
+          "option_name": "Size",
+          "value": "XL",
+          "sku": "ILN-JKT-03-3",
+          "selling_price": 6950,
+          "qty_available": 8,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/jackets___outerwear2_268303_mx263335_20261205090759679_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/jackets___outerwear2_268303_mx263335_20261205090759679_medium.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 5004,
+      "variation_id": 500401,
+      "slug": "max-denim-stretch-chino-5004",
+      "name": "MAX Denim Stretch Chino",
+      "sku": "ILN-CHN-04",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp"
+      ],
+      "short_description": "Precision-tapered chino with 2% comfort elastane.",
+      "description": "<p>Garment-washed for a soft hand-feel right out of the box, offering clean drape for both smart-casual and office wear.</p>",
+      "research_content": "<p><strong>Fabric:</strong> 98% Cotton, 2% Elastane<br><strong>Fit:</strong> Slim Tapered</p>",
+      "brand_id": 603,
+      "brand": {
+        "id": 603,
+        "name": "MAX Denim",
+        "slug": "max-denim",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp"
+      },
+      "category_id": 501,
+      "category": {
+        "id": 501,
+        "name": "Menswear",
+        "slug": "menswear-501",
+        "parent_id": 0,
+        "description": "Signature Panjabi, Exicutiv Shirts, and Outerwear.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/panjabi_20261205090800163_medium.webp"
+      },
+      "selling_price": 3250,
+      "compare_at_price": null,
+      "promotion": {
+        "active": false,
+        "discount_type": null,
+        "discount_amount": null,
+        "campaign_name": null
+      },
+      "qty_available": 58,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 500401,
+          "option_name": "Waist",
+          "value": "30",
+          "sku": "ILN-CHN-04-1",
+          "selling_price": 3250,
+          "qty_available": 18,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp"
+          ]
+        },
+        {
+          "id": 500402,
+          "option_name": "Waist",
+          "value": "32",
+          "sku": "ILN-CHN-04-2",
+          "selling_price": 3250,
+          "qty_available": 24,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp"
+          ]
+        },
+        {
+          "id": 500403,
+          "option_name": "Waist",
+          "value": "34",
+          "sku": "ILN-CHN-04-3",
+          "selling_price": 3250,
+          "qty_available": 16,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/max_denim_chino_20260208014255915_width_600.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 5005,
+      "variation_id": 500501,
+      "slug": "benazir-esita-silk-coord-5005",
+      "name": "Benazir Esita Silk Co-ord Ensemble",
+      "sku": "ILN-WMN-05",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp",
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/269429__4_5__20260928062028742_medium.webp"
+      ],
+      "short_description": "Flowing womenswear ensemble with subtle artisanal embroidery.",
+      "description": "<p>Crafted from fluid viscose-silk blend with delicate tonal threadwork along the cuffs and neckline for timeless, understated grace.</p>",
+      "research_content": "<p><strong>Fabric:</strong> Silk-Viscose Blend<br><strong>Pieces:</strong> 2-Piece Co-ord Set</p>",
+      "brand_id": 605,
+      "brand": {
+        "id": 605,
+        "name": "Benazir Esita",
+        "slug": "benazir-esita",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp"
+      },
+      "category_id": 502,
+      "category": {
+        "id": 502,
+        "name": "Womenswear",
+        "slug": "womenswear-502",
+        "parent_id": 0,
+        "description": "Benazir Esita ensembles, Silk Co-ords, and Abayas.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp"
+      },
+      "selling_price": 6850,
+      "compare_at_price": 7500,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 9,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 44,
+      "unit": "set",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 500501,
+          "option_name": "Size",
+          "value": "S",
+          "sku": "ILN-WMN-05-1",
+          "selling_price": 6850,
+          "qty_available": 14,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/269429__4_5__20260928062028742_medium.webp"
+          ]
+        },
+        {
+          "id": 500502,
+          "option_name": "Size",
+          "value": "M",
+          "sku": "ILN-WMN-05-2",
+          "selling_price": 6850,
+          "qty_available": 18,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/269429__4_5__20260928062028742_medium.webp"
+          ]
+        },
+        {
+          "id": 500503,
+          "option_name": "Size",
+          "value": "L",
+          "sku": "ILN-WMN-05-3",
+          "selling_price": 6850,
+          "qty_available": 12,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/269429__4_5__20260928062028742_medium.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 5006,
+      "variation_id": 500601,
+      "slug": "embroidered-heritage-abaya-5006",
+      "name": "Embroidered Heritage Abaya",
+      "sku": "ILN-ABY-06",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/10/290037__4_5__20261011075551640_medium.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/10/290037__4_5__20261011075551640_medium.webp",
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/262583__4_5__20260927123547151_medium.webp"
+      ],
+      "short_description": "Full-length modest silhouette in lightweight Korean Nida.",
+      "description": "<p>Designed for fluid movement and year-round breathability, paired with a matching chiffon shayla scarf.</p>",
+      "research_content": "<p><strong>Fabric:</strong> Premium Korean Nida<br><strong>Includes:</strong> Matching Scarf</p>",
+      "brand_id": 605,
+      "brand": {
+        "id": 605,
+        "name": "Benazir Esita",
+        "slug": "benazir-esita",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp"
+      },
+      "category_id": 502,
+      "category": {
+        "id": 502,
+        "name": "Womenswear",
+        "slug": "womenswear-502",
+        "parent_id": 0,
+        "description": "Benazir Esita ensembles, Silk Co-ords, and Abayas.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp"
+      },
+      "selling_price": 7450,
+      "compare_at_price": null,
+      "promotion": {
+        "active": false,
+        "discount_type": null,
+        "discount_amount": null,
+        "campaign_name": null
+      },
+      "qty_available": 38,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 500601,
+          "option_name": "Length",
+          "value": "52",
+          "sku": "ILN-ABY-06-1",
+          "selling_price": 7450,
+          "qty_available": 10,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/10/290037__4_5__20261011075551640_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/10/290037__4_5__20261011075551640_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/262583__4_5__20260927123547151_medium.webp"
+          ]
+        },
+        {
+          "id": 500602,
+          "option_name": "Length",
+          "value": "54",
+          "sku": "ILN-ABY-06-2",
+          "selling_price": 7450,
+          "qty_available": 16,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/10/290037__4_5__20261011075551640_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/10/290037__4_5__20261011075551640_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/262583__4_5__20260927123547151_medium.webp"
+          ]
+        },
+        {
+          "id": 500603,
+          "option_name": "Length",
+          "value": "56",
+          "sku": "ILN-ABY-06-3",
+          "selling_price": 7450,
+          "qty_available": 12,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/10/290037__4_5__20261011075551640_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/10/290037__4_5__20261011075551640_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/09/262583__4_5__20260927123547151_medium.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 5007,
+      "variation_id": 500701,
+      "slug": "junior-boys-festive-panjabi-5007",
+      "name": "Junior Boys Festive Panjabi Set",
+      "sku": "ILN-KID-07",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp",
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/kids_shirt_20260208025646851_width_600.webp"
+      ],
+      "short_description": "Soft-touch combed cotton Panjabi tailored for young gentlemen.",
+      "description": "<p>Breathable natural cotton with smooth interior seams so kids stay comfortable all day during celebrations.</p>",
+      "research_content": "<p><strong>Fabric:</strong> 100% Combed Cotton<br><strong>Age Group:</strong> 4 - 12 Years</p>",
+      "brand_id": 601,
+      "brand": {
+        "id": 601,
+        "name": "ILLIYEEN",
+        "slug": "illiyeen",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/illiyeen_logo_20260119113114834_20260208041615033.webp"
+      },
+      "category_id": 503,
+      "category": {
+        "id": 503,
+        "name": "Kidswear",
+        "slug": "kidswear-503",
+        "parent_id": 0,
+        "description": "Refined boys and girls festive & everyday wear.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp"
+      },
+      "selling_price": 2250,
+      "compare_at_price": 2600,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 13,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 47,
+      "unit": "set",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 500701,
+          "option_name": "Age",
+          "value": "4-5Y",
+          "sku": "ILN-KID-07-1",
+          "selling_price": 2250,
+          "qty_available": 15,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/kids_shirt_20260208025646851_width_600.webp"
+          ]
+        },
+        {
+          "id": 500702,
+          "option_name": "Age",
+          "value": "6-7Y",
+          "sku": "ILN-KID-07-2",
+          "selling_price": 2250,
+          "qty_available": 18,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/kids_shirt_20260208025646851_width_600.webp"
+          ]
+        },
+        {
+          "id": 500703,
+          "option_name": "Age",
+          "value": "8-9Y",
+          "sku": "ILN-KID-07-3",
+          "selling_price": 2450,
+          "qty_available": 14,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/kids_shirt_20260208025646851_width_600.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 5008,
+      "variation_id": 500801,
+      "slug": "junior-girls-embroidered-dress-5008",
+      "name": "Junior Girls Embroidered Dress",
+      "sku": "ILN-KID-08",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/all_girls_263606k_262915k__copy_20261205090758292_medium.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/all_girls_263606k_262915k__copy_20261205090758292_medium.webp",
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/kids_abaya_20260208025926071_width_600.webp"
+      ],
+      "short_description": "Delicate festive silhouette in soft breathable cotton-lawn.",
+      "description": "<p>Finished with fine floral motif embroidery and soft cotton lining for all-day comfort.</p>",
+      "research_content": "<p><strong>Fabric:</strong> Soft Cotton Lawn<br><strong>Care:</strong> Hand wash recommended</p>",
+      "brand_id": 605,
+      "brand": {
+        "id": 605,
+        "name": "Benazir Esita",
+        "slug": "benazir-esita",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/womenswear__260817__269428__20261205090800315_medium.webp"
+      },
+      "category_id": 503,
+      "category": {
+        "id": 503,
+        "name": "Kidswear",
+        "slug": "kidswear-503",
+        "parent_id": 0,
+        "description": "Refined boys and girls festive & everyday wear.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/boys_20261205090758815_medium.webp"
+      },
+      "selling_price": 2650,
+      "compare_at_price": null,
+      "promotion": {
+        "active": false,
+        "discount_type": null,
+        "discount_amount": null,
+        "campaign_name": null
+      },
+      "qty_available": 38,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 500801,
+          "option_name": "Age",
+          "value": "4-5Y",
+          "sku": "ILN-KID-08-1",
+          "selling_price": 2650,
+          "qty_available": 12,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/all_girls_263606k_262915k__copy_20261205090758292_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/all_girls_263606k_262915k__copy_20261205090758292_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/kids_abaya_20260208025926071_width_600.webp"
+          ]
+        },
+        {
+          "id": 500802,
+          "option_name": "Age",
+          "value": "6-7Y",
+          "sku": "ILN-KID-08-2",
+          "selling_price": 2650,
+          "qty_available": 16,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/all_girls_263606k_262915k__copy_20261205090758292_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/all_girls_263606k_262915k__copy_20261205090758292_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/kids_abaya_20260208025926071_width_600.webp"
+          ]
+        },
+        {
+          "id": 500803,
+          "option_name": "Age",
+          "value": "8-9Y",
+          "sku": "ILN-KID-08-3",
+          "selling_price": 2850,
+          "qty_available": 10,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/all_girls_263606k_262915k__copy_20261205090758292_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/all_girls_263606k_262915k__copy_20261205090758292_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/kids_abaya_20260208025926071_width_600.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 5009,
+      "variation_id": 500901,
+      "slug": "meadow-gold-reserve-parfum-5009",
+      "name": "Meadow Gold Reserve Extrait de Parfum",
+      "sku": "ILN-FRG-09",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/11/gold_capped_perfumes_on_a_meadow_podium_20261115123043742_medium.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/11/gold_capped_perfumes_on_a_meadow_podium_20261115123043742_medium.webp",
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/fragrance_3_20261205090759307_medium.webp"
+      ],
+      "short_description": "Long-lasting woody amber extrait with saffron & bergamot.",
+      "description": "<p>Composed with 28% pure parfum oil concentration. Opens with crisp Calabrian bergamot and saffron, settling into warm oud, sandalwood, and white amber.</p>",
+      "research_content": "<p><strong>Concentration:</strong> Extrait de Parfum (28%)<br><strong>Longevity:</strong> 10 - 12 Hours</p>",
+      "brand_id": 601,
+      "brand": {
+        "id": 601,
+        "name": "ILLIYEEN",
+        "slug": "illiyeen",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/illiyeen_logo_20260119113114834_20260208041615033.webp"
+      },
+      "category_id": 504,
+      "category": {
+        "id": 504,
+        "name": "Fragrance",
+        "slug": "fragrance-504",
+        "parent_id": 0,
+        "description": "Extrait de Parfum & signature scents.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/fragrance_3_20261205090759307_medium.webp"
+      },
+      "selling_price": 5800,
+      "compare_at_price": 6500,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 11,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 37,
+      "unit": "bottle",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 500901,
+          "option_name": "Volume",
+          "value": "50ml",
+          "sku": "ILN-FRG-09-1",
+          "selling_price": 5800,
+          "qty_available": 22,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/11/gold_capped_perfumes_on_a_meadow_podium_20261115123043742_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/11/gold_capped_perfumes_on_a_meadow_podium_20261115123043742_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/fragrance_3_20261205090759307_medium.webp"
+          ]
+        },
+        {
+          "id": 500902,
+          "option_name": "Volume",
+          "value": "100ml",
+          "sku": "ILN-FRG-09-2",
+          "selling_price": 9400,
+          "qty_available": 15,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/11/gold_capped_perfumes_on_a_meadow_podium_20261115123043742_medium.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/11/gold_capped_perfumes_on_a_meadow_podium_20261115123043742_medium.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/2026/12/fragrance_3_20261205090759307_medium.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 5010,
+      "variation_id": 501001,
+      "slug": "chronograph-heritage-timepiece-5010",
+      "name": "Chronograph Heritage Timepiece",
+      "sku": "ILN-ACC-10",
+      "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/3_watch_20260208050206970_width_600.webp",
+      "images": [
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/3_watch_20260208050206970_width_600.webp",
+        "https://d3j1z37yk0dbyk.cloudfront.net/media/images/4_wallet_20260208050301346_width_600.webp"
+      ],
+      "short_description": "Precision stainless-steel chronograph with sapphire glass.",
+      "description": "<p>A signature wristwear statement pairing a sunray dial with a genuine calfskin strap and 50m water resistance.</p>",
+      "research_content": "<p><strong>Case Diameter:</strong> 41mm<br><strong>Warranty:</strong> 24 Months International</p>",
+      "brand_id": 601,
+      "brand": {
+        "id": 601,
+        "name": "ILLIYEEN",
+        "slug": "illiyeen",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/illiyeen_logo_20260119113114834_20260208041615033.webp"
+      },
+      "category_id": 505,
+      "category": {
+        "id": 505,
+        "name": "Accessories",
+        "slug": "accessories-505",
+        "parent_id": 0,
+        "description": "Timepieces, handbags, belts, and wallets.",
+        "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/3_watch_20260208050206970_width_600.webp"
+      },
+      "selling_price": 12500,
+      "compare_at_price": 14500,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 14,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 24,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 501001,
+          "option_name": "Strap",
+          "value": "Brown Leather",
+          "sku": "ILN-ACC-10-1",
+          "selling_price": 12500,
+          "qty_available": 10,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/3_watch_20260208050206970_width_600.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/3_watch_20260208050206970_width_600.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/4_wallet_20260208050301346_width_600.webp"
+          ]
+        },
+        {
+          "id": 501002,
+          "option_name": "Strap",
+          "value": "Black Leather",
+          "sku": "ILN-ACC-10-2",
+          "selling_price": 12500,
+          "qty_available": 14,
+          "image_url": "https://d3j1z37yk0dbyk.cloudfront.net/media/images/3_watch_20260208050206970_width_600.webp",
+          "images": [
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/3_watch_20260208050206970_width_600.webp",
+            "https://d3j1z37yk0dbyk.cloudfront.net/media/images/4_wallet_20260208050301346_width_600.webp"
+          ]
+        }
+      ]
+    }
+  ]
+}

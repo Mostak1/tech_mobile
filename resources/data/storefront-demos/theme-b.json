@@ -1,0 +1,457 @@
+{
+  "hero_banners": {
+    "enabled": true,
+    "main": [
+      {
+        "image_url": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=80",
+        "title": "Fresh Groceries in Minutes",
+        "subtitle": "Farm-fresh produce, chilled dairy, and pantry essentials.",
+        "badge": "Same-Day Delivery",
+        "link": "/shop"
+      }
+    ],
+    "side": [
+      {
+        "image_url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80",
+        "title": "Morning Bakery",
+        "subtitle": "Warm sourdough & croissants",
+        "badge": "Fresh Daily",
+        "link": "/category/artisan-bakery-203"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": 201,
+      "name": "Fresh Produce",
+      "slug": "fresh-produce-201",
+      "parent_id": 0,
+      "description": "Daily farm-picked fruits and vegetables.",
+      "image_url": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 202,
+      "name": "Dairy & Eggs",
+      "slug": "dairy-eggs-202",
+      "parent_id": 0,
+      "description": "Chilled farm milk, yogurt, and free-range eggs.",
+      "image_url": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 203,
+      "name": "Artisan Bakery",
+      "slug": "artisan-bakery-203",
+      "parent_id": 0,
+      "description": "Freshly baked sourdough and whole-grain breads.",
+      "image_url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 204,
+      "name": "Pantry Staples",
+      "slug": "pantry-staples-204",
+      "parent_id": 0,
+      "description": "Everyday grains, pasta, and olive oils.",
+      "image_url": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "brands": [
+    {
+      "id": 301,
+      "name": "GreenValley Farms",
+      "slug": "greenvalley-farms",
+      "image_url": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 302,
+      "name": "DailyCrust",
+      "slug": "dailycrust",
+      "image_url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80"
+    }
+  ],
+  "products": [
+    {
+      "product_id": 2001,
+      "variation_id": 200101,
+      "slug": "organic-hass-avocados-2001",
+      "name": "Organic Hass Avocados (Pack of 4)",
+      "sku": "GRC-FRT-01",
+      "image_url": "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Creamy, ripe-ready Hass avocados rich in healthy fats.",
+      "description": "<p>Hand-picked Hass avocados ripened naturally for a rich, buttery texture. Perfect for salads, smoothies, and breakfast toast.</p>",
+      "research_content": "<p><strong>Count:</strong> 4 Pieces<br><strong>Storage:</strong> Room temp until ripe, then refrigerate</p>",
+      "brand_id": 301,
+      "brand": {
+        "id": 301,
+        "name": "GreenValley Farms",
+        "slug": "greenvalley-farms",
+        "image_url": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 201,
+      "category": {
+        "id": 201,
+        "name": "Fresh Produce",
+        "slug": "fresh-produce-201",
+        "parent_id": 0,
+        "description": "Daily farm-picked fruits and vegetables.",
+        "image_url": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 580,
+      "compare_at_price": 680,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 15,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 65,
+      "unit": "pack",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 200101,
+          "option_name": "Pack",
+          "value": "4 Pcs",
+          "sku": "GRC-FRT-01-1",
+          "selling_price": 580,
+          "qty_available": 45,
+          "image_url": "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 200102,
+          "option_name": "Pack",
+          "value": "8 Pcs",
+          "sku": "GRC-FRT-01-2",
+          "selling_price": 1100,
+          "qty_available": 20,
+          "image_url": "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 2002,
+      "variation_id": 200201,
+      "slug": "farm-fresh-a2-whole-milk-2002",
+      "name": "Farm Fresh A2 Whole Milk",
+      "sku": "GRC-DRY-02",
+      "image_url": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Chilled pasteurized A2 cow milk delivered within 12 hours of milking.",
+      "description": "<p>Single-herd A2 milk gently pasteurized to preserve natural creaminess and calcium without any hormones or antibiotics.</p>",
+      "research_content": "<p><strong>Volume:</strong> 1 Litre<br><strong>Keep Chilled:</strong> 2\u00b0C - 4\u00b0C</p>",
+      "brand_id": 301,
+      "brand": {
+        "id": 301,
+        "name": "GreenValley Farms",
+        "slug": "greenvalley-farms",
+        "image_url": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 202,
+      "category": {
+        "id": 202,
+        "name": "Dairy & Eggs",
+        "slug": "dairy-eggs-202",
+        "parent_id": 0,
+        "description": "Chilled farm milk, yogurt, and free-range eggs.",
+        "image_url": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 140,
+      "compare_at_price": null,
+      "promotion": {
+        "active": false,
+        "discount_type": null,
+        "discount_amount": null,
+        "campaign_name": null
+      },
+      "qty_available": 120,
+      "unit": "bottle",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 200201,
+          "option_name": "Bottle",
+          "value": "1 Litre",
+          "sku": "GRC-DRY-02-1",
+          "selling_price": 140,
+          "qty_available": 80,
+          "image_url": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 200202,
+          "option_name": "Bottle",
+          "value": "2 Litre",
+          "sku": "GRC-DRY-02-2",
+          "selling_price": 270,
+          "qty_available": 40,
+          "image_url": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 2003,
+      "variation_id": 200301,
+      "slug": "country-sourdough-boule-2003",
+      "name": "Country Sourdough Boule",
+      "sku": "GRC-BAK-03",
+      "image_url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "24-hour slow-fermented artisan sourdough with crisp crust.",
+      "description": "<p>Baked fresh every morning using stone-ground wheat flour, sea salt, and our 10-year wild starter. Naturally digestible with zero commercial yeast.</p>",
+      "research_content": "<p><strong>Weight:</strong> 600g<br><strong>Allergens:</strong> Wheat / Gluten</p>",
+      "brand_id": 302,
+      "brand": {
+        "id": 302,
+        "name": "DailyCrust",
+        "slug": "dailycrust",
+        "image_url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 203,
+      "category": {
+        "id": 203,
+        "name": "Artisan Bakery",
+        "slug": "artisan-bakery-203",
+        "parent_id": 0,
+        "description": "Freshly baked sourdough and whole-grain breads.",
+        "image_url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 360,
+      "compare_at_price": 420,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 14,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 25,
+      "unit": "loaf",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 200301,
+          "option_name": "Loaf",
+          "value": "600g Loaf",
+          "sku": "GRC-BAK-03-1",
+          "selling_price": 360,
+          "qty_available": 25,
+          "image_url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 2004,
+      "variation_id": 200401,
+      "slug": "extra-virgin-olive-oil-2004",
+      "name": "Extra Virgin Olive Oil (Cold Extracted)",
+      "sku": "GRC-PAN-04",
+      "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "First cold-press Mediterranean extra virgin olive oil.",
+      "description": "<p>Rich, peppery first-press olive oil with acidity under 0.3%. Ideal for salad dressings, roasting, and everyday heart-healthy cooking.</p>",
+      "research_content": "<p><strong>Acidity:</strong> <0.3%<br><strong>Bottle:</strong> Dark UV-protected glass</p>",
+      "brand_id": 301,
+      "brand": {
+        "id": 301,
+        "name": "GreenValley Farms",
+        "slug": "greenvalley-farms",
+        "image_url": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 204,
+      "category": {
+        "id": 204,
+        "name": "Pantry Staples",
+        "slug": "pantry-staples-204",
+        "parent_id": 0,
+        "description": "Everyday grains, pasta, and olive oils.",
+        "image_url": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 1350,
+      "compare_at_price": 1550,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 13,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 55,
+      "unit": "bottle",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 200401,
+          "option_name": "Bottle",
+          "value": "500ml",
+          "sku": "GRC-PAN-04-1",
+          "selling_price": 1350,
+          "qty_available": 35,
+          "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 200402,
+          "option_name": "Bottle",
+          "value": "1 Litre",
+          "sku": "GRC-PAN-04-2",
+          "selling_price": 2550,
+          "qty_available": 20,
+          "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 2005,
+      "variation_id": 200501,
+      "slug": "fresh-strawberries-blueberries-duo-2005",
+      "name": "Fresh Strawberries & Blueberries Duo",
+      "sku": "GRC-FRT-05",
+      "image_url": "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Sweet, antioxidant-rich chilled berry punnets.",
+      "description": "<p>Crisp, naturally sweet strawberries and blueberries packed in ventilated punnets to stay fresh from farm to doorstep.</p>",
+      "research_content": "<p><strong>Weight:</strong> 400g total<br><strong>Origin:</strong> Cool-chain certified</p>",
+      "brand_id": 301,
+      "brand": {
+        "id": 301,
+        "name": "GreenValley Farms",
+        "slug": "greenvalley-farms",
+        "image_url": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 201,
+      "category": {
+        "id": 201,
+        "name": "Fresh Produce",
+        "slug": "fresh-produce-201",
+        "parent_id": 0,
+        "description": "Daily farm-picked fruits and vegetables.",
+        "image_url": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 640,
+      "compare_at_price": 750,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 15,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 30,
+      "unit": "box",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 200501,
+          "option_name": "Punnet",
+          "value": "400g Combo",
+          "sku": "GRC-FRT-05-1",
+          "selling_price": 640,
+          "qty_available": 30,
+          "image_url": "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 2006,
+      "variation_id": 200601,
+      "slug": "single-origin-arabica-cold-brew-2006",
+      "name": "Single-Origin Arabica Cold Brew",
+      "sku": "GRC-BEV-06",
+      "image_url": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Medium-roast whole beans & coarse grind for smooth cold brew.",
+      "description": "<p>100% highland Arabica beans roasted in small batches with tasting notes of dark chocolate, caramel, and toasted hazelnut.</p>",
+      "research_content": "<p><strong>Roast:</strong> Medium<br><strong>Weight:</strong> 250g</p>",
+      "brand_id": 302,
+      "brand": {
+        "id": 302,
+        "name": "DailyCrust",
+        "slug": "dailycrust",
+        "image_url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 204,
+      "category": {
+        "id": 204,
+        "name": "Pantry Staples",
+        "slug": "pantry-staples-204",
+        "parent_id": 0,
+        "description": "Everyday grains, pasta, and olive oils.",
+        "image_url": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 780,
+      "compare_at_price": null,
+      "promotion": {
+        "active": false,
+        "discount_type": null,
+        "discount_amount": null,
+        "campaign_name": null
+      },
+      "qty_available": 75,
+      "unit": "bag",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 200601,
+          "option_name": "Grind",
+          "value": "Whole Bean 250g",
+          "sku": "GRC-BEV-06-1",
+          "selling_price": 780,
+          "qty_available": 40,
+          "image_url": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 200602,
+          "option_name": "Grind",
+          "value": "Coarse Cold Brew 250g",
+          "sku": "GRC-BEV-06-2",
+          "selling_price": 780,
+          "qty_available": 35,
+          "image_url": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -38,6 +38,11 @@ class LandlordTenantController extends Controller
                     '--force' => true,
                 ]);
             }
+            if ($initialized && ! Schema::connection('landlord')->hasColumn('tenants', 'store_mode')) {
+                Schema::connection('landlord')->table('tenants', function ($table) {
+                    $table->string('store_mode', 20)->default('live')->after('store_theme');
+                });
+            }
             if ($initialized) {
                 $tenants = Tenant::on('landlord')->orderBy('id', 'desc')->get();
             }
@@ -76,7 +81,7 @@ class LandlordTenantController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to initialize landlord database: ' . $e->getMessage(),
+                'message' => 'Failed to initialize landlord database: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -107,7 +112,7 @@ class LandlordTenantController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error fetching tenants: ' . $e->getMessage(),
+                'message' => 'Error fetching tenants: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -153,7 +158,7 @@ class LandlordTenantController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Database connection failed: ' . $e->getMessage(),
+                'message' => 'Database connection failed: '.$e->getMessage(),
             ], 422);
         }
     }
@@ -173,6 +178,7 @@ class LandlordTenantController extends Controller
             'domain_or_subdomain' => $domainOrSubdomain,
             'store_domain_or_subdomain' => $request->input('store_domain_or_subdomain'),
             'store_theme' => $request->input('store_theme', 'default'),
+            'store_mode' => $request->input('store_mode', 'preview'),
             'database_host' => $request->input('database_host') ?: '127.0.0.1',
             'database_port' => $request->input('database_port') ?: '3306',
             'database_name' => $dbName,
@@ -190,6 +196,7 @@ class LandlordTenantController extends Controller
             'domain_or_subdomain' => 'required|string|max:255',
             'store_domain_or_subdomain' => 'nullable|string|max:255',
             'store_theme' => 'nullable|string|max:64',
+            'store_mode' => 'nullable|in:preview,live',
             'database_host' => 'required|string|max:191',
             'database_port' => 'required|string|max:10',
             'database_name' => 'required|string|max:191',
@@ -235,6 +242,7 @@ class LandlordTenantController extends Controller
             'store_domain' => 'nullable|string|max:255',
             'store_subdomain' => 'nullable|string|max:100',
             'store_theme' => 'nullable|string|max:64',
+            'store_mode' => 'nullable|in:preview,live',
         ]);
 
         if ($validator->fails()) {
@@ -260,6 +268,9 @@ class LandlordTenantController extends Controller
             if ($request->filled('store_theme')) {
                 $tenant->store_theme = trim((string) $request->input('store_theme'));
             }
+            if ($request->filled('store_mode')) {
+                $tenant->store_mode = trim((string) $request->input('store_mode'));
+            }
 
             $tenant->save();
             IdentifyTenant::clearTenantCache($tenant);
@@ -267,7 +278,7 @@ class LandlordTenantController extends Controller
             TenantActivityLog::on('landlord')->create([
                 'tenant_id' => $tenant->id,
                 'action' => 'store_config_updated',
-                'description' => "Updated storefront config: domain=[{$tenant->store_domain}], subdomain=[{$tenant->store_subdomain}], theme=[{$tenant->store_theme}].",
+                'description' => "Updated storefront config: domain=[{$tenant->store_domain}], subdomain=[{$tenant->store_subdomain}], theme=[{$tenant->store_theme}], mode=[{$tenant->store_mode}].",
                 'ip_address' => $request->ip(),
             ]);
 
@@ -279,7 +290,7 @@ class LandlordTenantController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update store configuration: ' . $e->getMessage(),
+                'message' => 'Failed to update store configuration: '.$e->getMessage(),
             ], 422);
         }
     }
@@ -312,7 +323,7 @@ class LandlordTenantController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update status: ' . $e->getMessage(),
+                'message' => 'Failed to update status: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -347,7 +358,7 @@ class LandlordTenantController extends Controller
                         '--database' => 'tenant',
                         '--force' => true,
                     ]);
-                    $logs[] = '[' . ($tenant->domain ?: $tenant->subdomain) . '] ' . trim(Artisan::output());
+                    $logs[] = '['.($tenant->domain ?: $tenant->subdomain).'] '.trim(Artisan::output());
                 } finally {
                     $this->connectionManager->purgeTenant();
                 }
@@ -361,7 +372,7 @@ class LandlordTenantController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Migration failed: ' . $e->getMessage(),
+                'message' => 'Migration failed: '.$e->getMessage(),
             ], 500);
         }
     }

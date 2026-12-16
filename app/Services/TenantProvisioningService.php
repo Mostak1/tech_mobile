@@ -216,6 +216,7 @@ class TenantProvisioningService
             'store_subdomain' => $storeTarget['subdomain'],
             'store_domain' => $storeTarget['domain'],
             'store_theme' => $storeTheme,
+            'store_mode' => in_array($data['store_mode'] ?? 'preview', ['preview', 'live'], true) ? $data['store_mode'] : 'preview',
             'database_name' => $dbName,
             'database_host' => $dbHost,
             'database_port' => $dbPort,
@@ -228,7 +229,7 @@ class TenantProvisioningService
         TenantActivityLog::on('landlord')->create([
             'tenant_id' => $tenant->id,
             'action' => 'provisioned',
-            'description' => "Provisioned blank POS tenant [{$name}] on [" . ($tenant->domain ?: $tenant->subdomain) . "] using DB [{$dbName}].",
+            'description' => "Provisioned blank POS tenant [{$name}] on [".($tenant->domain ?: $tenant->subdomain)."] using DB [{$dbName}].",
             'ip_address' => $requestIp,
         ]);
 
@@ -302,7 +303,7 @@ class TenantProvisioningService
     protected function buildTenantUrl(array $hostTarget): string
     {
         if (! empty($hostTarget['domain'])) {
-            return 'https://' . $hostTarget['domain'];
+            return 'https://'.$hostTarget['domain'];
         }
 
         $adminDomain = SuperAdminContext::normalizeHost(config('tenancy.admin_domain', 'pos.techseba.com'));
@@ -312,6 +313,6 @@ class TenantProvisioningService
         }
         $baseDomain = implode('.', $parts) ?: 'techseba.com';
 
-        return 'https://' . $hostTarget['subdomain'] . '.' . $baseDomain;
+        return 'https://'.$hostTarget['subdomain'].'.'.$baseDomain;
     }
 }

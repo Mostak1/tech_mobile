@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\EcommerceProductReview;
 use App\Models\Product;
+use App\Services\StorefrontV1DemoDataService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -12,6 +13,13 @@ class StorefrontV1ReviewController extends Controller
 {
     public function index(string $slug): JsonResponse
     {
+        $demoService = app(StorefrontV1DemoDataService::class);
+        if ($demoService->isPreviewMode()) {
+            $themeId = $demoService->effectiveThemeId(store_active_theme());
+
+            return response()->json($demoService->reviewsForProduct($themeId, $slug));
+        }
+
         $product = $this->resolveProduct($slug);
         $reviews = EcommerceProductReview::where('product_id', $product->id)
             ->where('is_approved', true)

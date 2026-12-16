@@ -1,0 +1,475 @@
+{
+  "hero_banners": {
+    "enabled": true,
+    "main": [
+      {
+        "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1600&q=80",
+        "title": "Next-Gen Pro Computing",
+        "subtitle": "Official warranty, 0% EMI, and express nationwide delivery.",
+        "badge": "Flagship Drop",
+        "link": "/category/laptops-301"
+      }
+    ],
+    "side": [
+      {
+        "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+        "title": "Studio Audio",
+        "subtitle": "Up to 20% off ANC headphones",
+        "badge": "Hot Deal",
+        "link": "/category/audio-302"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": 301,
+      "name": "Laptops",
+      "slug": "laptops-301",
+      "parent_id": 0,
+      "description": "Ultrabooks and creator workstations.",
+      "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 302,
+      "name": "Audio",
+      "slug": "audio-302",
+      "parent_id": 0,
+      "description": "ANC headphones and studio earbuds.",
+      "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 303,
+      "name": "Wearables",
+      "slug": "wearables-303",
+      "parent_id": 0,
+      "description": "AMOLED smartwatches and fitness bands.",
+      "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 304,
+      "name": "Peripherals",
+      "slug": "peripherals-304",
+      "parent_id": 0,
+      "description": "Mechanical keyboards, mice, and GaN chargers.",
+      "image_url": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "brands": [
+    {
+      "id": 401,
+      "name": "AeroTech",
+      "slug": "aerotech",
+      "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 402,
+      "name": "SoundCraft",
+      "slug": "soundcraft",
+      "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80"
+    }
+  ],
+  "products": [
+    {
+      "product_id": 3001,
+      "variation_id": 300101,
+      "slug": "ultrabook-pro-14-studio-3001",
+      "name": "UltraBook Pro 14 Studio Edition",
+      "sku": "TECH-LPT-01",
+      "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "14.2-inch Liquid Retina XDR display, 16GB RAM, 18-hour battery.",
+      "description": "<p>Engineered for developers, designers, and mobile professionals. Features a CNC-machined aluminum unibody, whisper-quiet thermal cooling, Wi-Fi 6E, and dual Thunderbolt 4 ports.</p>",
+      "research_content": "<p><strong>Display:</strong> 14.2&quot; 120Hz Mini-LED<br><strong>Memory:</strong> 16GB Unified<br><strong>Warranty:</strong> 2 Years Official</p>",
+      "brand_id": 401,
+      "brand": {
+        "id": 401,
+        "name": "AeroTech",
+        "slug": "aerotech",
+        "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 301,
+      "category": {
+        "id": 301,
+        "name": "Laptops",
+        "slug": "laptops-301",
+        "parent_id": 0,
+        "description": "Ultrabooks and creator workstations.",
+        "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 128500,
+      "compare_at_price": 139000,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 8,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 20,
+      "unit": "unit",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 300101,
+          "option_name": "Storage",
+          "value": "512GB SSD",
+          "sku": "TECH-LPT-01-1",
+          "selling_price": 128500,
+          "qty_available": 12,
+          "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 300102,
+          "option_name": "Storage",
+          "value": "1TB SSD",
+          "sku": "TECH-LPT-01-2",
+          "selling_price": 148500,
+          "qty_available": 8,
+          "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 3002,
+      "variation_id": 300201,
+      "slug": "studio-anc-wireless-headphones-3002",
+      "name": "Studio ANC Wireless Headphones",
+      "sku": "TECH-AUD-02",
+      "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "45dB Hybrid Active Noise Cancellation with 40-hour battery.",
+      "description": "<p>Immerse yourself in high-resolution lossless audio with custom 40mm beryllium drivers, multipoint Bluetooth 5.3, and plush memory-foam earcups.</p>",
+      "research_content": "<p><strong>Driver:</strong> 40mm Dynamic<br><strong>ANC:</strong> Hybrid -45dB<br><strong>Charging:</strong> USB-C Fast Charge (10m = 5h)</p>",
+      "brand_id": 402,
+      "brand": {
+        "id": 402,
+        "name": "SoundCraft",
+        "slug": "soundcraft",
+        "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 302,
+      "category": {
+        "id": 302,
+        "name": "Audio",
+        "slug": "audio-302",
+        "parent_id": 0,
+        "description": "ANC headphones and studio earbuds.",
+        "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 18500,
+      "compare_at_price": 22000,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 16,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 43,
+      "unit": "unit",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 300201,
+          "option_name": "Color",
+          "value": "Matte Black",
+          "sku": "TECH-AUD-02-1",
+          "selling_price": 18500,
+          "qty_available": 25,
+          "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 300202,
+          "option_name": "Color",
+          "value": "Silver Mist",
+          "sku": "TECH-AUD-02-2",
+          "selling_price": 18500,
+          "qty_available": 18,
+          "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 3003,
+      "variation_id": 300301,
+      "slug": "chronofit-amoled-smartwatch-3003",
+      "name": "ChronoFit AMOLED Smartwatch",
+      "sku": "TECH-WRB-03",
+      "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "1.43-inch Sapphire AMOLED, dual-band GPS, 14-day battery.",
+      "description": "<p>Built with a stainless steel bezel and 5ATM water resistance. Tracks heart rate, SpO2, sleep stages, and 100+ workout modes with Bluetooth calling.</p>",
+      "research_content": "<p><strong>Water Resistance:</strong> 5ATM<br><strong>Battery:</strong> Up to 14 Days</p>",
+      "brand_id": 401,
+      "brand": {
+        "id": 401,
+        "name": "AeroTech",
+        "slug": "aerotech",
+        "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 303,
+      "category": {
+        "id": 303,
+        "name": "Wearables",
+        "slug": "wearables-303",
+        "parent_id": 0,
+        "description": "AMOLED smartwatches and fitness bands.",
+        "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 12900,
+      "compare_at_price": 14900,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 13,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 45,
+      "unit": "unit",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 300301,
+          "option_name": "Strap",
+          "value": "Obsidian Fluororubber",
+          "sku": "TECH-WRB-03-1",
+          "selling_price": 12900,
+          "qty_available": 30,
+          "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 300302,
+          "option_name": "Strap",
+          "value": "Milanese Steel",
+          "sku": "TECH-WRB-03-2",
+          "selling_price": 14200,
+          "qty_available": 15,
+          "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 3004,
+      "variation_id": 300401,
+      "slug": "mechanical-tactile-keyboard-75-3004",
+      "name": "Mechanical Tactile Keyboard 75%",
+      "sku": "TECH-PER-04",
+      "image_url": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Hot-swappable gasket-mount wireless mechanical keyboard.",
+      "description": "<p>Tri-mode connectivity (2.4GHz, Bluetooth 5.1, USB-C) with factory-lubed tactile switches, PBT double-shot keycaps, and customizable RGB backlighting.</p>",
+      "research_content": "<p><strong>Layout:</strong> 75% (84 Keys)<br><strong>Mount:</strong> Gasket + Poron Foam</p>",
+      "brand_id": 401,
+      "brand": {
+        "id": 401,
+        "name": "AeroTech",
+        "slug": "aerotech",
+        "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 304,
+      "category": {
+        "id": 304,
+        "name": "Peripherals",
+        "slug": "peripherals-304",
+        "parent_id": 0,
+        "description": "Mechanical keyboards, mice, and GaN chargers.",
+        "image_url": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 7450,
+      "compare_at_price": 8500,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 12,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 50,
+      "unit": "unit",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 300401,
+          "option_name": "Switch",
+          "value": "Tactile Brown",
+          "sku": "TECH-PER-04-1",
+          "selling_price": 7450,
+          "qty_available": 28,
+          "image_url": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 300402,
+          "option_name": "Switch",
+          "value": "Linear Red",
+          "sku": "TECH-PER-04-2",
+          "selling_price": 7450,
+          "qty_available": 22,
+          "image_url": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 3005,
+      "variation_id": 300501,
+      "slug": "65w-gan-3-port-fast-charger-3005",
+      "name": "65W GaN 3-Port Fast Charger",
+      "sku": "TECH-PER-05",
+      "image_url": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Compact Gallium Nitride PD 3.0 charger for laptop & phone.",
+      "description": "<p>Charge your laptop, tablet, and smartphone simultaneously from one pocket-sized adapter with intelligent power distribution and surge protection.</p>",
+      "research_content": "<p><strong>Output:</strong> 2x USB-C PD + 1x USB-A<br><strong>Max Power:</strong> 65W</p>",
+      "brand_id": 401,
+      "brand": {
+        "id": 401,
+        "name": "AeroTech",
+        "slug": "aerotech",
+        "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 304,
+      "category": {
+        "id": 304,
+        "name": "Peripherals",
+        "slug": "peripherals-304",
+        "parent_id": 0,
+        "description": "Mechanical keyboards, mice, and GaN chargers.",
+        "image_url": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 2650,
+      "compare_at_price": 3200,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 17,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 50,
+      "unit": "unit",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 300501,
+          "option_name": "Color",
+          "value": "Graphite",
+          "sku": "TECH-PER-05-1",
+          "selling_price": 2650,
+          "qty_available": 50,
+          "image_url": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 3006,
+      "variation_id": 300601,
+      "slug": "portable-nvme-ssd-1tb-3006",
+      "name": "Portable NVMe SSD 1TB (1050MB/s)",
+      "sku": "TECH-PER-06",
+      "image_url": "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "IP65 rugged aluminum external SSD with USB 3.2 Gen 2.",
+      "description": "<p>Transfer 4K ProRes video and large project backups in seconds with sustained 1050MB/s read speeds and 256-bit hardware encryption.</p>",
+      "research_content": "<p><strong>Interface:</strong> USB-C 3.2 Gen 2<br><strong>Durability:</strong> IP65 Water & Dust Resistant</p>",
+      "brand_id": 401,
+      "brand": {
+        "id": 401,
+        "name": "AeroTech",
+        "slug": "aerotech",
+        "image_url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 304,
+      "category": {
+        "id": 304,
+        "name": "Peripherals",
+        "slug": "peripherals-304",
+        "parent_id": 0,
+        "description": "Mechanical keyboards, mice, and GaN chargers.",
+        "image_url": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 11500,
+      "compare_at_price": null,
+      "promotion": {
+        "active": false,
+        "discount_type": null,
+        "discount_amount": null,
+        "campaign_name": null
+      },
+      "qty_available": 34,
+      "unit": "unit",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 300601,
+          "option_name": "Capacity",
+          "value": "1TB",
+          "sku": "TECH-PER-06-1",
+          "selling_price": 11500,
+          "qty_available": 24,
+          "image_url": "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 300602,
+          "option_name": "Capacity",
+          "value": "2TB",
+          "sku": "TECH-PER-06-2",
+          "selling_price": 21500,
+          "qty_available": 10,
+          "image_url": "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    }
+  ]
+}

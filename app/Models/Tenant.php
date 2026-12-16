@@ -21,6 +21,7 @@ class Tenant extends Model
         'store_subdomain',
         'store_domain',
         'store_theme',
+        'store_mode',
         'database_name',
         'database_host',
         'database_port',
@@ -46,7 +47,7 @@ class Tenant extends Model
     {
         $raw = ! empty($this->subdomain) ? $this->subdomain : (string) $this->domain;
 
-        return Str::slug($raw) ?: 'tenant_' . $this->id;
+        return Str::slug($raw) ?: 'tenant_'.$this->id;
     }
 
     /**
@@ -57,12 +58,13 @@ class Tenant extends Model
         $scheme = $scheme ?: (request()->isSecure() ? 'https' : 'http');
 
         if (! empty($this->store_domain)) {
-            return $scheme . '://' . ltrim($this->store_domain, '/');
+            return $scheme.'://'.ltrim($this->store_domain, '/');
         }
 
         if (! empty($this->store_subdomain)) {
             $host = $baseDomain ?: preg_replace('/^[^.]+\./', '', request()->getHost());
-            return $scheme . '://' . strtolower($this->store_subdomain) . '.' . $host;
+
+            return $scheme.'://'.strtolower($this->store_subdomain).'.'.$host;
         }
 
         return null;

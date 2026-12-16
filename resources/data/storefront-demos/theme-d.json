@@ -1,0 +1,360 @@
+{
+  "hero_banners": {
+    "enabled": true,
+    "main": [
+      {
+        "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=1600&q=80",
+        "title": "The Signature Atelier Collection",
+        "subtitle": "Timeless craftsmanship in horology, tailoring, and fine leather.",
+        "badge": "Limited Edition",
+        "link": "/shop"
+      }
+    ],
+    "side": [
+      {
+        "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80",
+        "title": "Fine Leather",
+        "subtitle": "Handcrafted essentials",
+        "badge": "New",
+        "link": "/category/leather-goods-402"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": 401,
+      "name": "Timepieces",
+      "slug": "timepieces-401",
+      "parent_id": 0,
+      "description": "Swiss-movement minimalist watches.",
+      "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 402,
+      "name": "Leather Goods",
+      "slug": "leather-goods-402",
+      "parent_id": 0,
+      "description": "Full-grain Italian leather totes and wallets.",
+      "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 403,
+      "name": "Tailoring",
+      "slug": "tailoring-403",
+      "parent_id": 0,
+      "description": "Structured coats, shirts, and knitwear.",
+      "image_url": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 404,
+      "name": "Eyewear",
+      "slug": "eyewear-404",
+      "parent_id": 0,
+      "description": "Hand-finished acetate sunglasses.",
+      "image_url": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "brands": [
+    {
+      "id": 501,
+      "name": "Maison Aurelia",
+      "slug": "maison-aurelia",
+      "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 502,
+      "name": "Atelier Noir",
+      "slug": "atelier-noir",
+      "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80"
+    }
+  ],
+  "products": [
+    {
+      "product_id": 4001,
+      "variation_id": 400101,
+      "slug": "aurelia-minimalist-chronograph-4001",
+      "name": "Aurelia Minimalist Chronograph 40mm",
+      "sku": "LUX-WCH-01",
+      "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Sapphire crystal dial with brushed 316L surgical steel case.",
+      "description": "<p>Designed with architectural restraint, featuring a domed anti-reflective sapphire crystal, quick-release Italian calfskin strap, and precision quartz chronograph movement.</p>",
+      "research_content": "<p><strong>Case:</strong> 40mm 316L Steel<br><strong>Glass:</strong> Sapphire Crystal<br><strong>Water Resistance:</strong> 50m</p>",
+      "brand_id": 501,
+      "brand": {
+        "id": 501,
+        "name": "Maison Aurelia",
+        "slug": "maison-aurelia",
+        "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 401,
+      "category": {
+        "id": 401,
+        "name": "Timepieces",
+        "slug": "timepieces-401",
+        "parent_id": 0,
+        "description": "Swiss-movement minimalist watches.",
+        "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 24500,
+      "compare_at_price": 28000,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 12,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 24,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 400101,
+          "option_name": "Dial",
+          "value": "Champagne Gold",
+          "sku": "LUX-WCH-01-1",
+          "selling_price": 24500,
+          "qty_available": 10,
+          "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 400102,
+          "option_name": "Dial",
+          "value": "Obsidian Black",
+          "sku": "LUX-WCH-01-2",
+          "selling_price": 24500,
+          "qty_available": 14,
+          "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 4002,
+      "variation_id": 400201,
+      "slug": "atelier-full-grain-leather-tote-4002",
+      "name": "Atelier Full-Grain Leather Tote",
+      "sku": "LUX-BAG-02",
+      "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Structured vegetable-tanned leather tote with 14-inch laptop sleeve.",
+      "description": "<p>Hand-stitched by master leatherworkers using full-grain pebble calfskin, brushed brass hardware, and suede-lined interior compartments.</p>",
+      "research_content": "<p><strong>Dimensions:</strong> 38 x 29 x 13 cm<br><strong>Material:</strong> Full-Grain Calfskin</p>",
+      "brand_id": 502,
+      "brand": {
+        "id": 502,
+        "name": "Atelier Noir",
+        "slug": "atelier-noir",
+        "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 402,
+      "category": {
+        "id": 402,
+        "name": "Leather Goods",
+        "slug": "leather-goods-402",
+        "parent_id": 0,
+        "description": "Full-grain Italian leather totes and wallets.",
+        "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 16800,
+      "compare_at_price": 19500,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 14,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 27,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 400201,
+          "option_name": "Color",
+          "value": "Espresso",
+          "sku": "LUX-BAG-02-1",
+          "selling_price": 16800,
+          "qty_available": 12,
+          "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 400202,
+          "option_name": "Color",
+          "value": "Classic Black",
+          "sku": "LUX-BAG-02-2",
+          "selling_price": 16800,
+          "qty_available": 15,
+          "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 4003,
+      "variation_id": 400301,
+      "slug": "double-breasted-wool-overcoat-4003",
+      "name": "Double-Breasted Wool Overcoat",
+      "sku": "LUX-APP-03",
+      "image_url": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Tailored virgin wool & cashmere blend overcoat.",
+      "description": "<p>Cut for a clean, elongated silhouette with peak lapels, horn buttons, and breathable cupro lining for effortless layering over formal or casual attire.</p>",
+      "research_content": "<p><strong>Fabric:</strong> 85% Virgin Wool, 15% Cashmere<br><strong>Care:</strong> Dry clean only</p>",
+      "brand_id": 502,
+      "brand": {
+        "id": 502,
+        "name": "Atelier Noir",
+        "slug": "atelier-noir",
+        "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 403,
+      "category": {
+        "id": 403,
+        "name": "Tailoring",
+        "slug": "tailoring-403",
+        "parent_id": 0,
+        "description": "Structured coats, shirts, and knitwear.",
+        "image_url": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 21900,
+      "compare_at_price": null,
+      "promotion": {
+        "active": false,
+        "discount_type": null,
+        "discount_amount": null,
+        "campaign_name": null
+      },
+      "qty_available": 24,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 400301,
+          "option_name": "Size",
+          "value": "M",
+          "sku": "LUX-APP-03-1",
+          "selling_price": 21900,
+          "qty_available": 8,
+          "image_url": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 400302,
+          "option_name": "Size",
+          "value": "L",
+          "sku": "LUX-APP-03-2",
+          "selling_price": 21900,
+          "qty_available": 10,
+          "image_url": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 400303,
+          "option_name": "Size",
+          "value": "XL",
+          "sku": "LUX-APP-03-3",
+          "selling_price": 21900,
+          "qty_available": 6,
+          "image_url": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 4004,
+      "variation_id": 400401,
+      "slug": "sculpted-acetate-sunglasses-4004",
+      "name": "Sculpted Acetate Polarized Sunglasses",
+      "sku": "LUX-EYE-04",
+      "image_url": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Hand-polished Mazzucchelli acetate frames with UV400 lenses.",
+      "description": "<p>Lightweight yet substantial frame architecture fitted with scratch-resistant CR-39 polarized lenses and five-barrel stainless steel hinges.</p>",
+      "research_content": "<p><strong>Protection:</strong> 100% UVA/UVB (UV400)<br><strong>Includes:</strong> Hard leather case & cloth</p>",
+      "brand_id": 501,
+      "brand": {
+        "id": 501,
+        "name": "Maison Aurelia",
+        "slug": "maison-aurelia",
+        "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 404,
+      "category": {
+        "id": 404,
+        "name": "Eyewear",
+        "slug": "eyewear-404",
+        "parent_id": 0,
+        "description": "Hand-finished acetate sunglasses.",
+        "image_url": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 7900,
+      "compare_at_price": 9200,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 14,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 42,
+      "unit": "piece",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 400401,
+          "option_name": "Frame",
+          "value": "Tortoiseshell",
+          "sku": "LUX-EYE-04-1",
+          "selling_price": 7900,
+          "qty_available": 20,
+          "image_url": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 400402,
+          "option_name": "Frame",
+          "value": "Jet Black",
+          "sku": "LUX-EYE-04-2",
+          "selling_price": 7900,
+          "qty_available": 22,
+          "image_url": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    }
+  ]
+}

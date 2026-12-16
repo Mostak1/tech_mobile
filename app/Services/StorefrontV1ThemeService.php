@@ -123,14 +123,14 @@ class StorefrontV1ThemeService
     {
         $s = store_settings();
         $tenant = TenantConnectionManager::getTenant();
+        $demoService = app(StorefrontV1DemoDataService::class);
+        $isPreview = $demoService->isPreviewMode();
 
         $activeId = store_active_theme($s);
         if ($activeId === 'modern') {
             $activeId = 'theme-d';
         }
-        if (! array_key_exists($activeId, self::THEMES)) {
-            $activeId = 'theme-a';
-        }
+        $activeId = $demoService->effectiveThemeId($activeId);
 
         $activeTheme = $this->resolveThemeConfig($activeId, $s);
 
@@ -139,46 +139,52 @@ class StorefrontV1ThemeService
             self::THEMES
         ));
 
-        $banners = StoreBanner::query()->where('active', true)->orderBy('id')->get();
-        $mainBanners = $banners->whereIn('position', ['hero', 'top_left', 'center'])->map(fn ($b) => [
-            'image_path' => (string) ($b->image ?? ''),
-            'image_url' => $b->image ? $this->assetUrl($b->image) : null,
-            'title' => (string) ($b->title ?? ''),
-            'subtitle' => '',
-            'badge' => '',
-            'link' => (string) ($b->link ?? '/shop'),
-        ])->values()->all();
+        if ($isPreview) {
+            $demoBanners = $demoService->heroBanners($activeId);
+            $mainBanners = array_values((array) ($demoBanners['main'] ?? []));
+            $sideBanners = array_values((array) ($demoBanners['side'] ?? []));
+        } else {
+            $banners = StoreBanner::query()->where('active', true)->orderBy('id')->get();
+            $mainBanners = $banners->whereIn('position', ['hero', 'top_left', 'center'])->map(fn ($b) => [
+                'image_path' => (string) ($b->image ?? ''),
+                'image_url' => $b->image ? $this->assetUrl($b->image) : null,
+                'title' => (string) ($b->title ?? ''),
+                'subtitle' => '',
+                'badge' => '',
+                'link' => (string) ($b->link ?? '/shop'),
+            ])->values()->all();
 
-        if (empty($mainBanners)) {
-            $heroImg = ! empty($s->hero_image_path) ? $s->hero_image_path : 'images/store/demo/hero-main.svg';
-            $mainBanners[] = [
-                'image_path' => (string) $heroImg,
-                'image_url' => $this->assetUrl($heroImg),
-                'title' => (string) ($s->hero_title ?: 'Pure & Fresh Essentials'),
-                'subtitle' => (string) ($s->hero_subtitle ?: 'Handpicked quality products delivered directly to your doorstep.'),
-                'badge' => '100% Authentic',
-                'link' => '/shop',
-            ];
-        }
+            if (empty($mainBanners)) {
+                $heroImg = ! empty($s->hero_image_path) ? $s->hero_image_path : 'images/store/demo/hero-main.svg';
+                $mainBanners[] = [
+                    'image_path' => (string) $heroImg,
+                    'image_url' => $this->assetUrl($heroImg),
+                    'title' => (string) ($s->hero_title ?: 'Pure & Fresh Essentials'),
+                    'subtitle' => (string) ($s->hero_subtitle ?: 'Handpicked quality products delivered directly to your doorstep.'),
+                    'badge' => '100% Authentic',
+                    'link' => '/shop',
+                ];
+            }
 
-        $sideBanners = $banners->where('position', 'top_right')->map(fn ($b) => [
-            'image_path' => (string) ($b->image ?? ''),
-            'image_url' => $b->image ? $this->assetUrl($b->image) : null,
-            'title' => (string) ($b->title ?? ''),
-            'subtitle' => '',
-            'badge' => 'Offer',
-            'link' => (string) ($b->link ?? '/offers'),
-        ])->values()->all();
+            $sideBanners = $banners->where('position', 'top_right')->map(fn ($b) => [
+                'image_path' => (string) ($b->image ?? ''),
+                'image_url' => $b->image ? $this->assetUrl($b->image) : null,
+                'title' => (string) ($b->title ?? ''),
+                'subtitle' => '',
+                'badge' => 'Offer',
+                'link' => (string) ($b->link ?? '/offers'),
+            ])->values()->all();
 
-        if (empty($sideBanners)) {
-            $sideBanners[] = [
-                'image_path' => 'images/store/demo/hero-side.svg',
-                'image_url' => asset('images/store/demo/hero-side.svg'),
-                'title' => 'Exclusive Combo Deals',
-                'subtitle' => 'Use code WELCOME10 at checkout',
-                'badge' => 'Save 25%',
-                'link' => '/shop?on_sale=1',
-            ];
+            if (empty($sideBanners)) {
+                $sideBanners[] = [
+                    'image_path' => 'images/store/demo/hero-side.svg',
+                    'image_url' => asset('images/store/demo/hero-side.svg'),
+                    'title' => 'Exclusive Combo Deals',
+                    'subtitle' => 'Use code WELCOME10 at checkout',
+                    'badge' => 'Save 25%',
+                    'link' => '/shop?on_sale=1',
+                ];
+            }
         }
 
         $socialLinks = collect($s->social_links ?? [])->map(function ($item, $key) {
@@ -249,7 +255,8 @@ class StorefrontV1ThemeService
 
     public function layout(string $themeId, string $page): array
     {
-        $categories = Category::whereNull('deleted_at')->orderBy('name')->take(12)->get();
+        $demoService = app(StorefrontV1DemoDataService::class);
+        $isPreview = $demoService->isPreviewMode();
 
         $defaults = $this->defaultLayoutsForTheme($themeId);
         $configuredLayouts = null;
@@ -262,18 +269,25 @@ class StorefrontV1ThemeService
             ? $configuredLayouts[$page]
             : ($defaults[$page] ?? ['template_id' => "{$themeId}.{$page}", 'sections' => []]);
 
+        if ($isPreview) {
+            $categoryList = array_slice($demoService->categories($themeId), 0, 12);
+        } else {
+            $categories = Category::whereNull('deleted_at')->orderBy('name')->take(12)->get();
+            $categoryList = $categories->map(fn ($c) => [
+                'id' => (int) $c->id,
+                'name' => (string) $c->name,
+                'slug' => (Str::slug($c->name) ?: 'category').'-'.$c->id,
+                'parent_id' => (int) ($c->parent_id ?? 0),
+            ])->values()->all();
+        }
+
         return [
             'theme_id' => $themeId,
             'page' => $page,
             'template_id' => (string) ($pageLayout['template_id'] ?? "{$themeId}.{$page}"),
             'sections' => array_values((array) ($pageLayout['sections'] ?? [])),
             'layout' => $pageLayout,
-            'categories' => $categories->map(fn ($c) => [
-                'id' => (int) $c->id,
-                'name' => (string) $c->name,
-                'slug' => (Str::slug($c->name) ?: 'category').'-'.$c->id,
-                'parent_id' => (int) ($c->parent_id ?? 0),
-            ])->values()->all(),
+            'categories' => $categoryList,
         ];
     }
 

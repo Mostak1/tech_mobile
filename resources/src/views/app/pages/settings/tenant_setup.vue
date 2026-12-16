@@ -116,6 +116,7 @@
                 <th>POS Domain</th>
                 <th>Public Store Domain</th>
                 <th>Theme</th>
+                <th>Mode</th>
                 <th>Database</th>
                 <th>Admin Email</th>
                 <th>Status</th>
@@ -147,6 +148,11 @@
                     {{ tenant.store_theme || 'default' }}
                   </b-badge>
                 </td>
+                <td>
+                  <b-badge :variant="tenant.store_mode === 'preview' ? 'info' : 'success'" class="text-uppercase">
+                    {{ tenant.store_mode === 'preview' ? 'Preview' : 'Live' }}
+                  </b-badge>
+                </td>
                 <td><code>{{ tenant.database_name }}</code></td>
                 <td>{{ tenant.admin_email || '—' }}</td>
                 <td>
@@ -155,6 +161,24 @@
                   </b-badge>
                 </td>
                 <td class="text-right text-nowrap">
+                  <a
+                    v-if="tenant.store_domain || tenant.store_subdomain"
+                    :href="formatPreviewUrl(tenant)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-sm btn-outline-secondary mr-1"
+                  >
+                    Preview
+                  </a>
+                  <b-button
+                    size="sm"
+                    :variant="tenant.store_mode === 'preview' ? 'outline-success' : 'outline-dark'"
+                    class="mr-1"
+                    :disabled="busyTenantId === tenant.id"
+                    @click="toggleStoreMode(tenant)"
+                  >
+                    {{ tenant.store_mode === 'preview' ? 'Go Live' : 'Set Preview' }}
+                  </b-button>
                   <b-button
                     size="sm"
                     variant="outline-info"
@@ -243,12 +267,21 @@
               </b-form-group>
             </b-col>
 
-            <b-col md="6">
+            <b-col md="4">
               <b-form-group label="Storefront Theme / Template" label-for="tenant-store-theme">
                 <b-form-select
                   id="tenant-store-theme"
                   v-model="form.store_theme"
                   :options="themeOptions"
+                />
+              </b-form-group>
+            </b-col>
+            <b-col md="2">
+              <b-form-group label="Store Mode" label-for="tenant-store-mode">
+                <b-form-select
+                  id="tenant-store-mode"
+                  v-model="form.store_mode"
+                  :options="modeOptions"
                 />
               </b-form-group>
             </b-col>
@@ -427,6 +460,18 @@
             />
           </b-form-group>
 
+          <b-form-group
+            label="Store Mode"
+            label-for="edit-store-mode"
+            description="Preview uses curated theme demo data; Live uses the tenant's own database products."
+          >
+            <b-form-select
+              id="edit-store-mode"
+              v-model="editForm.store_mode"
+              :options="modeOptions"
+            />
+          </b-form-group>
+
           <div class="d-flex justify-content-end mt-3">
             <b-button variant="outline-secondary" type="button" class="mr-2" @click="$bvModal.hide('edit-tenant-modal')">
               Cancel
@@ -477,11 +522,16 @@ export default {
         { value: 'modern', text: 'Modern Minimal (Blade)' },
         { value: 'ghorerbazar', text: 'Ghorer Bazar (Blade)' },
       ],
+      modeOptions: [
+        { value: 'preview', text: 'Preview (Demo Data)' },
+        { value: 'live', text: 'Live (Database Data)' },
+      ],
       form: {
         name: '',
         domain_or_subdomain: '',
         store_domain_or_subdomain: '',
         store_theme: 'default',
+        store_mode: 'preview',
         database_host: '127.0.0.1',
         database_port: '3306',
         database_name: '',
@@ -498,6 +548,7 @@ export default {
         store_domain: '',
         store_subdomain: '',
         store_theme: 'default',
+        store_mode: 'live',
       },
     };
   },
@@ -586,6 +637,7 @@ export default {
         store_domain: tenant.store_domain || '',
         store_subdomain: tenant.store_subdomain || '',
         store_theme: tenant.store_theme || 'default',
+        store_mode: tenant.store_mode || 'live',
       };
       this.$bvModal.show('edit-tenant-modal');
     },
@@ -616,6 +668,7 @@ export default {
           store_domain: this.editForm.store_domain || null,
           store_subdomain: this.editForm.store_subdomain || null,
           store_theme: this.editForm.store_theme || 'default',
+          store_mode: this.editForm.store_mode || 'live',
         })
         .then((res) => {
           this.makeToast('success', res.data.message || 'Storefront updated.', 'Success');
@@ -627,6 +680,24 @@ export default {
         })
         .finally(() => {
           this.savingEdit = false;
+        });
+    },
+    toggleStoreMode(tenant) {
+      const nextMode = tenant.store_mode === 'preview' ? 'live' : 'preview';
+      this.busyTenantId = tenant.id;
+      axios
+        .patch(`landlord/tenants/${tenant.id}/store-config`, {
+          store_mode: nextMode,
+        })
+        .then((res) => {
+          this.makeToast('success', `Store switched to ${nextMode.toUpperCase()} mode.`, 'Mode Updated');
+          this.fetchStatus();
+        })
+        .catch((err) => {
+          this.makeToast('danger', this.extractError(err), 'Failed');
+        })
+        .finally(() => {
+          this.busyTenantId = null;
         });
     },
     toggleStatus(tenant) {
@@ -684,6 +755,11 @@ export default {
       }
       return `https://${tenant.store_subdomain}.${parts.join('.')}`;
     },
+    formatPreviewUrl(tenant) {
+      const base = this.formatStoreUrl(tenant);
+      const theme = encodeURIComponent(tenant.store_theme || 'theme-e');
+      return `${base}/?preview_theme=${theme}&preview_mode=1`;
+    },
     resetForm() {
       this.dbTestStatus = null;
       this.form = {
@@ -691,6 +767,7 @@ export default {
         domain_or_subdomain: '',
         store_domain_or_subdomain: '',
         store_theme: 'default',
+        store_mode: 'preview',
         database_host: '127.0.0.1',
         database_port: '3306',
         database_name: '',

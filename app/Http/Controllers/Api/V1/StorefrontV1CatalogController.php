@@ -7,13 +7,23 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\product_warehouse;
-use App\Models\StoreSetting;
+use App\Services\StorefrontV1DemoDataService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class StorefrontV1CatalogController extends Controller
 {
+    protected function demoService(): StorefrontV1DemoDataService
+    {
+        return app(StorefrontV1DemoDataService::class);
+    }
+
+    protected function activeThemeId(): string
+    {
+        return $this->demoService()->effectiveThemeId(store_active_theme());
+    }
+
     public function products(Request $request): JsonResponse
     {
         $filters = $request->validate([
@@ -28,11 +38,33 @@ class StorefrontV1CatalogController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:48'],
         ]);
 
+        if ($this->demoService()->isPreviewMode()) {
+            return response()->json($this->demoService()->products($this->activeThemeId(), $filters));
+        }
+
         return $this->productListing($filters);
     }
 
     public function productsByCategory(Request $request, string $slug): JsonResponse
     {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'brand_id' => ['nullable', 'integer', 'min:1'],
+            'min_price' => ['nullable', 'numeric', 'min:0'],
+            'max_price' => ['nullable', 'numeric', 'min:0'],
+            'sort' => ['nullable', 'in:popular,price_asc,price_desc,newest'],
+            'on_sale' => ['nullable'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:48'],
+        ]);
+
+        if ($this->demoService()->isPreviewMode()) {
+            $res = $this->demoService()->productsByCategory($this->activeThemeId(), $slug, $filters);
+            abort_if($res === null, 404);
+
+            return response()->json($res);
+        }
+
         $cleanSlug = strtolower(trim($slug));
         $category = Category::whereNull('deleted_at')
             ->where(function ($q) use ($cleanSlug, $slug) {
@@ -46,16 +78,6 @@ class StorefrontV1CatalogController extends Controller
 
         abort_if($category === null, 404);
 
-        $filters = $request->validate([
-            'q' => ['nullable', 'string', 'max:100'],
-            'brand_id' => ['nullable', 'integer', 'min:1'],
-            'min_price' => ['nullable', 'numeric', 'min:0'],
-            'max_price' => ['nullable', 'numeric', 'min:0'],
-            'sort' => ['nullable', 'in:popular,price_asc,price_desc,newest'],
-            'on_sale' => ['nullable'],
-            'page' => ['nullable', 'integer', 'min:1'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:48'],
-        ]);
         $filters['category_id'] = (int) $category->id;
 
         return $this->productListing($filters);
@@ -63,6 +85,13 @@ class StorefrontV1CatalogController extends Controller
 
     public function product(string $slug): JsonResponse
     {
+        if ($this->demoService()->isPreviewMode()) {
+            $demoProduct = $this->demoService()->productBySlug($this->activeThemeId(), $slug);
+            abort_if($demoProduct === null, 404);
+
+            return response()->json(['data' => $demoProduct]);
+        }
+
         $id = $this->extractId($slug);
 
         $product = Product::query()
@@ -95,6 +124,12 @@ class StorefrontV1CatalogController extends Controller
 
     public function categories(): JsonResponse
     {
+        if ($this->demoService()->isPreviewMode()) {
+            return response()->json([
+                'data' => $this->demoService()->categories($this->activeThemeId()),
+            ]);
+        }
+
         $categories = Category::whereNull('deleted_at')->orderBy('name')->get();
 
         return response()->json([
@@ -104,6 +139,12 @@ class StorefrontV1CatalogController extends Controller
 
     public function brands(): JsonResponse
     {
+        if ($this->demoService()->isPreviewMode()) {
+            return response()->json([
+                'data' => $this->demoService()->brands($this->activeThemeId()),
+            ]);
+        }
+
         $brands = Brand::whereNull('deleted_at')->orderBy('name')->get();
 
         return response()->json([
@@ -111,13 +152,19 @@ class StorefrontV1CatalogController extends Controller
                 'id' => (int) $b->id,
                 'name' => (string) $b->name,
                 'slug' => Str::slug($b->name) ?: (string) $b->id,
-                'image_url' => ! empty($b->image) ? asset('images/brands/' . $b->image) : null,
+                'image_url' => ! empty($b->image) ? asset('images/brands/'.$b->image) : null,
             ])->values()->all(),
         ]);
     }
 
     public function discounts(): JsonResponse
     {
+        if ($this->demoService()->isPreviewMode()) {
+            return response()->json([
+                'data' => $this->demoService()->discounts($this->activeThemeId()),
+            ]);
+        }
+
         return response()->json(['data' => []]);
     }
 
@@ -198,19 +245,19 @@ class StorefrontV1CatalogController extends Controller
         return [
             'id' => (int) $c->id,
             'name' => (string) $c->name,
-            'slug' => (Str::slug($c->name) ?: 'category') . '-' . $c->id,
+            'slug' => (Str::slug($c->name) ?: 'category').'-'.$c->id,
             'parent_id' => (int) ($c->parent_id ?? 0),
             'description' => null,
-            'image_url' => ! empty($c->image) ? asset('images/categories/' . $c->image) : null,
+            'image_url' => ! empty($c->image) ? asset('images/categories/'.$c->image) : null,
         ];
     }
 
     protected function formatProduct(Product $p): array
     {
         $fn = method_exists($p, 'primaryProductImageFilename') ? $p->primaryProductImageFilename() : ($p->image ?? null);
-        $primaryImg = $fn ? asset('images/products/' . $fn) : asset('images/products/no-image.png');
+        $primaryImg = $fn ? asset('images/products/'.$fn) : asset('images/products/no-image.png');
 
-        $images = collect($p->images ?? [])->map(fn ($img) => asset('images/products/' . ltrim((string) ($img->image_path ?? $img->image ?? ''), '/')))->values()->all();
+        $images = collect($p->images ?? [])->map(fn ($img) => asset('images/products/'.ltrim((string) ($img->image_path ?? $img->image ?? ''), '/')))->values()->all();
         if (empty($images)) {
             $images = [$primaryImg];
         }
@@ -233,7 +280,7 @@ class StorefrontV1CatalogController extends Controller
             ];
         })->values()->all();
 
-        $slug = (Str::slug($p->name) ?: 'product') . '-' . $p->id;
+        $slug = (Str::slug($p->name) ?: 'product').'-'.$p->id;
 
         return [
             'product_id' => (int) $p->id,

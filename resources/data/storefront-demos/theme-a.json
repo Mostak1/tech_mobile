@@ -1,0 +1,528 @@
+{
+  "hero_banners": {
+    "enabled": true,
+    "main": [
+      {
+        "image_url": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=80",
+        "title": "Pure & Unadulterated Harvest",
+        "subtitle": "Direct from trusted organic farms to your family table.",
+        "badge": "100% Pure",
+        "link": "/shop"
+      },
+      {
+        "image_url": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=1600&q=80",
+        "title": "Raw Sundarban Honey",
+        "subtitle": "Cold-extracted wildflower honey with full lab certification.",
+        "badge": "Best Seller",
+        "link": "/category/raw-honey-101"
+      }
+    ],
+    "side": [
+      {
+        "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+        "title": "Cold-Pressed Oils",
+        "subtitle": "Traditional wooden kolhu",
+        "badge": "Save 15%",
+        "link": "/category/cold-pressed-oils-102"
+      },
+      {
+        "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=900&q=80",
+        "title": "Premium Dates & Nuts",
+        "subtitle": "Freshly packed daily",
+        "badge": "New Stock",
+        "link": "/category/dates-nuts-104"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": 101,
+      "name": "Raw Honey",
+      "slug": "raw-honey-101",
+      "parent_id": 0,
+      "description": "Unprocessed forest & floral honey.",
+      "image_url": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 102,
+      "name": "Cold-Pressed Oils",
+      "slug": "cold-pressed-oils-102",
+      "parent_id": 0,
+      "description": "Wood-pressed pure cooking oils.",
+      "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 103,
+      "name": "Ghee & Dairy",
+      "slug": "ghee-dairy-103",
+      "parent_id": 0,
+      "description": "Grass-fed artisanal clarified butter.",
+      "image_url": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 104,
+      "name": "Dates & Nuts",
+      "slug": "dates-nuts-104",
+      "parent_id": 0,
+      "description": "Premium imported dates and roasted nuts.",
+      "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      "id": 105,
+      "name": "Organic Spices",
+      "slug": "organic-spices-105",
+      "parent_id": 0,
+      "description": "Sun-dried whole and ground spices.",
+      "image_url": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  "brands": [
+    {
+      "id": 201,
+      "name": "Sundarban Harvest",
+      "slug": "sundarban-harvest",
+      "image_url": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 202,
+      "name": "Prakritik Kitchen",
+      "slug": "prakritik-kitchen",
+      "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": 203,
+      "name": "Al-Madinah Dates",
+      "slug": "al-madinah-dates",
+      "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=600&q=80"
+    }
+  ],
+  "products": [
+    {
+      "product_id": 1001,
+      "variation_id": 100101,
+      "slug": "sundarban-raw-wildflower-honey-1001",
+      "name": "Sundarban Raw Wildflower Honey",
+      "sku": "ORG-HNY-01",
+      "image_url": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "100% pure, unfiltered mangrove forest honey harvested ethically.",
+      "description": "<p>Harvested directly from the deep mangrove forests of the Sundarbans, our Raw Wildflower Honey is cold-extracted and never pasteurized, preserving all natural enzymes, pollen, and antioxidants.</p><ul><li>Zero added sugar or preservatives</li><li>Lab-tested for purity and moisture balance</li><li>Rich floral aroma with a smooth finish</li></ul>",
+      "research_content": "<p><strong>Origin:</strong> Sundarbans, Bangladesh<br><strong>Extraction:</strong> Cold-filtered raw<br><strong>Shelf Life:</strong> 24 months</p>",
+      "brand_id": 201,
+      "brand": {
+        "id": 201,
+        "name": "Sundarban Harvest",
+        "slug": "sundarban-harvest",
+        "image_url": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 101,
+      "category": {
+        "id": 101,
+        "name": "Raw Honey",
+        "slug": "raw-honey-101",
+        "parent_id": 0,
+        "description": "Unprocessed forest & floral honey.",
+        "image_url": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 950,
+      "compare_at_price": 1150,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 17,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 65,
+      "unit": "jar",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 100101,
+          "option_name": "Jar Size",
+          "value": "500g",
+          "sku": "ORG-HNY-01-1",
+          "selling_price": 950,
+          "qty_available": 40,
+          "image_url": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 100102,
+          "option_name": "Jar Size",
+          "value": "1kg",
+          "sku": "ORG-HNY-01-2",
+          "selling_price": 1780,
+          "qty_available": 25,
+          "image_url": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 1002,
+      "variation_id": 100201,
+      "slug": "wood-pressed-black-mustard-oil-1002",
+      "name": "Wood-Pressed Black Mustard Oil",
+      "sku": "ORG-OIL-02",
+      "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Traditional Kachi Ghani cold-pressed mustard oil with authentic pungency.",
+      "description": "<p>Extracted in slow-turning wooden kolhus below 40\u00b0C, our Kachi Ghani Mustard Oil retains natural omega-3 fatty acids, vitamin E, and bold traditional aroma for everyday cooking.</p>",
+      "research_content": "<p><strong>Method:</strong> Wooden Kolhu Cold-Pressed<br><strong>Ingredients:</strong> 100% Black Mustard Seeds</p>",
+      "brand_id": 202,
+      "brand": {
+        "id": 202,
+        "name": "Prakritik Kitchen",
+        "slug": "prakritik-kitchen",
+        "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 102,
+      "category": {
+        "id": 102,
+        "name": "Cold-Pressed Oils",
+        "slug": "cold-pressed-oils-102",
+        "parent_id": 0,
+        "description": "Wood-pressed pure cooking oils.",
+        "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 420,
+      "compare_at_price": 480,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 12,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 110,
+      "unit": "bottle",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 100201,
+          "option_name": "Bottle",
+          "value": "1 Litre",
+          "sku": "ORG-OIL-02-1",
+          "selling_price": 420,
+          "qty_available": 60,
+          "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 100202,
+          "option_name": "Bottle",
+          "value": "2 Litre",
+          "sku": "ORG-OIL-02-2",
+          "selling_price": 810,
+          "qty_available": 35,
+          "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 100203,
+          "option_name": "Bottle",
+          "value": "5 Litre",
+          "sku": "ORG-OIL-02-3",
+          "selling_price": 1950,
+          "qty_available": 15,
+          "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 1003,
+      "variation_id": 100301,
+      "slug": "pure-grass-fed-desi-cow-ghee-1003",
+      "name": "Pure Grass-Fed Desi Cow Ghee",
+      "sku": "ORG-GHE-03",
+      "image_url": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Slow-simmered A2 bilona ghee with rich granular texture.",
+      "description": "<p>Crafted from cultured curd of free-grazing local cows using the traditional bilona churning method. Rich in butyric acid and fat-soluble vitamins A, D, E, and K.</p>",
+      "research_content": "<p><strong>Process:</strong> Traditional Bilona Cultured Butter<br><strong>Packaging:</strong> Food-grade glass jar</p>",
+      "brand_id": 202,
+      "brand": {
+        "id": 202,
+        "name": "Prakritik Kitchen",
+        "slug": "prakritik-kitchen",
+        "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 103,
+      "category": {
+        "id": 103,
+        "name": "Ghee & Dairy",
+        "slug": "ghee-dairy-103",
+        "parent_id": 0,
+        "description": "Grass-fed artisanal clarified butter.",
+        "image_url": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 1450,
+      "compare_at_price": 1650,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 12,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 48,
+      "unit": "jar",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 100301,
+          "option_name": "Jar Size",
+          "value": "400g",
+          "sku": "ORG-GHE-03-1",
+          "selling_price": 1450,
+          "qty_available": 30,
+          "image_url": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 100302,
+          "option_name": "Jar Size",
+          "value": "800g",
+          "sku": "ORG-GHE-03-2",
+          "selling_price": 2790,
+          "qty_available": 18,
+          "image_url": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 1004,
+      "variation_id": 100401,
+      "slug": "premium-medjool-jumbo-dates-1004",
+      "name": "Premium Medjool Jumbo Dates",
+      "sku": "ORG-DAT-04",
+      "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Soft, caramel-like jumbo Medjool dates packed fresh.",
+      "description": "<p>Hand-selected Jumbo Medjool dates known for their naturally sweet, velvety texture and high potassium, fiber, and mineral content. Ideal for daily energy and gifting.</p>",
+      "research_content": "<p><strong>Grade:</strong> Jumbo Grade A<br><strong>Storage:</strong> Keep refrigerated for maximum freshness</p>",
+      "brand_id": 203,
+      "brand": {
+        "id": 203,
+        "name": "Al-Madinah Dates",
+        "slug": "al-madinah-dates",
+        "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 104,
+      "category": {
+        "id": 104,
+        "name": "Dates & Nuts",
+        "slug": "dates-nuts-104",
+        "parent_id": 0,
+        "description": "Premium imported dates and roasted nuts.",
+        "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 1250,
+      "compare_at_price": 1450,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 14,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 73,
+      "unit": "box",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 100401,
+          "option_name": "Pack",
+          "value": "500g",
+          "sku": "ORG-DAT-04-1",
+          "selling_price": 1250,
+          "qty_available": 45,
+          "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 100402,
+          "option_name": "Pack",
+          "value": "1kg",
+          "sku": "ORG-DAT-04-2",
+          "selling_price": 2390,
+          "qty_available": 28,
+          "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 1005,
+      "variation_id": 100501,
+      "slug": "roasted-california-almonds-cashews-1005",
+      "name": "Roasted California Almonds & Cashews",
+      "sku": "ORG-NUT-05",
+      "image_url": "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "Lightly dry-roasted premium nut medley with zero oil.",
+      "description": "<p>A crunchy, protein-rich blend of whole California almonds and W240 cashews, dry-roasted in small batches without added oil or artificial flavoring.</p>",
+      "research_content": "<p><strong>Net Weight:</strong> 500g<br><strong>Allergens:</strong> Tree nuts</p>",
+      "brand_id": 203,
+      "brand": {
+        "id": 203,
+        "name": "Al-Madinah Dates",
+        "slug": "al-madinah-dates",
+        "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 104,
+      "category": {
+        "id": 104,
+        "name": "Dates & Nuts",
+        "slug": "dates-nuts-104",
+        "parent_id": 0,
+        "description": "Premium imported dates and roasted nuts.",
+        "image_url": "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 890,
+      "compare_at_price": null,
+      "promotion": {
+        "active": false,
+        "discount_type": null,
+        "discount_amount": null,
+        "campaign_name": null
+      },
+      "qty_available": 72,
+      "unit": "pack",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 100501,
+          "option_name": "Pack",
+          "value": "500g",
+          "sku": "ORG-NUT-05-1",
+          "selling_price": 890,
+          "qty_available": 50,
+          "image_url": "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 100502,
+          "option_name": "Pack",
+          "value": "1kg",
+          "sku": "ORG-NUT-05-2",
+          "selling_price": 1690,
+          "qty_available": 22,
+          "image_url": "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": 1006,
+      "variation_id": 100601,
+      "slug": "single-origin-organic-turmeric-powder-1006",
+      "name": "Single-Origin Organic Turmeric Powder",
+      "sku": "ORG-SPC-06",
+      "image_url": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80",
+      "images": [
+        "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80"
+      ],
+      "short_description": "High-curcumin stone-ground turmeric from hill-tract farms.",
+      "description": "<p>Sun-dried and stone-ground at low temperatures to lock in natural curcuminoids and vibrant golden color. Free from artificial dyes or fillers.</p>",
+      "research_content": "<p><strong>Curcumin Content:</strong> 4.8%+<br><strong>Weight:</strong> 250g</p>",
+      "brand_id": 202,
+      "brand": {
+        "id": 202,
+        "name": "Prakritik Kitchen",
+        "slug": "prakritik-kitchen",
+        "image_url": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80"
+      },
+      "category_id": 105,
+      "category": {
+        "id": 105,
+        "name": "Organic Spices",
+        "slug": "organic-spices-105",
+        "parent_id": 0,
+        "description": "Sun-dried whole and ground spices.",
+        "image_url": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80"
+      },
+      "selling_price": 280,
+      "compare_at_price": 330,
+      "promotion": {
+        "active": true,
+        "discount_type": "percentage",
+        "discount_amount": 15,
+        "campaign_name": "Seasonal Offer"
+      },
+      "qty_available": 125,
+      "unit": "pack",
+      "enable_stock": true,
+      "type": "variable",
+      "variations": [
+        {
+          "id": 100601,
+          "option_name": "Pack",
+          "value": "250g",
+          "sku": "ORG-SPC-06-1",
+          "selling_price": 280,
+          "qty_available": 80,
+          "image_url": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80"
+          ]
+        },
+        {
+          "id": 100602,
+          "option_name": "Pack",
+          "value": "500g",
+          "sku": "ORG-SPC-06-2",
+          "selling_price": 520,
+          "qty_available": 45,
+          "image_url": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80",
+          "images": [
+            "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80"
+          ]
+        }
+      ]
+    }
+  ]
+}
