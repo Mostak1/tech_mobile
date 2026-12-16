@@ -244,6 +244,70 @@ class StorefrontV1DemoDataService
     }
 
     /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function offers(string $themeId): array
+    {
+        $data = $this->loadThemeDemo($themeId);
+        $products = collect((array) ($data['products'] ?? []))
+            ->filter(fn (array $p) => ! empty($p['promotion']['active']))
+            ->values()
+            ->all();
+        if (empty($products)) {
+            $products = array_slice((array) ($data['products'] ?? []), 0, 4);
+        }
+
+        $mainBanner = $data['hero_banners']['main'][0]['image_url'] ?? ($products[0]['image_url'] ?? null);
+        $sideBanner = $data['hero_banners']['side'][0]['image_url'] ?? ($products[1]['image_url'] ?? $mainBanner);
+
+        return [
+            [
+                'id' => 1,
+                'title' => 'Year End Seasonal Edit — Up to 20% Off',
+                'slug' => 'year-end-seasonal-edit',
+                'excerpt' => 'Enjoy curated savings across our signature bestsellers for a limited time.',
+                'banner_image_url' => $mainBanner,
+                'outlet_label' => 'Online & Flagship Stores',
+                'starts_at' => now()->subDays(3)->toIso8601String(),
+                'ends_at' => now()->addDays(14)->toIso8601String(),
+                'content_html' => '<p>Discover limited-time pricing on selected signature pieces. Available both online and across all flagship outlets while stocks last.</p>',
+                'products_heading' => 'Featured Offer Picks',
+                'products_subheading' => 'Selected items included in this seasonal campaign.',
+                'products' => $products,
+            ],
+            [
+                'id' => 2,
+                'title' => 'Signature Collection Bundle Privilege',
+                'slug' => 'signature-bundle-privilege',
+                'excerpt' => 'Exclusive value on curated essentials and new-season favorites.',
+                'banner_image_url' => $sideBanner,
+                'outlet_label' => 'Online Exclusive',
+                'starts_at' => now()->subDays(1)->toIso8601String(),
+                'ends_at' => now()->addDays(10)->toIso8601String(),
+                'content_html' => '<p>Upgrade your everyday collection with special campaign pricing on our most requested products.</p>',
+                'products_heading' => 'Included in This Offer',
+                'products_subheading' => 'Add any item below to enjoy the offer price automatically.',
+                'products' => array_slice($products, 0, 4),
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function offerBySlug(string $themeId, string $slug): ?array
+    {
+        $clean = strtolower(trim($slug));
+        foreach ($this->offers($themeId) as $offer) {
+            if (strtolower((string) ($offer['slug'] ?? '')) === $clean || (string) ($offer['id'] ?? '') === $clean) {
+                return $offer;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return array{data: array<int, array<string, mixed>>, summary: array{average: float, total: int}}
      */
     public function reviewsForProduct(string $themeId, string $slug): array

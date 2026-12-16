@@ -63,6 +63,65 @@
         <p class="mb-0"><strong>Admin Email:</strong> {{ provisionedResult.tenant.admin_email }}</p>
       </b-alert>
 
+      <!-- Migration Result Banner -->
+      <b-alert
+        v-if="migrationReport"
+        show
+        dismissible
+        :variant="migrationReport.variant"
+        class="mb-4"
+        @dismissed="migrationReport = null"
+      >
+        <h5 class="alert-heading mb-2">
+          <lucide-icon
+            :name="migrationReport.variant === 'danger' ? 'alert-triangle' : migrationReport.variant === 'info' ? 'info' : 'check-circle'"
+            class="mr-1"
+          />
+          {{ migrationReport.title }}
+        </h5>
+        <p class="mb-2 font-weight-bold">{{ migrationReport.message }}</p>
+
+        <div v-if="migrationReport.results && migrationReport.results.length > 0" class="mt-2">
+          <div
+            v-for="(item, idx) in migrationReport.results"
+            :key="idx"
+            class="border rounded p-2 mb-2 bg-white text-dark"
+          >
+            <div class="d-flex flex-wrap justify-content-between align-items-center">
+              <div>
+                <strong>{{ item.target }}</strong>
+                <span v-if="item.database" class="text-muted small ml-1">
+                  (<code>{{ item.database }}</code>)
+                </span>
+              </div>
+              <b-badge
+                :variant="item.status === 'migrated' ? 'success' : item.status === 'error' ? 'danger' : 'secondary'"
+              >
+                {{
+                  item.status === 'migrated'
+                    ? `Migrated (${item.migrated_count})`
+                    : item.status === 'error'
+                      ? 'Error'
+                      : 'Nothing Migrated'
+                }}
+              </b-badge>
+            </div>
+
+            <ul v-if="item.status === 'migrated' && item.migrated && item.migrated.length" class="mb-0 mt-2 pl-3 small">
+              <li v-for="(mig, mIdx) in item.migrated" :key="mIdx">
+                <code>{{ mig }}</code>
+              </li>
+            </ul>
+            <div v-else-if="item.status === 'nothing_migrated'" class="small text-muted mt-1">
+              Nothing migrated (already up to date).
+            </div>
+            <div v-else-if="item.status === 'error'" class="small text-danger mt-1">
+              {{ item.error }}
+            </div>
+          </div>
+        </div>
+      </b-alert>
+
       <!-- Registered Businesses List -->
       <b-card>
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
@@ -71,8 +130,11 @@
               <lucide-icon name="globe" class="mr-1" />
               Provisioned Businesses ({{ tenants.length }})
             </h5>
-            <b-badge variant="info" class="px-2 py-1">
+            <b-badge variant="info" class="px-2 py-1 mr-1">
               Super Admin: {{ adminEmail }} @ {{ adminDomain }}
+            </b-badge>
+            <b-badge v-if="mainDatabase" variant="light" class="px-2 py-1 border">
+              Main DB: <code>{{ mainDatabase }}</code>
             </b-badge>
           </div>
           <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0">
@@ -91,10 +153,20 @@
               Refresh
             </b-button>
             <b-button
+              variant="outline-dark"
+              size="sm"
+              class="mr-2"
+              :disabled="migratingSuperAdmin || migratingAll || busyTenantId !== null"
+              @click="migrateSuperAdmin"
+            >
+              <lucide-icon name="database" size="15" class="mr-1" />
+              {{ migratingSuperAdmin ? 'Migrating...' : 'Migrate Super Admin' }}
+            </b-button>
+            <b-button
               v-if="tenants.length > 0"
               variant="outline-primary"
               size="sm"
-              :disabled="migratingAll"
+              :disabled="migratingAll || migratingSuperAdmin"
               @click="migrateTenants(null)"
             >
               <lucide-icon name="server" size="15" class="mr-1" />
@@ -500,6 +572,7 @@ export default {
       adminDomain: '',
       adminEmail: '',
       landlordDatabase: '',
+      mainDatabase: '',
       tenants: [],
       initLoading: false,
       testingDb: false,
@@ -507,11 +580,13 @@ export default {
       submitting: false,
       refreshing: false,
       migratingAll: false,
+      migratingSuperAdmin: false,
       busyTenantId: null,
       showDbPass: false,
       showAdminPass: false,
       savingEdit: false,
       provisionedResult: null,
+      migrationReport: null,
       themeOptions: [
         { value: 'theme-a', text: 'Theme A — Organic / Ghorer Bazar (SmartWebUI)' },
         { value: 'theme-b', text: 'Theme B — Fresh Grocery (SmartWebUI)' },
@@ -567,6 +642,7 @@ export default {
           this.adminDomain = data.admin_domain || '';
           this.adminEmail = data.admin_email || '';
           this.landlordDatabase = data.landlord_database || '';
+          this.mainDatabase = data.main_database || '';
           this.tenants = Array.isArray(data.tenants) ? data.tenants : [];
           this.accessDenied = false;
         })
@@ -715,20 +791,69 @@ export default {
           this.busyTenantId = null;
         });
     },
+    handleMigrationResponse(payload, fallbackError = null) {
+      const data = payload || {};
+      const results = Array.isArray(data.results) ? data.results : [];
+      const hasErrors = Boolean(data.has_errors) || Boolean(fallbackError) || data.success === false;
+      const nothingMigrated = Boolean(data.nothing_migrated);
+
+      let variant = 'success';
+      let title = 'Migration Completed';
+      if (data.success === false || fallbackError) {
+        variant = 'danger';
+        title = 'Migration Failed';
+      } else if (hasErrors) {
+        variant = 'warning';
+        title = 'Migration Completed with Errors';
+      } else if (nothingMigrated) {
+        variant = 'info';
+        title = 'Nothing Migrated';
+      }
+
+      const message = fallbackError || data.message || 'Migration request completed.';
+
+      this.migrationReport = {
+        variant,
+        title,
+        message,
+        results,
+      };
+
+      this.makeToast(variant, message, title);
+    },
+    migrateSuperAdmin() {
+      this.migratingSuperAdmin = true;
+      this.migrationReport = null;
+
+      axios
+        .post('landlord/migrate-super-admin')
+        .then((res) => {
+          this.handleMigrationResponse(res.data);
+        })
+        .catch((err) => {
+          const data = err && err.response && err.response.data ? err.response.data : null;
+          this.handleMigrationResponse(data, this.extractError(err));
+        })
+        .finally(() => {
+          this.migratingSuperAdmin = false;
+        });
+    },
     migrateTenants(tenantId) {
       if (tenantId) {
         this.busyTenantId = tenantId;
       } else {
         this.migratingAll = true;
       }
+      this.migrationReport = null;
 
       axios
         .post('landlord/tenants/migrate', tenantId ? { tenant_id: tenantId } : {})
         .then((res) => {
-          this.makeToast('success', res.data.message || 'Migrations completed.', 'Success');
+          this.handleMigrationResponse(res.data);
         })
         .catch((err) => {
-          this.makeToast('danger', this.extractError(err), 'Migration Failed');
+          const data = err && err.response && err.response.data ? err.response.data : null;
+          this.handleMigrationResponse(data, this.extractError(err));
         })
         .finally(() => {
           this.busyTenantId = null;

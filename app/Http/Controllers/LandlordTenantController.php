@@ -10,6 +10,7 @@ use App\Services\TenantProvisioningService;
 use App\Support\SuperAdminContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
@@ -57,6 +58,7 @@ class LandlordTenantController extends Controller
             'admin_domain' => SuperAdminContext::normalizeHost(config('tenancy.admin_domain', 'pos.techseba.com')),
             'admin_email' => config('tenancy.admin_email', 'mdmostaka@gmail.com'),
             'landlord_database' => config('database.connections.landlord.database'),
+            'main_database' => config('database.connections.mysql.database'),
             'tenants' => $tenants,
         ]);
     }
@@ -329,6 +331,131 @@ class LandlordTenantController extends Controller
     }
 
     /**
+     * Run pending migrations on a specific database connection and return the exact list of executed migrations.
+     */
+    protected function runMigrationsForConnection(string $connection, ?string $path = null): array
+    {
+        $before = Schema::connection($connection)->hasTable('migrations')
+            ? DB::connection($connection)->table('migrations')->pluck('migration')->all()
+            : [];
+
+        $params = [
+            '--database' => $connection,
+            '--force' => true,
+        ];
+        if ($path !== null) {
+            $params['--path'] = $path;
+        }
+
+        Artisan::call('migrate', $params);
+        $output = trim(Artisan::output());
+
+        $after = Schema::connection($connection)->hasTable('migrations')
+            ? DB::connection($connection)->table('migrations')->pluck('migration')->all()
+            : [];
+
+        $migrated = array_values(array_diff($after, $before));
+
+        return [
+            'migrated' => $migrated,
+            'migrated_count' => count($migrated),
+            'nothing_migrated' => count($migrated) === 0,
+            'output' => $output,
+        ];
+    }
+
+    /**
+     * Build a consistent JSON response from per-target migration results.
+     */
+    protected function buildMigrationResponse(array $results, string $scopeLabel)
+    {
+        $totalMigrated = collect($results)->sum('migrated_count');
+        $errorCount = collect($results)->where('status', 'error')->count();
+        $allFailed = count($results) > 0 && $errorCount === count($results);
+
+        if ($allFailed) {
+            $firstError = collect($results)->firstWhere('status', 'error')['error'] ?? 'Unknown migration error.';
+
+            return response()->json([
+                'success' => false,
+                'has_errors' => true,
+                'nothing_migrated' => false,
+                'total_migrated' => 0,
+                'message' => "{$scopeLabel} migration failed: {$firstError}",
+                'results' => $results,
+            ], 500);
+        }
+
+        if ($totalMigrated === 0 && $errorCount === 0) {
+            $message = "Nothing migrated. {$scopeLabel} already up to date.";
+        } elseif ($errorCount > 0) {
+            $message = "{$scopeLabel}: {$totalMigrated} migration(s) executed, {$errorCount} target(s) failed.";
+        } else {
+            $message = "{$scopeLabel}: {$totalMigrated} migration(s) executed successfully.";
+        }
+
+        return response()->json([
+            'success' => true,
+            'has_errors' => $errorCount > 0,
+            'nothing_migrated' => $totalMigrated === 0 && $errorCount === 0,
+            'total_migrated' => $totalMigrated,
+            'message' => $message,
+            'results' => $results,
+        ], 200);
+    }
+
+    /**
+     * Run database migrations for the Super Admin main project database (and landlord registry database).
+     */
+    public function migrateSuperAdmin()
+    {
+        @set_time_limit(300);
+
+        $targets = [
+            [
+                'target' => 'Super Admin (Main Project)',
+                'connection' => 'mysql',
+                'database' => config('database.connections.mysql.database'),
+                'path' => null,
+            ],
+            [
+                'target' => 'Landlord Registry',
+                'connection' => 'landlord',
+                'database' => config('database.connections.landlord.database'),
+                'path' => 'database/migrations/landlord',
+            ],
+        ];
+
+        $results = [];
+        foreach ($targets as $item) {
+            try {
+                $res = $this->runMigrationsForConnection($item['connection'], $item['path']);
+                $results[] = [
+                    'target' => $item['target'],
+                    'database' => $item['database'],
+                    'status' => $res['nothing_migrated'] ? 'nothing_migrated' : 'migrated',
+                    'migrated' => $res['migrated'],
+                    'migrated_count' => $res['migrated_count'],
+                    'output' => $res['output'],
+                    'error' => null,
+                ];
+            } catch (\Throwable $e) {
+                $results[] = [
+                    'target' => $item['target'],
+                    'database' => $item['database'],
+                    'status' => 'error',
+                    'migrated' => [],
+                    'migrated_count' => 0,
+                    'output' => '',
+                    'error' => $e->getMessage(),
+                ];
+            }
+        }
+
+        return $this->buildMigrationResponse($results, 'Super Admin');
+    }
+
+    /**
      * Run database migrations for a specific tenant or all active tenants.
      */
     public function migrateTenants(Request $request)
@@ -346,33 +473,59 @@ class LandlordTenantController extends Controller
             if ($tenants->isEmpty()) {
                 return response()->json([
                     'success' => false,
+                    'has_errors' => true,
+                    'nothing_migrated' => false,
+                    'total_migrated' => 0,
                     'message' => 'No active tenants found to migrate.',
+                    'results' => [],
                 ], 404);
             }
 
-            $logs = [];
+            $results = [];
             foreach ($tenants as $tenant) {
+                $label = $tenant->name.' ('.($tenant->domain ?: $tenant->subdomain).')';
                 try {
                     $this->connectionManager->setTenant($tenant);
-                    Artisan::call('migrate', [
-                        '--database' => 'tenant',
-                        '--force' => true,
-                    ]);
-                    $logs[] = '['.($tenant->domain ?: $tenant->subdomain).'] '.trim(Artisan::output());
+                    $res = $this->runMigrationsForConnection('tenant');
+                    $results[] = [
+                        'target' => $label,
+                        'tenant_id' => $tenant->id,
+                        'database' => $tenant->database_name,
+                        'status' => $res['nothing_migrated'] ? 'nothing_migrated' : 'migrated',
+                        'migrated' => $res['migrated'],
+                        'migrated_count' => $res['migrated_count'],
+                        'output' => $res['output'],
+                        'error' => null,
+                    ];
+                } catch (\Throwable $e) {
+                    $results[] = [
+                        'target' => $label,
+                        'tenant_id' => $tenant->id,
+                        'database' => $tenant->database_name,
+                        'status' => 'error',
+                        'migrated' => [],
+                        'migrated_count' => 0,
+                        'output' => '',
+                        'error' => $e->getMessage(),
+                    ];
                 } finally {
                     $this->connectionManager->purgeTenant();
                 }
             }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Tenant database migrations executed successfully!',
-                'output' => implode("\n", $logs),
-            ], 200);
+            $scopeLabel = $tenantId && $tenants->count() === 1
+                ? $tenants->first()->name
+                : 'Tenant databases';
+
+            return $this->buildMigrationResponse($results, $scopeLabel);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
+                'has_errors' => true,
+                'nothing_migrated' => false,
+                'total_migrated' => 0,
                 'message' => 'Migration failed: '.$e->getMessage(),
+                'results' => [],
             ], 500);
         }
     }

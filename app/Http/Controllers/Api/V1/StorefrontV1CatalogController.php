@@ -168,6 +168,66 @@ class StorefrontV1CatalogController extends Controller
         return response()->json(['data' => []]);
     }
 
+    public function offers(): JsonResponse
+    {
+        if ($this->demoService()->isPreviewMode()) {
+            return response()->json([
+                'data' => $this->demoService()->offers($this->activeThemeId()),
+            ]);
+        }
+
+        $s = store_settings();
+        $discounted = Product::query()
+            ->with(['category', 'brand', 'unit', 'images' => fn ($q) => $q->orderBy('sort_order')->orderBy('id'), 'variants' => fn ($q) => $q->orderBy('id')])
+            ->whereNull('deleted_at')
+            ->where('is_active', 1)
+            ->where('hide_from_online_store', 0)
+            ->where('discount', '>', 0)
+            ->orderByDesc('id')
+            ->take(12)
+            ->get();
+
+        if ($discounted->isEmpty()) {
+            return response()->json(['data' => []]);
+        }
+
+        $this->attachStock($discounted, $s->default_warehouse_id);
+        $formatted = $discounted->map(fn ($p) => $this->formatProduct($p))->values()->all();
+
+        return response()->json([
+            'data' => [[
+                'id' => 1,
+                'title' => 'Special Store Offers',
+                'slug' => 'special-store-offers',
+                'excerpt' => 'Save on selected discounted products across the store.',
+                'banner_image_url' => $formatted[0]['image_url'] ?? null,
+                'outlet_label' => 'Online Store',
+                'starts_at' => null,
+                'ends_at' => null,
+                'content_html' => '<p>Browse all currently discounted products available for online order.</p>',
+                'products_heading' => 'Discounted Products',
+                'products_subheading' => 'Limited-time price reductions.',
+                'products' => $formatted,
+            ]],
+        ]);
+    }
+
+    public function offer(string $slug): JsonResponse
+    {
+        if ($this->demoService()->isPreviewMode()) {
+            $offer = $this->demoService()->offerBySlug($this->activeThemeId(), $slug);
+            abort_if($offer === null, 404);
+
+            return response()->json(['data' => $offer]);
+        }
+
+        $offers = $this->offers()->getData(true)['data'] ?? [];
+        $matched = collect($offers)->first(fn ($o) => ($o['slug'] ?? '') === $slug || (string) ($o['id'] ?? '') === $slug);
+        abort_if($matched === null, 404);
+
+        return response()->json(['data' => $matched]);
+    }
+
     protected function productListing(array $filters): JsonResponse
     {
         $s = store_settings();

@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\CustomerDisplayController;
+use App\Http\Controllers\Api\Portal\PortalAdminController;
 use App\Http\Controllers\Api\Store\BannersApiController;
 use App\Http\Controllers\Api\Store\CollectionController;
+use App\Http\Controllers\Api\Store\EcommerceCmsAdminController;
 use App\Http\Controllers\Api\Store\InviteCodesController;
 use App\Http\Controllers\Api\Store\MessageController;
 use App\Http\Controllers\Api\Store\OnlineOrdersApiController;
@@ -10,8 +12,20 @@ use App\Http\Controllers\Api\Store\PagesApiController;
 use App\Http\Controllers\Api\Store\PendingCustomersController;
 use App\Http\Controllers\Api\Store\SettingsApiController;
 use App\Http\Controllers\Api\Store\SubscriberController;
+use App\Http\Controllers\Api\V1\StorefrontV1AuthController;
+use App\Http\Controllers\Api\V1\StorefrontV1CatalogController;
+use App\Http\Controllers\Api\V1\StorefrontV1ConfigController;
+use App\Http\Controllers\Api\V1\StorefrontV1ContentController;
+use App\Http\Controllers\Api\V1\StorefrontV1InvoiceController;
+use App\Http\Controllers\Api\V1\StorefrontV1OrderController;
+use App\Http\Controllers\Api\V1\StorefrontV1ReviewController;
 use App\Http\Controllers\KnowledgeBaseArticleController;
 use App\Http\Controllers\KnowledgeBaseArticleGroupController;
+use App\Http\Controllers\LandlordTenantController;
+use App\Http\Controllers\Webhooks\IncomingWebhooksController;
+use App\Http\Controllers\Webhooks\WebhooksController;
+use App\Http\Middleware\EnsureLandlordSuperAdmin;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -53,7 +67,7 @@ Route::get('/products_clean_names', 'ProductsController@cleanNames');
 Route::post('getAccessToken', 'AuthController@getAccessToken');
 
 Route::get('/get-logo-setting', function () {
-    $setting = \App\Models\Setting::first();
+    $setting = Setting::first();
 
     return response()->json([
         'logo' => $setting->logo ?? null,
@@ -61,7 +75,7 @@ Route::get('/get-logo-setting', function () {
 });
 
 Route::get('/translations/{locale}', function ($locale) {
-    $translations = \DB::table('translations')
+    $translations = DB::table('translations')
         ->where('locale', $locale)
         ->pluck('value', 'key');
 
@@ -72,7 +86,7 @@ Route::get('/languages', 'LanguageController@load_language');
 
 // Incoming webhooks (public, HMAC-signature verified per source).
 // Namespaced under /webhooks/incoming/{source} — never collides with existing routes.
-Route::post('/webhooks/incoming/{source}', [\App\Http\Controllers\Webhooks\IncomingWebhooksController::class, 'handle']);
+Route::post('/webhooks/incoming/{source}', [IncomingWebhooksController::class, 'handle']);
 
 Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])->group(function () {
 
@@ -81,32 +95,32 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
 
     // E-Commerce CMS Admin APIs (permission: ecommerce_cms_manage)
     Route::prefix('/admin/store/cms')->group(function () {
-        Route::get('pages', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'pagesIndex']);
-        Route::post('pages', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'pagesStore']);
-        Route::put('pages/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'pagesUpdate']);
-        Route::delete('pages/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'pagesDestroy']);
+        Route::get('pages', [EcommerceCmsAdminController::class, 'pagesIndex']);
+        Route::post('pages', [EcommerceCmsAdminController::class, 'pagesStore']);
+        Route::put('pages/{id}', [EcommerceCmsAdminController::class, 'pagesUpdate']);
+        Route::delete('pages/{id}', [EcommerceCmsAdminController::class, 'pagesDestroy']);
 
-        Route::get('blog-categories', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogCategoriesIndex']);
-        Route::post('blog-categories', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogCategoriesStore']);
-        Route::put('blog-categories/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogCategoriesUpdate']);
-        Route::delete('blog-categories/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogCategoriesDestroy']);
+        Route::get('blog-categories', [EcommerceCmsAdminController::class, 'blogCategoriesIndex']);
+        Route::post('blog-categories', [EcommerceCmsAdminController::class, 'blogCategoriesStore']);
+        Route::put('blog-categories/{id}', [EcommerceCmsAdminController::class, 'blogCategoriesUpdate']);
+        Route::delete('blog-categories/{id}', [EcommerceCmsAdminController::class, 'blogCategoriesDestroy']);
 
-        Route::get('blogs', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogsIndex']);
-        Route::post('blogs', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogsStore']);
-        Route::post('blogs/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogsUpdate']);
-        Route::delete('blogs/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'blogsDestroy']);
+        Route::get('blogs', [EcommerceCmsAdminController::class, 'blogsIndex']);
+        Route::post('blogs', [EcommerceCmsAdminController::class, 'blogsStore']);
+        Route::post('blogs/{id}', [EcommerceCmsAdminController::class, 'blogsUpdate']);
+        Route::delete('blogs/{id}', [EcommerceCmsAdminController::class, 'blogsDestroy']);
 
-        Route::get('coupons', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'couponsIndex']);
-        Route::post('coupons', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'couponsStore']);
-        Route::put('coupons/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'couponsUpdate']);
-        Route::delete('coupons/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'couponsDestroy']);
+        Route::get('coupons', [EcommerceCmsAdminController::class, 'couponsIndex']);
+        Route::post('coupons', [EcommerceCmsAdminController::class, 'couponsStore']);
+        Route::put('coupons/{id}', [EcommerceCmsAdminController::class, 'couponsUpdate']);
+        Route::delete('coupons/{id}', [EcommerceCmsAdminController::class, 'couponsDestroy']);
 
-        Route::get('reviews', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'reviewsIndex']);
-        Route::patch('reviews/{id}/toggle', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'reviewsToggleApprove']);
-        Route::delete('reviews/{id}', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'reviewsDestroy']);
+        Route::get('reviews', [EcommerceCmsAdminController::class, 'reviewsIndex']);
+        Route::patch('reviews/{id}/toggle', [EcommerceCmsAdminController::class, 'reviewsToggleApprove']);
+        Route::delete('reviews/{id}', [EcommerceCmsAdminController::class, 'reviewsDestroy']);
 
-        Route::get('meta-logs', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'metaLogsIndex']);
-        Route::post('seed-demo', [\App\Http\Controllers\Api\Store\EcommerceCmsAdminController::class, 'seedDemo']);
+        Route::get('meta-logs', [EcommerceCmsAdminController::class, 'metaLogsIndex']);
+        Route::post('seed-demo', [EcommerceCmsAdminController::class, 'seedDemo']);
     });
 
     Route::get('/settings/calendar', [SettingsApiController::class, 'showCalendar']);
@@ -193,7 +207,7 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
 
     // Sync Vue i18n locale to Laravel session for Blade PDFs (no translations_settings permission required)
     Route::post('/sync-locale', 'LocaleSyncController@sync');
-    
+
     Route::get('/translations_setting/{locale}', 'LanguageController@get_translate');
     Route::put('/translations_setting/{locale}', 'LanguageController@update_translate');
     Route::put('/translations_setting/{locale}', 'LanguageController@updateOrInsert');
@@ -463,9 +477,9 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
     Route::get('clients/{id}/brief', 'ClientController@clientBrief');
 
     // Client Portal admin controls (enable/disable)
-    Route::get('clients/{id}/portal-status', [\App\Http\Controllers\Api\Portal\PortalAdminController::class, 'getStatus']);
-    Route::post('clients/{id}/portal-enable', [\App\Http\Controllers\Api\Portal\PortalAdminController::class, 'enable']);
-    Route::post('clients/{id}/portal-disable', [\App\Http\Controllers\Api\Portal\PortalAdminController::class, 'disable']);
+    Route::get('clients/{id}/portal-status', [PortalAdminController::class, 'getStatus']);
+    Route::post('clients/{id}/portal-enable', [PortalAdminController::class, 'enable']);
+    Route::post('clients/{id}/portal-disable', [PortalAdminController::class, 'disable']);
     Route::get('/client_ledger_pdf', 'ClientController@export');
 
     // ------------------------------- CLIENTS Ecommerce--------------------------\\
@@ -700,7 +714,7 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
     Route::get('get_import_purchases', 'PurchasesController@get_import_purchases');
     Route::post('preview_import_purchases', 'PurchasesController@preview_import_purchases');
     Route::post('store_import_purchases', 'PurchasesController@store_import_purchases');
-    
+
     // ------------------------------- Purchase Documents --------------------------\\
     Route::get('purchases/{id}/documents', 'PurchasesController@getDocuments');
     Route::post('purchases/{id}/documents', 'PurchasesController@uploadDocuments');
@@ -1054,31 +1068,32 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
 
     // ------------------------------- Webhooks (outgoing) ------------------------\\
     // Fully additive module: manages outgoing webhooks, logs, and delivery retries.
-    Route::get('webhooks/available-events', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'availableEvents']);
-    Route::get('webhooks/deliveries', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'deliveries']);
-    Route::get('webhooks/deliveries/{id}', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'deliveryShow']);
-    Route::get('webhooks/incoming-logs', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'incomingLogs']);
-    Route::get('webhooks/incoming-logs/{id}', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'incomingLogShow']);
-    Route::get('webhooks/{id}/deliveries', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'deliveries']);
-    Route::post('webhooks/{id}/test', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'test']);
-    Route::post('webhooks/{id}/regenerate-secret', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'regenerateSecret']);
-    Route::post('webhooks/{id}/toggle', [\App\Http\Controllers\Webhooks\WebhooksController::class, 'toggle']);
-    Route::apiResource('webhooks', \App\Http\Controllers\Webhooks\WebhooksController::class);
+    Route::get('webhooks/available-events', [WebhooksController::class, 'availableEvents']);
+    Route::get('webhooks/deliveries', [WebhooksController::class, 'deliveries']);
+    Route::get('webhooks/deliveries/{id}', [WebhooksController::class, 'deliveryShow']);
+    Route::get('webhooks/incoming-logs', [WebhooksController::class, 'incomingLogs']);
+    Route::get('webhooks/incoming-logs/{id}', [WebhooksController::class, 'incomingLogShow']);
+    Route::get('webhooks/{id}/deliveries', [WebhooksController::class, 'deliveries']);
+    Route::post('webhooks/{id}/test', [WebhooksController::class, 'test']);
+    Route::post('webhooks/{id}/regenerate-secret', [WebhooksController::class, 'regenerateSecret']);
+    Route::post('webhooks/{id}/toggle', [WebhooksController::class, 'toggle']);
+    Route::apiResource('webhooks', WebhooksController::class);
 
     // ------------------------------- Landlord / Multi-Tenant Setup (Super Admin + Main Domain Only) ------------------------\\
     Route::prefix('landlord')
-        ->middleware([\App\Http\Middleware\EnsureLandlordSuperAdmin::class])
+        ->middleware([EnsureLandlordSuperAdmin::class])
         ->group(function () {
-            Route::get('status', [\App\Http\Controllers\LandlordTenantController::class, 'status']);
-            Route::post('init-db', [\App\Http\Controllers\LandlordTenantController::class, 'initLandlordDb']);
-            Route::post('test-db', [\App\Http\Controllers\LandlordTenantController::class, 'testDbConnection']);
-            Route::get('tenants', [\App\Http\Controllers\LandlordTenantController::class, 'index']);
-            Route::post('tenants', [\App\Http\Controllers\LandlordTenantController::class, 'createTenant']);
-            Route::patch('tenants/{id}/status', [\App\Http\Controllers\LandlordTenantController::class, 'toggleStatus'])
+            Route::get('status', [LandlordTenantController::class, 'status']);
+            Route::post('init-db', [LandlordTenantController::class, 'initLandlordDb']);
+            Route::post('test-db', [LandlordTenantController::class, 'testDbConnection']);
+            Route::get('tenants', [LandlordTenantController::class, 'index']);
+            Route::post('tenants', [LandlordTenantController::class, 'createTenant']);
+            Route::patch('tenants/{id}/status', [LandlordTenantController::class, 'toggleStatus'])
                 ->where('id', '[0-9]+');
-            Route::patch('tenants/{id}/store-config', [\App\Http\Controllers\LandlordTenantController::class, 'updateStoreConfig'])
+            Route::patch('tenants/{id}/store-config', [LandlordTenantController::class, 'updateStoreConfig'])
                 ->where('id', '[0-9]+');
-            Route::post('tenants/migrate', [\App\Http\Controllers\LandlordTenantController::class, 'migrateTenants']);
+            Route::post('tenants/migrate', [LandlordTenantController::class, 'migrateTenants']);
+            Route::post('migrate-super-admin', [LandlordTenantController::class, 'migrateSuperAdmin']);
         });
 
 });
@@ -1143,59 +1158,60 @@ Route::get('damage_pdf/{id}', 'DamageController@damage_pdf');
 
 // ------------------------------- SmartWebUI Headless Storefront API (v1) -------------------------------\\
 Route::prefix('v1')->middleware(['throttle:120,1'])->group(function () {
-    Route::get('products', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'products']);
-    Route::get('discounts', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'discounts']);
-    Route::get('products/{slug}', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'product']);
-    Route::get('categories', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'categories']);
-    Route::get('categories/{slug}/products', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'productsByCategory']);
-    Route::get('brands', [\App\Http\Controllers\Api\V1\StorefrontV1CatalogController::class, 'brands']);
+    Route::get('products', [StorefrontV1CatalogController::class, 'products']);
+    Route::get('discounts', [StorefrontV1CatalogController::class, 'discounts']);
+    Route::get('offers', [StorefrontV1CatalogController::class, 'offers']);
+    Route::get('offers/{slug}', [StorefrontV1CatalogController::class, 'offer']);
+    Route::get('products/{slug}', [StorefrontV1CatalogController::class, 'product']);
+    Route::get('categories', [StorefrontV1CatalogController::class, 'categories']);
+    Route::get('categories/{slug}/products', [StorefrontV1CatalogController::class, 'productsByCategory']);
+    Route::get('brands', [StorefrontV1CatalogController::class, 'brands']);
 
-    Route::get('themes/active', [\App\Http\Controllers\Api\V1\StorefrontV1ConfigController::class, 'activeTheme']);
-    Route::get('layouts/{page}', [\App\Http\Controllers\Api\V1\StorefrontV1ConfigController::class, 'layout']);
+    Route::get('themes/active', [StorefrontV1ConfigController::class, 'activeTheme']);
+    Route::get('layouts/{page}', [StorefrontV1ConfigController::class, 'layout']);
 
-    Route::get('pages/{slug}', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'page']);
-    Route::get('blog-categories', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'blogCategories']);
-    Route::get('blogs', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'blogs']);
-    Route::get('blogs/{slug}', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'blog']);
-    Route::post('contact', [\App\Http\Controllers\Api\V1\StorefrontV1ContentController::class, 'submitContact'])
+    Route::get('pages/{slug}', [StorefrontV1ContentController::class, 'page']);
+    Route::get('blog-categories', [StorefrontV1ContentController::class, 'blogCategories']);
+    Route::get('blogs', [StorefrontV1ContentController::class, 'blogs']);
+    Route::get('blogs/{slug}', [StorefrontV1ContentController::class, 'blog']);
+    Route::post('contact', [StorefrontV1ContentController::class, 'submitContact'])
         ->middleware('throttle:10,1');
 
-    Route::get('locations/divisions', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getDivisions']);
-    Route::get('locations/divisions/{division_id}/districts', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getDistrictsByDivision']);
-    Route::get('locations/districts', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getDistricts']);
-    Route::get('locations/districts/{district_id}/upazilas', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getUpazilasByDistrict']);
+    Route::get('locations/divisions', [StorefrontV1OrderController::class, 'getDivisions']);
+    Route::get('locations/divisions/{division_id}/districts', [StorefrontV1OrderController::class, 'getDistrictsByDivision']);
+    Route::get('locations/districts', [StorefrontV1OrderController::class, 'getDistricts']);
+    Route::get('locations/districts/{district_id}/upazilas', [StorefrontV1OrderController::class, 'getUpazilasByDistrict']);
 
-    Route::get('products/{slug}/reviews', [\App\Http\Controllers\Api\V1\StorefrontV1ReviewController::class, 'index']);
-    Route::get('invoices/{slug}', [\App\Http\Controllers\Api\V1\StorefrontV1InvoiceController::class, 'show'])
+    Route::get('products/{slug}/reviews', [StorefrontV1ReviewController::class, 'index']);
+    Route::get('invoices/{slug}', [StorefrontV1InvoiceController::class, 'show'])
         ->where('slug', '[A-Za-z0-9]{40}');
 
-    Route::post('coupons/apply', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'applyCoupon'])
+    Route::post('coupons/apply', [StorefrontV1OrderController::class, 'applyCoupon'])
         ->middleware('throttle:60,1');
 
-    Route::post('checkout', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'checkout'])
+    Route::post('checkout', [StorefrontV1OrderController::class, 'checkout'])
         ->middleware('throttle:60,1');
 
-    Route::post('auth/login', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'login'])
+    Route::post('auth/login', [StorefrontV1AuthController::class, 'login'])
         ->middleware('throttle:10,1');
-    Route::post('auth/register', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'register'])
+    Route::post('auth/register', [StorefrontV1AuthController::class, 'register'])
         ->middleware('throttle:10,1');
 
     Route::middleware('auth:api')->group(function () {
-        Route::get('auth/me', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'user']);
-        Route::post('auth/logout', [\App\Http\Controllers\Api\V1\StorefrontV1AuthController::class, 'logout']);
-        Route::post('products/{slug}/reviews', [\App\Http\Controllers\Api\V1\StorefrontV1ReviewController::class, 'store']);
-        Route::get('orders', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'listOrders']);
-        Route::get('orders/{order_id}', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'getOrder']);
+        Route::get('auth/me', [StorefrontV1AuthController::class, 'user']);
+        Route::post('auth/logout', [StorefrontV1AuthController::class, 'logout']);
+        Route::post('products/{slug}/reviews', [StorefrontV1ReviewController::class, 'store']);
+        Route::get('orders', [StorefrontV1OrderController::class, 'listOrders']);
+        Route::get('orders/{order_id}', [StorefrontV1OrderController::class, 'getOrder']);
 
         Route::prefix('customer-addresses')->group(function () {
-            Route::get('/', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'listAddresses']);
-            Route::post('/', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'storeAddress']);
-            Route::get('/{id}', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'showAddress'])->where('id', '[0-9]+');
-            Route::put('/{id}', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'updateAddress'])->where('id', '[0-9]+');
-            Route::delete('/{id}', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'destroyAddress'])->where('id', '[0-9]+');
-            Route::post('/{id}/set-default-shipping', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'setDefaultShippingAddress'])->where('id', '[0-9]+');
-            Route::post('/{id}/set-default-billing', [\App\Http\Controllers\Api\V1\StorefrontV1OrderController::class, 'setDefaultBillingAddress'])->where('id', '[0-9]+');
+            Route::get('/', [StorefrontV1OrderController::class, 'listAddresses']);
+            Route::post('/', [StorefrontV1OrderController::class, 'storeAddress']);
+            Route::get('/{id}', [StorefrontV1OrderController::class, 'showAddress'])->where('id', '[0-9]+');
+            Route::put('/{id}', [StorefrontV1OrderController::class, 'updateAddress'])->where('id', '[0-9]+');
+            Route::delete('/{id}', [StorefrontV1OrderController::class, 'destroyAddress'])->where('id', '[0-9]+');
+            Route::post('/{id}/set-default-shipping', [StorefrontV1OrderController::class, 'setDefaultShippingAddress'])->where('id', '[0-9]+');
+            Route::post('/{id}/set-default-billing', [StorefrontV1OrderController::class, 'setDefaultBillingAddress'])->where('id', '[0-9]+');
         });
     });
 });
-
