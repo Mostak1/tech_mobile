@@ -92,8 +92,9 @@ class StorefrontV1CatalogController extends Controller
             return null;
         }
 
-        if (is_numeric($cleanSlug)) {
-            $byId = Category::whereNull('deleted_at')->find((int) $cleanSlug);
+        $extractedId = $this->extractId($cleanSlug);
+        if ($extractedId !== null) {
+            $byId = Category::whereNull('deleted_at')->find($extractedId);
             if ($byId) {
                 return $byId;
             }
@@ -308,6 +309,10 @@ class StorefrontV1CatalogController extends Controller
             $query->orderBy('is_featured', 'desc')->orderBy('id', 'desc');
         }
 
+        $priceStats = (clone $query)->selectRaw('MIN(price) as min_price, MAX(price) as max_price')->first();
+        $minPrice = $priceStats && $priceStats->min_price !== null ? (float) $priceStats->min_price : 0.0;
+        $maxPrice = $priceStats && $priceStats->max_price !== null ? (float) $priceStats->max_price : 0.0;
+
         $paginator = $query->paginate($perPage);
         $collection = $paginator->getCollection();
         $this->attachStock($collection, $s->default_warehouse_id);
@@ -319,6 +324,10 @@ class StorefrontV1CatalogController extends Controller
                 'last_page' => $paginator->lastPage(),
                 'per_page' => $paginator->perPage(),
                 'total' => $paginator->total(),
+                'price_range' => [
+                    'min' => $minPrice,
+                    'max' => max($minPrice, $maxPrice),
+                ],
             ],
         ]);
     }
