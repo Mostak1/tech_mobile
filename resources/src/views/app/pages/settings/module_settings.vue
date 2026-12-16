@@ -329,16 +329,17 @@ export default {
           name: module_info.module_name,
         })
         .then(response => {
+          const apiMsg = response && response.data && response.data.message;
           if (module_info.status) {
             this.makeToast(
               "success",
-              this.$t("Module_enabled_success") || "Module enabled successfully",
+              apiMsg || this.$t("Module_enabled_success") || "Module enabled successfully",
               this.$t("Success")
             );
           } else {
             this.makeToast(
               "warning",
-              this.$t("Module_Disabled_success") || "Module disabled successfully",
+              apiMsg || this.$t("Module_Disabled_success") || "Module disabled successfully",
               this.$t("Warning")
             );
           }
@@ -348,9 +349,10 @@ export default {
         .catch(error => {
           module_info.status = !module_info.status;
           this.togglingModule = null;
+          const errMsg = this.$parseApiError ? this.$parseApiError(error).plainText : ((error && error.message) || "Failed to update module status");
           this.makeToast(
             "danger",
-            this.$t("Delete_Therewassomethingwronge") || "Something went wrong",
+            errMsg,
             this.$t("Warning")
           );
         });

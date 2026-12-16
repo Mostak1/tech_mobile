@@ -216,8 +216,9 @@ export default {
       this.$refs.ref_edit_contract.validate().then(success => {
         if (!success) return;
         this.SubmitProcessing = true;
-        axios.put("contracts/" + this.id, this.contract).then(() => {
-          this.makeToast("success", this.$t("Updated_in_successfully") || "Updated successfully", this.$t("Success") || "Success");
+        axios.put("contracts/" + this.id, this.contract).then((res) => {
+          const successMsg = (res && res.data && res.data.message) || this.$t("Updated_in_successfully") || "Contract updated successfully";
+          this.makeToast("success", successMsg, this.$t("Success") || "Success");
           this.$router.push("/app/contracts/view/" + this.id);
         }).catch(error => {
           if (error.response && error.response.status === 422 && error.response.data && error.response.data.errors) {
@@ -225,10 +226,9 @@ export default {
             Object.keys(errors).forEach(key => {
               (errors[key] || []).forEach(msg => this.makeToast("danger", msg, this.$t("Validation_Error") || "Validation error"));
             });
-          } else if (error.response && error.response.data && error.response.data.message) {
-            this.makeToast("danger", error.response.data.message, this.$t("Failed") || "Failed");
           } else {
-            this.makeToast("danger", this.$t("Something_went_wrong") || "Something went wrong", this.$t("Failed") || "Failed");
+            const errMsg = this.$parseApiError ? this.$parseApiError(error).plainText : ((error.response && error.response.data && error.response.data.message) || error.message || "Contract update failed");
+            this.makeToast("danger", errMsg, this.$t("Failed") || "Failed");
           }
         }).finally(() => { this.SubmitProcessing = false; });
       });

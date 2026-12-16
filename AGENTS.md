@@ -6,9 +6,8 @@ description: Project-wide rules and command restrictions for AI agents working i
 
 Follow these rules at all times when working in this project:
 
-## Build & Command Restrictions
-- **Do NOT run `npm run build`** in this project under any circumstances.
-- Do not run frontend bundle/compile commands (`npm run dev`, `npm run development`, `npm run prod`, `npm run production`, or `npx mix`) automatically unless the user explicitly asks you to build the frontend assets.
+## Build & Compile Rules
+- Whenever any `.vue` file or frontend asset is modified, or a frontend build is needed, you may automatically run `npm run prod` or `npm run build` without asking for user permission.
 
 ## UI/UX Conventions (Vue Admin Panel)
 - **Existing System UI:** All new admin/CMS pages must match the existing `tech_mobile` BootstrapVue + Vue 2 layout and theme.

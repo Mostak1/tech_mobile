@@ -40,6 +40,9 @@ export function parseApiError(error, defaultMsg = 'The requested operation could
       const splitLines = String(data.message).split('\n').map(s => s.trim()).filter(Boolean);
       rawErrors.push(...splitLines);
     }
+    if (data.error && typeof data.error === 'string') {
+      rawErrors.push(data.error.trim());
+    }
 
     if (data.errors) {
       if (Array.isArray(data.errors)) {

@@ -215,10 +215,14 @@ export default {
         hideHeaderClose: false,
       }).then(ok => {
         if (ok) {
-          axios.delete("contracts/" + id).then(() => {
-            this.makeToast("success", this.$t("Deleted_in_successfully") || "Deleted successfully", this.$t("Success") || "Success");
+          axios.delete("contracts/" + id).then((res) => {
+            const successMsg = (res && res.data && res.data.message) || this.$t("Deleted_in_successfully") || "Contract deleted successfully";
+            this.makeToast("success", successMsg, this.$t("Success") || "Success");
             this.Get_Contracts(this.serverParams.page);
-          }).catch(() => this.makeToast("danger", this.$t("Something_went_wrong") || "Something went wrong", this.$t("Failed") || "Failed"));
+          }).catch((err) => {
+            const errMsg = this.$parseApiError ? this.$parseApiError(err).plainText : ((err && err.message) || "Failed to delete contract");
+            this.makeToast("danger", errMsg, this.$t("Failed") || "Failed");
+          });
         }
       });
     },
