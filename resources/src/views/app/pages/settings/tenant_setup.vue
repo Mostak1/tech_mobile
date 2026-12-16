@@ -472,6 +472,7 @@ export default {
         { value: 'theme-b', text: 'Theme B — Fresh Grocery (SmartWebUI)' },
         { value: 'theme-c', text: 'Theme C — Electronics / Tech (SmartWebUI)' },
         { value: 'theme-d', text: 'Theme D — Luxury / Fashion (SmartWebUI)' },
+        { value: 'theme-e', text: 'Theme E — Editorial Luxury / ILLIYEEN (SmartWebUI)' },
         { value: 'default', text: 'Default Storefront (Blade)' },
         { value: 'modern', text: 'Modern Minimal (Blade)' },
         { value: 'ghorerbazar', text: 'Ghorer Bazar (Blade)' },

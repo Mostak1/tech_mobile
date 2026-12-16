@@ -96,6 +96,27 @@ class StorefrontV1ThemeService
                 'nav_ink' => '#ffffff',
             ],
         ],
+        'theme-e' => [
+            'id' => 'theme-e',
+            'name' => 'Editorial Luxury (Theme E)',
+            'variant' => 'theme-e',
+            'description' => 'High-end minimalist fashion & lifestyle storefront with bento hero and editorial category sliders.',
+            'font_family' => 'Plus Jakarta Sans, Inter, sans-serif',
+            'palette' => [
+                'page' => '#ffffff',
+                'surface' => '#ffffff',
+                'surface_soft' => '#f5f5f5',
+                'ink' => '#1d1d1f',
+                'muted' => '#6e6e73',
+                'line' => '#e5e7eb',
+                'primary' => '#1d1d1f',
+                'primary_ink' => '#ffffff',
+                'secondary' => '#121212',
+                'secondary_ink' => '#ffffff',
+                'nav' => '#ffffff',
+                'nav_ink' => '#1d1d1f',
+            ],
+        ],
     ];
 
     public function publicConfiguration(): array
@@ -167,6 +188,7 @@ class StorefrontV1ThemeService
                     'url' => (string) ($item['url'] ?? '#'),
                 ];
             }
+
             return ['platform' => strtolower((string) $key), 'url' => (string) $item];
         })->values()->all();
 
@@ -249,7 +271,7 @@ class StorefrontV1ThemeService
             'categories' => $categories->map(fn ($c) => [
                 'id' => (int) $c->id,
                 'name' => (string) $c->name,
-                'slug' => (Str::slug($c->name) ?: 'category') . '-' . $c->id,
+                'slug' => (Str::slug($c->name) ?: 'category').'-'.$c->id,
                 'parent_id' => (int) ($c->parent_id ?? 0),
             ])->values()->all(),
         ];
@@ -326,7 +348,7 @@ class StorefrontV1ThemeService
         $shopByItems = $categories->map(fn ($c) => [
             'type' => 'link',
             'label' => (string) $c->name,
-            'url' => '/category/' . ((Str::slug($c->name) ?: 'category') . '-' . $c->id),
+            'url' => '/category/'.((Str::slug($c->name) ?: 'category').'-'.$c->id),
             'icon' => 'none',
         ])->values()->all();
 
@@ -354,7 +376,7 @@ class StorefrontV1ThemeService
             'address' => (string) ($s->contact_address ?? ''),
             'phone' => $phone,
             'email' => (string) ($s->contact_email ?? ''),
-            'copyright' => '© ' . date('Y') . ' ' . $siteName . '. All rights reserved.',
+            'copyright' => '© '.date('Y').' '.$siteName.'. All rights reserved.',
             'social_links' => $socialLinks,
             'social_icon_color' => 'brand',
             'social_link_target' => 'new_tab',
