@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Models\EcommerceCmsThemeConfig;
 use App\Models\StoreBanner;
 use App\Models\StoreSetting;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class StorefrontV1ThemeService
@@ -109,22 +111,12 @@ class StorefrontV1ThemeService
             $activeId = 'theme-a';
         }
 
-        $logoUrl = $this->assetUrl($s->logo_path) ?: asset('images/logo-default.png');
-        $faviconUrl = $this->assetUrl($s->favicon_path) ?: asset('images/favicon.ico');
+        $activeTheme = $this->resolveThemeConfig($activeId, $s);
 
-        $activeTheme = self::THEMES[$activeId];
-        $activeTheme['logo_url'] = $logoUrl;
-        $activeTheme['favicon_url'] = $faviconUrl;
-        if (! empty($s->font_family)) {
-            $activeTheme['font_family'] = $s->font_family;
-        }
-        $activeTheme['palette'] = $this->applyStoreColorOverrides($activeTheme['palette'], $s);
-
-        $themes = array_values(array_map(function (array $t) use ($logoUrl, $faviconUrl) {
-            $t['logo_url'] = $logoUrl;
-            $t['favicon_url'] = $faviconUrl;
-            return $t;
-        }, self::THEMES));
+        $themes = array_values(array_map(
+            fn (array $t) => $this->resolveThemeConfig($t['id'], $s),
+            self::THEMES
+        ));
 
         $banners = StoreBanner::query()->where('active', true)->orderBy('id')->get();
         $mainBanners = $banners->whereIn('position', ['hero', 'top_left', 'center'])->map(fn ($b) => [
@@ -237,20 +229,23 @@ class StorefrontV1ThemeService
     {
         $categories = Category::whereNull('deleted_at')->orderBy('name')->take(12)->get();
 
-        $defaultSections = [
-            'hero',
-            'featured-categories',
-            'featured-products',
-            'deals',
-            'category-shelves',
-            'brands',
-        ];
+        $defaults = $this->defaultLayoutsForTheme($themeId);
+        $configuredLayouts = null;
+        if (Schema::hasTable('ecommerce_cms_theme_configs')) {
+            $row = EcommerceCmsThemeConfig::where('theme_key', $themeId)->first();
+            $configuredLayouts = is_array($row?->layout_config) ? $row->layout_config : null;
+        }
+
+        $pageLayout = ($configuredLayouts && isset($configuredLayouts[$page]) && is_array($configuredLayouts[$page]))
+            ? $configuredLayouts[$page]
+            : ($defaults[$page] ?? ['template_id' => "{$themeId}.{$page}", 'sections' => []]);
 
         return [
             'theme_id' => $themeId,
             'page' => $page,
-            'template_id' => "{$themeId}.{$page}",
-            'sections' => $defaultSections,
+            'template_id' => (string) ($pageLayout['template_id'] ?? "{$themeId}.{$page}"),
+            'sections' => array_values((array) ($pageLayout['sections'] ?? [])),
+            'layout' => $pageLayout,
             'categories' => $categories->map(fn ($c) => [
                 'id' => (int) $c->id,
                 'name' => (string) $c->name,
@@ -258,6 +253,68 @@ class StorefrontV1ThemeService
                 'parent_id' => (int) ($c->parent_id ?? 0),
             ])->values()->all(),
         ];
+    }
+
+    public function resolveThemeConfig(string $themeId, ?StoreSetting $s = null): array
+    {
+        $s = $s ?: store_settings();
+        $base = self::THEMES[$themeId] ?? self::THEMES['theme-a'];
+
+        $logoUrl = $this->assetUrl($s->logo_path) ?: asset('images/logo-default.png');
+        $faviconUrl = $this->assetUrl($s->favicon_path) ?: asset('images/favicon.ico');
+
+        $row = null;
+        if (Schema::hasTable('ecommerce_cms_theme_configs')) {
+            $row = EcommerceCmsThemeConfig::where('theme_key', $themeId)->first();
+        }
+
+        if ($row) {
+            $base['font_family'] = $row->font_family ?: $base['font_family'];
+            if (is_array($row->palette)) {
+                foreach ($base['palette'] as $token => $defaultHex) {
+                    $val = trim((string) ($row->palette[$token] ?? ''));
+                    if ($this->isValidHexColor($val)) {
+                        $base['palette'][$token] = $val;
+                    }
+                }
+            }
+            if (! empty($row->logo_path)) {
+                $logoUrl = $this->assetUrl($row->logo_path) ?: $logoUrl;
+            }
+            if (! empty($row->favicon_path)) {
+                $faviconUrl = $this->assetUrl($row->favicon_path) ?: $faviconUrl;
+            }
+        } else {
+            if (! empty($s->font_family)) {
+                $base['font_family'] = $s->font_family;
+            }
+            $base['palette'] = $this->applyStoreColorOverrides($base['palette'], $s);
+        }
+
+        $base['logo_url'] = $logoUrl;
+        $base['favicon_url'] = $faviconUrl;
+
+        return $base;
+    }
+
+    public function defaultLayoutsForTheme(string $themeId): array
+    {
+        $shared = [
+            'cart' => ['template_id' => 'shared.cart', 'sections' => []],
+            'checkout' => ['template_id' => 'shared.checkout', 'sections' => []],
+            'login' => ['template_id' => 'shared.login', 'sections' => []],
+            'register' => ['template_id' => 'shared.register', 'sections' => []],
+            'content' => ['template_id' => 'shared.legal-content', 'sections' => ['title', 'body']],
+        ];
+
+        return array_merge([
+            'home' => ['template_id' => "{$themeId}.home", 'sections' => ['hero', 'featured-categories', 'featured-products', 'deals', 'category-shelves', 'brands']],
+            'shop' => ['template_id' => "{$themeId}.category", 'sections' => ['collection-heading', 'category-rail', 'filters', 'product-grid']],
+            'category' => ['template_id' => "{$themeId}.category", 'sections' => ['category-heading', 'category-rail', 'filters', 'product-grid']],
+            'product' => ['template_id' => "{$themeId}.product", 'sections' => ['breadcrumbs', 'product-summary', 'details', 'related-products']],
+            'contact' => ['template_id' => "{$themeId}.contact", 'sections' => ['contact-heading', 'contact-methods', 'store-note']],
+            'about' => ['template_id' => "{$themeId}.about", 'sections' => ['intro', 'our-approach', 'featured-shelves']],
+        ], $shared);
     }
 
     protected function buildFooter(StoreSetting $s, $tenant, array $socialLinks, string $phone): array

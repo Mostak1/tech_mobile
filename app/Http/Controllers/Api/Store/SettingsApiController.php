@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Api\Store;
 use App\Http\Controllers\Controller;
 use App\Models\Collection;
 use App\Models\Currency;
+use App\Models\EcommerceCmsThemeConfig;
 use App\Models\Setting;
 use App\Models\StoreSetting;
 use App\Models\Warehouse;
+use App\Services\StorefrontV1ThemeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Intervention\Image\ImageManagerStatic as Image;
 
@@ -84,8 +87,41 @@ class SettingsApiController extends Controller
             ->whereNull('deleted_at')
             ->count();
 
+        $themeService = app(StorefrontV1ThemeService::class);
+        $activeId = store_active_theme($s);
+        if ($activeId === 'modern') {
+            $activeId = 'theme-d';
+        }
+        if (! array_key_exists($activeId, StorefrontV1ThemeService::THEMES)) {
+            $activeId = 'theme-a';
+        }
+        $s->active_theme = $activeId;
+
+        $resolvedTheme = $themeService->resolveThemeConfig($activeId, $s);
+        $defaultTheme = StorefrontV1ThemeService::THEMES[$activeId];
+        $defaultLayouts = $themeService->defaultLayoutsForTheme($activeId);
+
+        $themeRow = Schema::hasTable('ecommerce_cms_theme_configs')
+            ? EcommerceCmsThemeConfig::where('theme_key', $activeId)->first()
+            : null;
+
+        $themeConfig = [
+            'theme_key' => $activeId,
+            'theme_name' => $defaultTheme['name'],
+            'font_family' => $resolvedTheme['font_family'],
+            'palette' => $resolvedTheme['palette'],
+            'default_palette' => $defaultTheme['palette'],
+            'logo_path' => $themeRow?->logo_path ?: $s->logo_path,
+            'logo_url' => $resolvedTheme['logo_url'],
+            'favicon_path' => $themeRow?->favicon_path ?: $s->favicon_path,
+            'favicon_url' => $resolvedTheme['favicon_url'],
+            'layout_config' => is_array($themeRow?->layout_config) ? $themeRow->layout_config : $defaultLayouts,
+            'default_layouts' => $defaultLayouts,
+        ];
+
         return response()->json([
             'settings' => $s,
+            'theme_config' => $themeConfig,
             'warehouses' => $warehouses,
             'currencies' => $currencies,
             'pending_customers_count' => $pendingCustomersCount,
@@ -309,6 +345,95 @@ class SettingsApiController extends Controller
                     $setting->save();
                 }
             }
+        }
+
+        // ============================
+        // THEME CONFIG (12-COLOR PALETTE, FONT, LAYOUTS)
+        // ============================
+        if (Schema::hasTable('ecommerce_cms_theme_configs') && ($request->has('theme_config') || $request->hasFile('theme_logo') || $request->hasFile('theme_favicon'))) {
+            $activeId = store_active_theme($s);
+            if ($activeId === 'modern') {
+                $activeId = 'theme-d';
+            }
+            if (! array_key_exists($activeId, StorefrontV1ThemeService::THEMES)) {
+                $activeId = 'theme-a';
+            }
+
+            $themeService = app(StorefrontV1ThemeService::class);
+            $defaultTheme = StorefrontV1ThemeService::THEMES[$activeId];
+            $existingTheme = EcommerceCmsThemeConfig::where('theme_key', $activeId)->first();
+
+            $rawThemeConfig = $request->input('theme_config');
+            if (is_string($rawThemeConfig)) {
+                $decodedTheme = json_decode($rawThemeConfig, true);
+                $rawThemeConfig = is_array($decodedTheme) ? $decodedTheme : [];
+            } elseif (! is_array($rawThemeConfig)) {
+                $rawThemeConfig = [];
+            }
+
+            $basePalette = $existingTheme?->palette ?: $defaultTheme['palette'];
+            $incomingPalette = is_array($rawThemeConfig['palette'] ?? null) ? $rawThemeConfig['palette'] : [];
+            $cleanPalette = [];
+            foreach ($defaultTheme['palette'] as $token => $fallbackHex) {
+                $candidate = trim((string) ($incomingPalette[$token] ?? $basePalette[$token] ?? $fallbackHex));
+                $cleanPalette[$token] = preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $candidate) === 1
+                    ? $candidate
+                    : $fallbackHex;
+            }
+
+            $fontFamily = trim((string) ($rawThemeConfig['font_family'] ?? $existingTheme?->font_family ?? $defaultTheme['font_family']));
+            if ($fontFamily === '') {
+                $fontFamily = $defaultTheme['font_family'];
+            }
+
+            $layoutConfig = is_array($rawThemeConfig['layout_config'] ?? null)
+                ? $rawThemeConfig['layout_config']
+                : ($existingTheme?->layout_config ?: $themeService->defaultLayoutsForTheme($activeId));
+
+            $themeLogoPath = $existingTheme?->logo_path;
+            if ($request->hasFile('theme_logo')) {
+                if ($themeLogoPath && File::exists(public_path($themeLogoPath))) {
+                    File::delete(public_path($themeLogoPath));
+                }
+                $ext = strtolower($request->file('theme_logo')->guessExtension() ?: 'png');
+                $filename = (string) Str::uuid().'.'.$ext;
+                Image::make($request->file('theme_logo')->getRealPath())
+                    ->resize(320, 120, function ($c) {
+                        $c->aspectRatio();
+                        $c->upsize();
+                    })
+                    ->encode($ext, 88)
+                    ->save($targetDir.'/'.$filename);
+                $themeLogoPath = 'images/store/'.$filename;
+            }
+
+            $themeFaviconPath = $existingTheme?->favicon_path;
+            if ($request->hasFile('theme_favicon')) {
+                if ($themeFaviconPath && File::exists(public_path($themeFaviconPath))) {
+                    File::delete(public_path($themeFaviconPath));
+                }
+                $favFile = $request->file('theme_favicon');
+                $ext = strtolower($favFile->getClientOriginalExtension() ?: $favFile->guessExtension() ?: 'png');
+                $filename = (string) Str::uuid().'.'.$ext;
+                $favFile->move($targetDir, $filename);
+                $themeFaviconPath = 'images/store/'.$filename;
+            }
+
+            EcommerceCmsThemeConfig::updateOrCreate(
+                ['theme_key' => $activeId],
+                [
+                    'font_family' => mb_substr($fontFamily, 0, 80),
+                    'palette' => $cleanPalette,
+                    'logo_path' => $themeLogoPath,
+                    'favicon_path' => $themeFaviconPath,
+                    'layout_config' => $layoutConfig,
+                ]
+            );
+
+            // Keep StoreSetting primary/secondary/font synced for backward compatibility
+            $data['primary_color'] = $cleanPalette['primary'];
+            $data['secondary_color'] = $cleanPalette['secondary'];
+            $data['font_family'] = mb_substr($fontFamily, 0, 100);
         }
 
         // ============================

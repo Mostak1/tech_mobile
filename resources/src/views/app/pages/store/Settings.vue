@@ -207,6 +207,223 @@
               </div>
             </b-tab>
 
+            <!-- ===== TAB 1B: Theme Config (Active Theme Palette, Preview & Page Layouts) ===== -->
+            <b-tab title="Theme Config">
+              <div class="d-flex flex-wrap align-items-center justify-content-between border-bottom pb-2 mb-3">
+                <div>
+                  <h6 class="mb-0 font-weight-bold text-dark">
+                    {{ themeConfig.theme_name || 'Active Theme Configuration' }}
+                    <b-badge variant="success" pill class="ml-2">Active</b-badge>
+                  </h6>
+                  <small class="text-muted">
+                    Customize the 12-color palette, font, branding, and page sections for your Super Admin-assigned theme ({{ themeConfig.theme_key }}).
+                  </small>
+                </div>
+                <b-button size="sm" variant="outline-secondary" class="mt-2 mt-sm-0" @click="resetThemePalette">
+                  Reset Colors to Default
+                </b-button>
+              </div>
+
+              <!-- Font, Logo, Favicon -->
+              <div class="row">
+                <div class="col-md-4">
+                  <b-form-group label="Font family">
+                    <b-form-select v-model="themeConfig.font_family" :options="fontOptions" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-4">
+                  <b-form-group label="Theme Logo">
+                    <b-form-file accept="image/*" @change="pick('theme_logo', $event)" />
+                    <img v-if="themeConfig.logo_url" :src="themeConfig.logo_url" height="36" class="mt-2 rounded border p-1 bg-white" />
+                  </b-form-group>
+                </div>
+                <div class="col-md-4">
+                  <b-form-group label="Theme Favicon">
+                    <b-form-file accept="image/*" @change="pick('theme_favicon', $event)" />
+                    <img v-if="themeConfig.favicon_url" :src="themeConfig.favicon_url" height="24" class="mt-2 rounded border p-1 bg-white" />
+                  </b-form-group>
+                </div>
+              </div>
+
+              <!-- 12 Color Tokens -->
+              <h6 class="text-muted text-uppercase small font-weight-bold border-bottom pb-2 mt-2 mb-3">
+                Theme Color Palette (12 Tokens)
+              </h6>
+              <div class="row">
+                <div v-for="tok in paletteTokens" :key="tok.key" class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                  <div class="border rounded p-2 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <span class="small font-weight-bold text-dark">{{ tok.label }}</span>
+                      <code class="small">{{ themeConfig.palette[tok.key] }}</code>
+                    </div>
+                    <div class="d-flex align-items-center" style="gap: 6px;">
+                      <b-form-input
+                        type="color"
+                        v-model="themeConfig.palette[tok.key]"
+                        style="width: 42px; padding: 2px; height: 32px; cursor: pointer;"
+                      />
+                      <b-form-input
+                        size="sm"
+                        v-model.trim="themeConfig.palette[tok.key]"
+                        placeholder="#ffffff"
+                      />
+                    </div>
+                    <small class="text-muted d-block mt-1" style="font-size: 11px;">{{ tok.hint }}</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Storefront Mini-Preview -->
+              <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mt-2 mb-2">
+                <div>
+                  <span class="font-weight-bold small text-dark">Storefront Live Preview</span>
+                  <small class="text-muted ml-2">Changes reflect live as you adjust colors or font above</small>
+                </div>
+                <b-badge variant="light" class="border text-dark">Live Preview</b-badge>
+              </div>
+
+              <div
+                class="theme-preview-browser rounded border overflow-hidden mb-4"
+                :style="{
+                  backgroundColor: themeConfig.palette.page,
+                  color: themeConfig.palette.ink,
+                  borderColor: themeConfig.palette.line,
+                  fontFamily: themeConfig.font_family
+                }"
+              >
+                <!-- Header -->
+                <div
+                  class="px-3 py-2 d-flex flex-wrap align-items-center justify-content-between border-bottom"
+                  :style="{ backgroundColor: themeConfig.palette.surface, borderColor: themeConfig.palette.line }"
+                >
+                  <div class="d-flex align-items-center">
+                    <img v-if="themeConfig.logo_url" :src="themeConfig.logo_url" height="24" class="mr-2" />
+                    <strong :style="{ color: themeConfig.palette.ink }">{{ form.store_name || 'Your Store' }}</strong>
+                  </div>
+                  <div
+                    class="px-3 py-1 rounded small d-none d-sm-flex align-items-center"
+                    :style="{ backgroundColor: themeConfig.palette.surface_soft, color: themeConfig.palette.muted, minWidth: '200px' }"
+                  >
+                    Search products...
+                  </div>
+                  <div class="d-flex align-items-center" style="gap: 8px;">
+                    <span class="small px-2 py-1 rounded" :style="{ backgroundColor: themeConfig.palette.primary, color: themeConfig.palette.primary_ink }">
+                      Cart (2)
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Navigation Bar -->
+                <div
+                  class="px-3 py-2 small d-flex flex-wrap"
+                  :style="{ backgroundColor: themeConfig.palette.nav, color: themeConfig.palette.nav_ink, gap: '14px' }"
+                >
+                  <span>Home</span>
+                  <span>Shop</span>
+                  <span>Offers</span>
+                  <span>About Us</span>
+                  <span>Contact</span>
+                </div>
+
+                <!-- Body: Sidebar + Product Cards -->
+                <div class="p-3">
+                  <div class="row">
+                    <div class="col-md-3 mb-2 mb-md-0">
+                      <div
+                        class="p-2 rounded border h-100"
+                        :style="{ backgroundColor: themeConfig.palette.surface, borderColor: themeConfig.palette.line }"
+                      >
+                        <div class="small font-weight-bold mb-2">Categories</div>
+                        <div
+                          class="small px-2 py-1 rounded mb-1"
+                          :style="{ backgroundColor: themeConfig.palette.primary, color: themeConfig.palette.primary_ink }"
+                        >
+                          All Products
+                        </div>
+                        <div class="small px-2 py-1" :style="{ color: themeConfig.palette.muted }">Best Sellers</div>
+                        <div class="small px-2 py-1" :style="{ color: themeConfig.palette.muted }">New Arrivals</div>
+                      </div>
+                    </div>
+                    <div class="col-md-9">
+                      <div class="row">
+                        <div v-for="n in 4" :key="'prev-card-'+n" class="col-lg-3 col-6 mb-2">
+                          <div
+                            class="p-2 rounded border h-100 d-flex flex-column justify-content-between"
+                            :style="{ backgroundColor: themeConfig.palette.surface, borderColor: themeConfig.palette.line }"
+                          >
+                            <div>
+                              <div
+                                class="rounded mb-2 d-flex align-items-center justify-content-center small"
+                                :style="{ height: '62px', backgroundColor: themeConfig.palette.surface_soft, color: themeConfig.palette.muted }"
+                              >
+                                Product {{ n }}
+                              </div>
+                              <div class="small font-weight-bold text-truncate">Sample Item {{ n }}</div>
+                              <div class="small font-weight-bold mt-1" :style="{ color: themeConfig.palette.primary }">
+                                850.00
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-block mt-2"
+                              :style="{ backgroundColor: themeConfig.palette.primary, color: themeConfig.palette.primary_ink, border: 'none' }"
+                            >
+                              Add to Cart
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Footer -->
+                <div
+                  class="px-3 py-2 small d-flex flex-wrap justify-content-between"
+                  :style="{ backgroundColor: themeConfig.palette.secondary, color: themeConfig.palette.secondary_ink }"
+                >
+                  <span>{{ form.store_name || 'Your Store' }} - All rights reserved</span>
+                  <span>Privacy | Terms | Contact</span>
+                </div>
+              </div>
+
+              <!-- Page Layouts -->
+              <h6 class="text-muted text-uppercase small font-weight-bold border-bottom pb-2 mb-2">
+                Page Layouts ({{ Object.keys(themeConfig.layout_config || {}).length }} Pages)
+              </h6>
+              <small class="text-muted d-block mb-3">
+                Review or customize the section order (comma-separated) for each storefront page.
+              </small>
+
+              <div v-for="(layoutObj, pageKey) in themeConfig.layout_config" :key="'layout-'+pageKey" class="border rounded mb-2 bg-white">
+                <div
+                  class="px-3 py-2 d-flex align-items-center justify-content-between"
+                  role="button"
+                  v-b-toggle="'collapse-layout-' + pageKey"
+                >
+                  <div>
+                    <strong class="text-capitalize text-dark">{{ pageKey }}</strong>
+                    <code class="small ml-2">{{ layoutObj.template_id }}</code>
+                  </div>
+                  <b-badge variant="light" class="border text-dark">
+                    {{ (layoutObj.sections || []).length }} section(s)
+                  </b-badge>
+                </div>
+                <b-collapse :id="'collapse-layout-' + pageKey">
+                  <div class="px-3 pb-3 pt-1 border-top">
+                    <b-form-group label="Sections (comma-separated)" class="mb-0">
+                      <b-form-input
+                        size="sm"
+                        :value="(layoutObj.sections || []).join(', ')"
+                        @input="updateLayoutSections(pageKey, $event)"
+                        placeholder="e.g. hero, featured-categories, featured-products"
+                      />
+                    </b-form-group>
+                  </div>
+                </b-collapse>
+              </div>
+            </b-tab>
+
             <!-- ===== TAB 2: Hero & Homepage ===== -->
             <b-tab title="Hero & Homepage">
               <div class="row">
@@ -734,6 +951,65 @@ export default {
       },
       districtRows: [],
       files: {},
+      fontOptions: [
+        { value: 'Hind Siliguri', text: 'Hind Siliguri' },
+        { value: 'Noto Sans Bengali', text: 'Noto Sans Bengali' },
+        { value: 'Inter', text: 'Inter' },
+        { value: 'Montserrat', text: 'Montserrat' },
+        { value: 'Poppins', text: 'Poppins' },
+        { value: 'Roboto', text: 'Roboto' },
+        { value: 'Arial, sans-serif', text: 'Arial' },
+      ],
+      paletteTokens: [
+        { key: 'page', label: 'Page', hint: 'Main background' },
+        { key: 'surface', label: 'Surface', hint: 'Cards & panels' },
+        { key: 'surface_soft', label: 'Soft surface', hint: 'Subtle boxes' },
+        { key: 'ink', label: 'Text', hint: 'Primary text' },
+        { key: 'muted', label: 'Muted text', hint: 'Secondary labels' },
+        { key: 'line', label: 'Border', hint: 'Dividers & borders' },
+        { key: 'primary', label: 'Primary accent', hint: 'Buttons & links' },
+        { key: 'primary_ink', label: 'Primary ink', hint: 'Text on primary' },
+        { key: 'secondary', label: 'Secondary', hint: 'Footer / secondary' },
+        { key: 'secondary_ink', label: 'Secondary ink', hint: 'Text on secondary' },
+        { key: 'nav', label: 'Navigation', hint: 'Main menu bar' },
+        { key: 'nav_ink', label: 'Navigation ink', hint: 'Menu bar text' },
+      ],
+      themeConfig: {
+        theme_key: 'theme-a',
+        theme_name: 'Organic & Natural (Theme A)',
+        font_family: 'Inter, sans-serif',
+        logo_url: '',
+        favicon_url: '',
+        palette: {
+          page: '#f4f3ef',
+          surface: '#ffffff',
+          surface_soft: '#efeee9',
+          ink: '#202722',
+          muted: '#6d746f',
+          line: '#e2e1dc',
+          primary: '#b64d06',
+          primary_ink: '#ffffff',
+          secondary: '#153d32',
+          secondary_ink: '#ffffff',
+          nav: '#153d32',
+          nav_ink: '#ffffff',
+        },
+        default_palette: {
+          page: '#f4f3ef',
+          surface: '#ffffff',
+          surface_soft: '#efeee9',
+          ink: '#202722',
+          muted: '#6d746f',
+          line: '#e2e1dc',
+          primary: '#b64d06',
+          primary_ink: '#ffffff',
+          secondary: '#153d32',
+          secondary_ink: '#ffffff',
+          nav: '#153d32',
+          nav_ink: '#ffffff',
+        },
+        layout_config: {},
+      },
     }
   },
   computed: {
@@ -758,7 +1034,29 @@ export default {
       return `/storage/${p}`
     },
     pick(key, e) {
-      this.files[key] = e.target.files[0]
+      const file = e && e.target && e.target.files ? e.target.files[0] : null
+      this.files[key] = file
+      if (file && typeof URL !== 'undefined') {
+        if (key === 'theme_logo') {
+          this.themeConfig.logo_url = URL.createObjectURL(file)
+        } else if (key === 'theme_favicon') {
+          this.themeConfig.favicon_url = URL.createObjectURL(file)
+        }
+      }
+    },
+    resetThemePalette() {
+      if (this.themeConfig && this.themeConfig.default_palette) {
+        this.themeConfig.palette = Object.assign({}, this.themeConfig.default_palette)
+        this.makeToast('info', 'Theme colors reset to default. Click Save to apply.', 'Theme Config')
+      }
+    },
+    updateLayoutSections(pageKey, csv) {
+      if (!this.themeConfig.layout_config || !this.themeConfig.layout_config[pageKey]) return
+      const sections = String(csv || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean)
+      this.$set(this.themeConfig.layout_config[pageKey], 'sections', sections)
     },
 
     openSocialModal(idx = null) {
@@ -973,6 +1271,20 @@ export default {
 
         this.form = merged
 
+        if (payload && payload.theme_config) {
+          var tc = payload.theme_config
+          this.themeConfig = {
+            theme_key: tc.theme_key || merged.active_theme || 'theme-a',
+            theme_name: tc.theme_name || 'Active Theme Configuration',
+            font_family: tc.font_family || 'Inter, sans-serif',
+            logo_url: tc.logo_url || '',
+            favicon_url: tc.favicon_url || '',
+            palette: Object.assign({}, this.themeConfig.default_palette, tc.palette || {}),
+            default_palette: Object.assign({}, this.themeConfig.default_palette, tc.default_palette || {}),
+            layout_config: tc.layout_config || {},
+          }
+        }
+
         var distRaw = settings && settings.shipping_district_charges
         if (typeof distRaw === 'string') {
           distRaw = this.tryParseJson(distRaw) || {}
@@ -1074,6 +1386,12 @@ export default {
           }
           fd.append(k, v)
         }
+
+        fd.append('theme_config', JSON.stringify({
+          font_family: this.themeConfig.font_family,
+          palette: this.themeConfig.palette,
+          layout_config: this.themeConfig.layout_config,
+        }))
 
         for (var fk in this.files) {
           if (!Object.prototype.hasOwnProperty.call(this.files, fk)) continue
