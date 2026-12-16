@@ -39,7 +39,7 @@
       </div>
 
       <!-- Navigation Menu -->
-      <nav class="vertical-nav-menu">
+      <nav class="vertical-nav-menu" :class="{ 'is-single-group': isSingleGroupModule }">
         <ul class="nav-list">
           <!-- Dashboard -->
           <li
@@ -1714,6 +1714,10 @@ export default {
       return this.navigationModules.find((m) => m.id === this.activeModuleId) || this.navigationModules[0];
     },
 
+    isSingleGroupModule() {
+      return ['accounting', 'settings', 'store', 'reports'].includes(this.activeModuleId);
+    },
+
     isMobileOrTablet() {
       return this.windowWidth <= 1024 || this.isMobile || this.isTablet;
     },
@@ -1767,20 +1771,18 @@ export default {
     autoExpandForModule(modId) {
       if (this.isCollapsed) return;
       const defaultOpenMap = {
-        store: ['store'],
-        people: ['People'],
-        inventory: ['Products'],
-        sales: ['Sales'],
-        hrm: ['hrm'],
-        accounting: ['Accounting'],
-        operations: ['service_maintenance'],
+        store: ['Store'],
+        people: ['People', 'User_Management'],
+        inventory: ['products', 'purchases', 'adjustments', 'transfers', 'damages'],
+        sales: ['sales', 'quotations'],
+        hrm: ['hrm', 'commissions'],
+        accounting: ['accounting'],
+        operations: ['service', 'assets', 'bookings'],
         reports: ['reports'],
         settings: ['settings'],
       };
       const defaults = defaultOpenMap[modId] || [];
-      if (defaults.length && !defaults.some((k) => this.openMenus.includes(k))) {
-        this.openMenus = [...defaults];
-      }
+      this.openMenus = [...defaults];
     },
 
     navigateToDashboard() {
@@ -2377,7 +2379,7 @@ html[dir="rtl"] .submenu-arrow {
 .vertical-sidebar-wrapper .nav-link,
 .vertical-sidebar-wrapper .submenu-link {
   border-radius: 10px !important;
-  color: var(--sidebar-text, #334155);
+  color: var(--sidebar-text, #334155) !important;
 }
 
 .vertical-sidebar-wrapper .nav-item.active > .nav-link,
@@ -2385,6 +2387,38 @@ html[dir="rtl"] .submenu-arrow {
   background: var(--sidebar-active-bg, rgba(79, 70, 229, 0.12)) !important;
   color: var(--sidebar-active-text, #4f46e5) !important;
   font-weight: 600;
+}
+
+/* Always show submenus directly inside the active module (no extra click needed) */
+.vertical-sidebar-wrapper:not(.collapsed) .vertical-nav-menu .nav-item > ul.submenu {
+  display: block !important;
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+  background: transparent !important;
+}
+
+/* Hide redundant parent accordion header for single-group modules (Accounting, Settings, Store, Reports) */
+.vertical-sidebar-wrapper:not(.collapsed) .vertical-nav-menu.is-single-group .nav-item > a.nav-link[href="#"] {
+  display: none !important;
+}
+
+/* For multi-group modules, render group headers as clean uppercase section labels */
+.vertical-sidebar-wrapper:not(.collapsed) .vertical-nav-menu:not(.is-single-group) .nav-item > a.nav-link[href="#"] {
+  background: transparent !important;
+  color: var(--app-muted, #64748b) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  padding: 12px 14px 4px !important;
+  margin-top: 4px !important;
+  cursor: default !important;
+  pointer-events: none;
+}
+
+.vertical-sidebar-wrapper:not(.collapsed) .vertical-nav-menu:not(.is-single-group) .nav-item > a.nav-link[href="#"] .nav-icon,
+.vertical-sidebar-wrapper:not(.collapsed) .vertical-nav-menu .nav-item > a.nav-link[href="#"] .submenu-arrow {
+  display: none !important;
 }
 </style>
 
