@@ -29,6 +29,8 @@ class StorefrontV1CatalogController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'category_id' => ['nullable', 'integer', 'min:1'],
+            'category' => ['nullable', 'string', 'max:120'],
+            'category_slug' => ['nullable', 'string', 'max:120'],
             'brand_id' => ['nullable', 'integer', 'min:1'],
             'min_price' => ['nullable', 'numeric', 'min:0'],
             'max_price' => ['nullable', 'numeric', 'min:0'],
@@ -37,6 +39,16 @@ class StorefrontV1CatalogController extends Controller
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:48'],
         ]);
+
+        if (empty($filters['category_id'])) {
+            $catSlug = $filters['category_slug'] ?? $filters['category'] ?? null;
+            if (! empty($catSlug)) {
+                $cat = $this->findCategoryBySlug((string) $catSlug);
+                if ($cat) {
+                    $filters['category_id'] = (int) $cat->id;
+                }
+            }
+        }
 
         if ($this->demoService()->isPreviewMode()) {
             return response()->json($this->demoService()->products($this->activeThemeId(), $filters));
@@ -65,22 +77,33 @@ class StorefrontV1CatalogController extends Controller
             return response()->json($res);
         }
 
-        $cleanSlug = strtolower(trim($slug));
-        $category = Category::whereNull('deleted_at')
-            ->where(function ($q) use ($cleanSlug, $slug) {
-                if (is_numeric($slug)) {
-                    $q->where('id', (int) $slug);
-                }
-                $q->orWhereRaw("LOWER(REPLACE(name, ' ', '-')) = ?", [$cleanSlug])
-                    ->orWhereRaw('LOWER(name) = ?', [str_replace('-', ' ', $cleanSlug)]);
-            })
-            ->first();
-
+        $category = $this->findCategoryBySlug($slug);
         abort_if($category === null, 404);
 
         $filters['category_id'] = (int) $category->id;
 
         return $this->productListing($filters);
+    }
+
+    protected function findCategoryBySlug(string $slug): ?Category
+    {
+        $cleanSlug = strtolower(trim($slug));
+        if ($cleanSlug === '') {
+            return null;
+        }
+
+        if (is_numeric($cleanSlug)) {
+            $byId = Category::whereNull('deleted_at')->find((int) $cleanSlug);
+            if ($byId) {
+                return $byId;
+            }
+        }
+
+        return Category::whereNull('deleted_at')->get()->first(function ($c) use ($cleanSlug) {
+            return strtolower((string) Str::slug($c->name)) === $cleanSlug
+                || strtolower((string) $c->code) === $cleanSlug
+                || strtolower(trim((string) $c->name)) === str_replace('-', ' ', $cleanSlug);
+        });
     }
 
     public function product(string $slug): JsonResponse
