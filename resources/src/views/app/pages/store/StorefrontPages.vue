@@ -12,6 +12,9 @@
           <b-button variant="outline-secondary" size="sm" class="mr-2" @click="$router.push('/app/Store/Settings')">
             Contact Us Settings
           </b-button>
+          <b-button variant="outline-info" size="sm" class="mr-2" :disabled="seeding" @click="seedDefaults">
+            {{ seeding ? 'Loading...' : 'Load Default Pages' }}
+          </b-button>
           <b-button variant="primary" size="sm" @click="openCreateModal">
             + Add Page
           </b-button>
@@ -73,8 +76,8 @@
           </b-col>
         </b-row>
 
-        <b-form-group label="Page Content (HTML supported)">
-          <b-form-textarea rows="8" v-model="form.content" placeholder="Write page content..." />
+        <b-form-group label="Page Content">
+          <rich-text-editor v-model="form.content" editor-id="cms-page-editor" />
         </b-form-group>
 
         <b-row class="align-items-center">
@@ -115,12 +118,16 @@
 </template>
 
 <script>
+import RichTextEditor from '../../../../components/RichTextEditor.vue';
+
 export default {
   metaInfo: { title: 'Storefront Custom Pages' },
+  components: { RichTextEditor },
   data() {
     return {
       loading: true,
       saving: false,
+      seeding: false,
       pages: [],
       viewing: null,
       form: { id: null, title: '', slug: '', content: '', is_published: true, sort_order: 0 },
@@ -130,6 +137,18 @@ export default {
     this.fetchPages();
   },
   methods: {
+    async seedDefaults() {
+      this.seeding = true;
+      try {
+        const res = await axios.post('admin/store/cms/pages/seed-defaults');
+        this.$root.$bvToast.toast((res.data && res.data.message) || 'Default pages loaded.', { title: 'Success', variant: 'success', solid: true });
+        await this.fetchPages();
+      } catch (e) {
+        this.$root.$bvToast.toast((e.response && e.response.data && e.response.data.message) || 'Failed to load defaults.', { title: 'Error', variant: 'danger', solid: true });
+      } finally {
+        this.seeding = false;
+      }
+    },
     async fetchPages() {
       this.loading = true;
       try {

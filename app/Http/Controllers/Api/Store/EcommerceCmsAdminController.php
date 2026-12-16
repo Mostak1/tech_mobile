@@ -73,6 +73,33 @@ class EcommerceCmsAdminController extends Controller
         return response()->json(['success' => true]);
     }
 
+    public function seedDefaultPages(Request $request): JsonResponse
+    {
+        $this->authorizeCms($request);
+        $overwriteEmpty = $request->boolean('overwrite_empty', true);
+        $created = 0;
+        $updated = 0;
+
+        foreach (\App\Services\DefaultCmsPagesService::all() as $item) {
+            $existing = EcommerceCmsPage::where('slug', $item['slug'])->first();
+            if (! $existing) {
+                EcommerceCmsPage::create($item);
+                $created++;
+            } elseif ($overwriteEmpty && trim(strip_tags((string) $existing->content)) === '') {
+                $existing->update([
+                    'content' => $item['content'],
+                    'is_published' => true,
+                ]);
+                $updated++;
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Default pages ready ({$created} created, {$updated} updated).",
+        ]);
+    }
+
     // ==================== BLOG CATEGORIES ====================
     public function blogCategoriesIndex(Request $request): JsonResponse
     {

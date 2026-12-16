@@ -96,6 +96,7 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
     // E-Commerce CMS Admin APIs (permission: ecommerce_cms_manage)
     Route::prefix('/admin/store/cms')->group(function () {
         Route::get('pages', [EcommerceCmsAdminController::class, 'pagesIndex']);
+        Route::post('pages/seed-defaults', [EcommerceCmsAdminController::class, 'seedDefaultPages']);
         Route::post('pages', [EcommerceCmsAdminController::class, 'pagesStore']);
         Route::put('pages/{id}', [EcommerceCmsAdminController::class, 'pagesUpdate']);
         Route::delete('pages/{id}', [EcommerceCmsAdminController::class, 'pagesDestroy']);
@@ -1170,6 +1171,7 @@ Route::prefix('v1')->middleware(['throttle:120,1'])->group(function () {
     Route::get('themes/active', [StorefrontV1ConfigController::class, 'activeTheme']);
     Route::get('layouts/{page}', [StorefrontV1ConfigController::class, 'layout']);
 
+    Route::get('pages', [StorefrontV1ContentController::class, 'pages']);
     Route::get('pages/{slug}', [StorefrontV1ContentController::class, 'page']);
     Route::get('blog-categories', [StorefrontV1ContentController::class, 'blogCategories']);
     Route::get('blogs', [StorefrontV1ContentController::class, 'blogs']);
