@@ -304,7 +304,10 @@ class StorefrontV1ThemeService
             $row = EcommerceCmsThemeConfig::where('theme_key', $themeId)->first();
         }
 
-        if ($row) {
+        $previewThemeOverride = trim((string) request()->query('preview_theme', request()->header('X-Preview-Theme', '')));
+        $isExplicitThemePreview = $previewThemeOverride !== '' && $previewThemeOverride === $themeId;
+
+        if ($row && ! $isExplicitThemePreview) {
             $base['font_family'] = $row->font_family ?: $base['font_family'];
             if (is_array($row->palette)) {
                 foreach ($base['palette'] as $token => $defaultHex) {
@@ -320,7 +323,7 @@ class StorefrontV1ThemeService
             if (! empty($row->favicon_path)) {
                 $faviconUrl = $this->assetUrl($row->favicon_path) ?: $faviconUrl;
             }
-        } else {
+        } elseif (! $isExplicitThemePreview) {
             if (! empty($s->font_family)) {
                 $base['font_family'] = $s->font_family;
             }
