@@ -327,7 +327,7 @@ class StorefrontV1ThemeService
             if (! empty($s->font_family)) {
                 $base['font_family'] = $s->font_family;
             }
-            $base['palette'] = $this->applyStoreColorOverrides($base['palette'], $s);
+            $base['palette'] = $this->applyStoreColorOverrides($base['palette'], $s, $themeId);
         }
 
         $base['logo_url'] = $logoUrl;
@@ -431,7 +431,7 @@ class StorefrontV1ThemeService
         ];
     }
 
-    public function applyStoreColorOverrides(array $palette, StoreSetting $s): array
+    public function applyStoreColorOverrides(array $palette, StoreSetting $s, string $themeId = ''): array
     {
         $primary = is_string($s->primary_color) ? trim($s->primary_color) : '';
         if ($this->isValidHexColor($primary)) {
@@ -444,8 +444,12 @@ class StorefrontV1ThemeService
             $ink = $this->contrastInk($secondary);
             $palette['secondary'] = $secondary;
             $palette['secondary_ink'] = $ink;
-            $palette['nav'] = $secondary;
-            $palette['nav_ink'] = $ink;
+            // Theme E (Editorial Luxury / ILLIYEEN) uses a signature clean white/light header;
+            // only customize its nav via per-theme CMS config, not legacy secondary_color.
+            if ($themeId !== 'theme-e') {
+                $palette['nav'] = $secondary;
+                $palette['nav_ink'] = $ink;
+            }
         }
 
         return $palette;
