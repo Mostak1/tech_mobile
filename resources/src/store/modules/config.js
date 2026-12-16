@@ -1,11 +1,51 @@
-const DEFAULT_PRIMARY_COLOR = '#663399';
+const DEFAULT_PRIMARY_COLOR = '#4f46e5';
+const DEFAULT_SECONDARY_COLOR = '#0ea5e9';
+const DEFAULT_SURFACE_COLOR = '#ffffff';
+
+export const DEFAULT_THEME_PALETTE = {
+  primary: DEFAULT_PRIMARY_COLOR,
+  secondary: DEFAULT_SECONDARY_COLOR,
+  surface: DEFAULT_SURFACE_COLOR,
+};
+
+export const THEME_PRESETS = [
+  { id: 'indigo', name: 'Indigo Slate (Modern)', primary: '#4f46e5', secondary: '#0ea5e9', surface: '#ffffff' },
+  { id: 'emerald', name: 'Emerald Fresh', primary: '#059669', secondary: '#14b8a6', surface: '#ffffff' },
+  { id: 'ocean', name: 'Ocean Blue', primary: '#2563eb', secondary: '#06b6d4', surface: '#f8fafc' },
+  { id: 'purple', name: 'Royal Purple', primary: '#663399', secondary: '#ec4899', surface: '#ffffff' },
+  { id: 'midnight', name: 'Midnight Slate', primary: '#6366f1', secondary: '#22d3ee', surface: '#0f172a' },
+];
+
+function isValidHex(v) {
+  return typeof v === 'string' && /^#([0-9a-f]{3}){1,2}$/i.test(v.trim());
+}
 
 function readStoredPrimaryColor() {
   try {
     const v = localStorage.getItem('primaryColor');
-    if (v && /^#([0-9a-f]{3}){1,2}$/i.test(v)) return v;
+    if (isValidHex(v)) return v.trim();
   } catch (e) {}
   return DEFAULT_PRIMARY_COLOR;
+}
+
+function readStoredThemePalette() {
+  const primary = readStoredPrimaryColor();
+  try {
+    const raw = localStorage.getItem('themePalette');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        primary: isValidHex(parsed.primary) ? parsed.primary.trim() : primary,
+        secondary: isValidHex(parsed.secondary) ? parsed.secondary.trim() : DEFAULT_SECONDARY_COLOR,
+        surface: isValidHex(parsed.surface) ? parsed.surface.trim() : DEFAULT_SURFACE_COLOR,
+      };
+    }
+  } catch (e) {}
+  return {
+    primary,
+    secondary: DEFAULT_SECONDARY_COLOR,
+    surface: DEFAULT_SURFACE_COLOR,
+  };
 }
 
 function hexToRgb(hex) {
@@ -13,6 +53,12 @@ function hexToRgb(hex) {
   if (h.length === 3) h = h.split('').map((c) => c + c).join('');
   const num = parseInt(h, 16);
   return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+
+function isDarkHex(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum < 0.5;
 }
 
 function shade(hex, percent) {
@@ -30,11 +76,71 @@ function rgbaFromHex(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-export function applyPrimaryColor(color) {
+export function applyThemePalette(palette) {
+  if (typeof document === 'undefined') return;
+  const p = isValidHex(palette && palette.primary) ? palette.primary.trim() : DEFAULT_PRIMARY_COLOR;
+  const s = isValidHex(palette && palette.secondary) ? palette.secondary.trim() : DEFAULT_SECONDARY_COLOR;
+  const surf = isValidHex(palette && palette.surface) ? palette.surface.trim() : DEFAULT_SURFACE_COLOR;
+
+  const darkSurface = isDarkHex(surf);
+  const darker = shade(p, -0.15);
+  const lighter = shade(p, 0.15);
+  const soft = rgbaFromHex(p, darkSurface ? 0.22 : 0.11);
+
+  const secDarker = shade(s, -0.15);
+  const secSoft = rgbaFromHex(s, darkSurface ? 0.22 : 0.12);
+
+  const appBg = darkSurface ? shade(surf, -0.25) : '#f8fafc';
+  const appSurface = surf;
+  const appSurface2 = darkSurface ? shade(surf, 0.08) : '#f1f5f9';
+  const appBorder = darkSurface ? 'rgba(255, 255, 255, 0.1)' : '#e2e8f0';
+  const appText = darkSurface ? '#f8fafc' : '#0f172a';
+  const appMuted = darkSurface ? '#94a3b8' : '#64748b';
+
+  const topbarBg = darkSurface ? surf : 'rgba(255, 255, 255, 0.92)';
+  const sidebarBg = surf;
+  const sidebarText = darkSurface ? '#e2e8f0' : '#334155';
+
+  applyPrimaryColor(p, {
+    secondary: s,
+    secDarker,
+    secSoft,
+    surf,
+    appBg,
+    appSurface,
+    appSurface2,
+    appBorder,
+    appText,
+    appMuted,
+    topbarBg,
+    sidebarBg,
+    sidebarText,
+    darkSurface,
+  });
+}
+
+export function applyPrimaryColor(color, extra = null) {
   if (typeof document === 'undefined') return;
   const darker = shade(color, -0.15);
   const lighter = shade(color, 0.15);
   const soft = rgbaFromHex(color, 0.12);
+
+  const tokens = extra || {
+    secondary: DEFAULT_SECONDARY_COLOR,
+    secDarker: shade(DEFAULT_SECONDARY_COLOR, -0.15),
+    secSoft: rgbaFromHex(DEFAULT_SECONDARY_COLOR, 0.12),
+    surf: DEFAULT_SURFACE_COLOR,
+    appBg: '#f8fafc',
+    appSurface: '#ffffff',
+    appSurface2: '#f1f5f9',
+    appBorder: '#e2e8f0',
+    appText: '#0f172a',
+    appMuted: '#64748b',
+    topbarBg: 'rgba(255, 255, 255, 0.92)',
+    sidebarBg: '#ffffff',
+    sidebarText: '#334155',
+    darkSurface: false,
+  };
 
   const css = `
     :root {
@@ -42,7 +148,53 @@ export function applyPrimaryColor(color) {
       --primary-color-darker: ${darker};
       --primary-color-lighter: ${lighter};
       --primary-color-soft: ${soft};
+      --secondary-color: ${tokens.secondary};
+      --secondary-color-darker: ${tokens.secDarker};
+      --secondary-color-soft: ${tokens.secSoft};
+      --surface-color: ${tokens.surf};
+      --app-bg: ${tokens.appBg};
+      --app-surface: ${tokens.appSurface};
+      --app-surface-2: ${tokens.appSurface2};
+      --app-border: ${tokens.appBorder};
+      --app-text: ${tokens.appText};
+      --app-muted: ${tokens.appMuted};
+      --topbar-bg: ${tokens.topbarBg};
+      --topbar-border: ${tokens.appBorder};
+      --sidebar-bg: ${tokens.sidebarBg};
+      --sidebar-border: ${tokens.appBorder};
+      --sidebar-text: ${tokens.sidebarText};
+      --sidebar-active-bg: ${soft};
+      --sidebar-active-text: ${color};
     }
+
+    body:not(.dark-theme) .main-content-wrap,
+    body:not(.dark-theme) .app-admin-wrap {
+      background-color: var(--app-bg) !important;
+      color: var(--app-text);
+    }
+    body:not(.dark-theme) .card,
+    body:not(.dark-theme) .modal-content {
+      background-color: var(--app-surface);
+      border-color: var(--app-border);
+      color: var(--app-text);
+      border-radius: 14px;
+    }
+    body:not(.dark-theme) .card-header,
+    body:not(.dark-theme) .modal-header {
+      border-bottom-color: var(--app-border);
+    }
+    body:not(.dark-theme) .table thead th {
+      background-color: var(--app-surface-2);
+      border-color: var(--app-border);
+      color: var(--app-text);
+    }
+    .btn-secondary, .badge-secondary {
+      background-color: var(--secondary-color) !important;
+      border-color: var(--secondary-color) !important;
+      color: #fff !important;
+    }
+    .text-secondary { color: var(--secondary-color) !important; }
+    .bg-secondary { background-color: var(--secondary-color) !important; color: #fff !important; }
 
     /* Text / background / border utilities */
     .text-primary, a.text-primary { color: ${color} !important; }
@@ -391,12 +543,14 @@ const state = {
     rtl: false,
   },
   primaryColor: readStoredPrimaryColor(),
+  themePalette: readStoredThemePalette(),
   customizeButtonVisible: readStoredCustomizeButtonVisible(),
 };
 
 const getters = {
   getThemeMode: (state) => state.themeMode,
   getPrimaryColor: (state) => state.primaryColor,
+  getThemePalette: (state) => state.themePalette,
   getCustomizeButtonVisible: (state) => state.customizeButtonVisible,
 };
 
@@ -414,12 +568,24 @@ const actions = {
   changeThemeRtl({ commit }) {
     commit('toggleThemeRtl');
   },
-  setPrimaryColor({ commit }, color) {
+  setPrimaryColor({ commit, state }, color) {
     commit('setPrimaryColor', color);
-    applyPrimaryColor(color);
+    const next = { ...state.themePalette, primary: color };
+    commit('setThemePalette', next);
+    applyThemePalette(next);
+  },
+  setThemePalette({ commit, state }, palette) {
+    const next = {
+      primary: isValidHex(palette && palette.primary) ? palette.primary.trim() : state.themePalette.primary,
+      secondary: isValidHex(palette && palette.secondary) ? palette.secondary.trim() : state.themePalette.secondary,
+      surface: isValidHex(palette && palette.surface) ? palette.surface.trim() : state.themePalette.surface,
+    };
+    commit('setPrimaryColor', next.primary);
+    commit('setThemePalette', next);
+    applyThemePalette(next);
   },
   initPrimaryColor({ state }) {
-    applyPrimaryColor(state.primaryColor);
+    applyThemePalette(state.themePalette);
   },
   setCustomizeButtonVisible({ commit }, visible) {
     commit('setCustomizeButtonVisible', !!visible);
@@ -447,6 +613,12 @@ const mutations = {
     state.primaryColor = color;
     try {
       localStorage.setItem('primaryColor', color);
+    } catch (e) {}
+  },
+  setThemePalette(state, palette) {
+    state.themePalette = { ...palette };
+    try {
+      localStorage.setItem('themePalette', JSON.stringify(state.themePalette));
     } catch (e) {}
   },
   setCustomizeButtonVisible(state, visible) {

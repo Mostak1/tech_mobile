@@ -299,6 +299,90 @@
               </b-card-body>
             </b-card>
           </b-col>
+
+          <!-- Global Theme & 3-Color Palette -->
+          <b-col lg="12" md="12" sm="12" class="mt-3">
+            <b-card no-body>
+              <b-card-header class="d-flex flex-wrap justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-0">Global Theme &amp; Color Palette</h6>
+                  <small class="text-muted">Changing these 3 core colors dynamically updates buttons, sidebar, topbar, cards, badges, and accents across the entire app.</small>
+                </div>
+                <b-button variant="outline-secondary" size="sm" type="button" @click="resetThemePalette">
+                  Reset Default
+                </b-button>
+              </b-card-header>
+              <b-card-body>
+                <div class="mb-3">
+                  <label class="d-block font-weight-bold small text-muted mb-2">Quick Modern Presets</label>
+                  <div class="d-flex flex-wrap" style="gap: 8px;">
+                    <b-button
+                      v-for="preset in themePresets"
+                      :key="preset.id"
+                      type="button"
+                      size="sm"
+                      variant="outline-secondary"
+                      class="d-inline-flex align-items-center"
+                      style="gap: 6px; border-radius: 10px;"
+                      @click="applyPreset(preset)"
+                    >
+                      <span :style="{ background: preset.primary, width: '12px', height: '12px', borderRadius: '50%', display: 'inline-block' }"></span>
+                      <span :style="{ background: preset.secondary, width: '12px', height: '12px', borderRadius: '50%', display: 'inline-block' }"></span>
+                      <span :style="{ background: preset.surface, width: '12px', height: '12px', borderRadius: '50%', display: 'inline-block', border: '1px solid #cbd5e1' }"></span>
+                      <span>{{ preset.name }}</span>
+                    </b-button>
+                  </div>
+                </div>
+
+                <b-row>
+                  <b-col lg="4" md="4" sm="12">
+                    <b-form-group label="1. Primary Color (Buttons, Active Menus, Links)" description="Main brand & action color">
+                      <div class="d-flex align-items-center" style="gap: 10px;">
+                        <input
+                          v-model="paletteForm.primary"
+                          type="color"
+                          class="form-control p-1"
+                          style="width: 52px; height: 38px; cursor: pointer;"
+                          @input="onPaletteChange"
+                        />
+                        <b-form-input v-model.trim="paletteForm.primary" @change="onPaletteChange" placeholder="#4f46e5" />
+                      </div>
+                    </b-form-group>
+                  </b-col>
+
+                  <b-col lg="4" md="4" sm="12">
+                    <b-form-group label="2. Secondary / Accent Color" description="Highlights, secondary actions & badges">
+                      <div class="d-flex align-items-center" style="gap: 10px;">
+                        <input
+                          v-model="paletteForm.secondary"
+                          type="color"
+                          class="form-control p-1"
+                          style="width: 52px; height: 38px; cursor: pointer;"
+                          @input="onPaletteChange"
+                        />
+                        <b-form-input v-model.trim="paletteForm.secondary" @change="onPaletteChange" placeholder="#0ea5e9" />
+                      </div>
+                    </b-form-group>
+                  </b-col>
+
+                  <b-col lg="4" md="4" sm="12">
+                    <b-form-group label="3. Surface / Sidebar &amp; Topbar Color" description="Controls sidebar, topbar & card surfaces">
+                      <div class="d-flex align-items-center" style="gap: 10px;">
+                        <input
+                          v-model="paletteForm.surface"
+                          type="color"
+                          class="form-control p-1"
+                          style="width: 52px; height: 38px; cursor: pointer;"
+                          @input="onPaletteChange"
+                        />
+                        <b-form-input v-model.trim="paletteForm.surface" @change="onPaletteChange" placeholder="#ffffff" />
+                      </div>
+                    </b-form-group>
+                  </b-col>
+                </b-row>
+              </b-card-body>
+            </b-card>
+          </b-col>
         </b-row>
       </b-form>
     </validation-observer>
@@ -309,6 +393,7 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import NProgress from "nprogress";
+import { THEME_PRESETS, DEFAULT_THEME_PALETTE } from "../../../../store/modules/config";
 
 export default {
   metaInfo: {
@@ -316,9 +401,10 @@ export default {
   },
   data() {
     return {
-      
       isLoading: true,
       data: new FormData(),
+      themePresets: THEME_PRESETS,
+      paletteForm: { ...DEFAULT_THEME_PALETTE },
       setting: {
         logo: "",
         favicon:"",
@@ -344,8 +430,39 @@ export default {
     };
   },
 
+  computed: {
+    ...mapGetters("config", ["getThemePalette"]),
+  },
+
+  mounted() {
+    if (this.getThemePalette) {
+      this.paletteForm = { ...this.getThemePalette };
+    }
+  },
+
   methods: {
     ...mapActions(["refreshUserPermissions"]),
+    ...mapActions("config", ["setThemePalette"]),
+
+    onPaletteChange() {
+      this.setThemePalette(this.paletteForm);
+    },
+
+    applyPreset(preset) {
+      this.paletteForm = {
+        primary: preset.primary,
+        secondary: preset.secondary,
+        surface: preset.surface,
+      };
+      this.setThemePalette(this.paletteForm);
+      this.makeToast("success", `Theme preset "${preset.name}" applied.`, "Theme Updated");
+    },
+
+    resetThemePalette() {
+      this.paletteForm = { ...DEFAULT_THEME_PALETTE };
+      this.setThemePalette(this.paletteForm);
+      this.makeToast("info", "Theme palette reset to default.", "Theme Reset");
+    },
 
     //------------- Submit Validation Setting
     Submit_Setting() {

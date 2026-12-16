@@ -25,13 +25,26 @@
         </div>
       </div>
 
+      <!-- Active Module Banner -->
+      <div v-if="!isCollapsed" class="sidebar-module-banner">
+        <div class="sidebar-module-info">
+          <span class="sidebar-module-icon">
+            <lucide-icon :name="activeModuleObj.icon" size="16" />
+          </span>
+          <span class="sidebar-module-name">{{ activeModuleObj.name }}</span>
+        </div>
+        <button type="button" class="sidebar-module-switch" @click="openModuleLauncher" title="Switch Module">
+          Switch
+        </button>
+      </div>
+
       <!-- Navigation Menu -->
       <nav class="vertical-nav-menu">
         <ul class="nav-list">
           <!-- Dashboard -->
           <li
             :class="{ active: isActiveRoute('dashboard') }"
-            class="nav-item"
+            v-show="activeModuleId === 'dashboard'" class="nav-item"
           >
             <router-link to="/app/dashboard" class="nav-link">
               <lucide-icon class="nav-icon" name="bar-chart" />
@@ -52,7 +65,7 @@
               currentUserPermissions.includes('Messages_view')
             )"
             :class="{ active: isActiveRoute('Store'), 'has-submenu': true, open: openMenus.includes('Store') }"
-            class="nav-item"
+            v-show="activeModuleId === 'store'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('Store')" class="nav-link">
               <lucide-icon class="nav-icon" name="shopping-bag" />
@@ -150,7 +163,7 @@
               currentUserPermissions.includes('Suppliers_import')
             )"
             :class="{ active: isActiveRoute('People'), 'has-submenu': true, open: openMenus.includes('People') }"
-            class="nav-item"
+            v-show="activeModuleId === 'people'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('People')" class="nav-link">
               <lucide-icon class="nav-icon" name="users" />
@@ -222,7 +235,7 @@
               currentUserPermissions.includes('permissions_view')
             )"
             :class="{ active: isActiveRoute('User_Management'), 'has-submenu': true, open: openMenus.includes('User_Management') }"
-            class="nav-item"
+            v-show="activeModuleId === 'people'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('User_Management')" class="nav-link">
               <lucide-icon class="nav-icon" name="shield-check" />
@@ -260,7 +273,7 @@
               currentUserPermissions.includes('subcategory')
             )"
             :class="{ active: isActiveRoute('products'), 'has-submenu': true, open: openMenus.includes('products') }"
-            class="nav-item"
+            v-show="activeModuleId === 'inventory'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('products')" class="nav-link">
               <lucide-icon class="nav-icon" name="library-big" />
@@ -352,7 +365,7 @@
               currentUserPermissions.includes('adjustment_add')
             )"
             :class="{ active: isActiveRoute('adjustments'), 'has-submenu': true, open: openMenus.includes('adjustments') }"
-            class="nav-item"
+            v-show="activeModuleId === 'inventory'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('adjustments')" class="nav-link">
               <lucide-icon class="nav-icon" name="map-pin" />
@@ -382,7 +395,7 @@
               currentUserPermissions.includes('Purchases_add')
             )"
             :class="{ active: isActiveRoute('purchases'), 'has-submenu': true, open: openMenus.includes('purchases') }"
-            class="nav-item"
+            v-show="activeModuleId === 'inventory'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('purchases')" class="nav-link">
               <lucide-icon class="nav-icon" name="receipt" />
@@ -434,7 +447,7 @@
               currentUserPermissions.includes('real_time_sales_counter')
             )"
             :class="{ active: isActiveRoute('sales'), 'has-submenu': true, open: openMenus.includes('sales') }"
-            class="nav-item"
+            v-show="activeModuleId === 'sales'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('sales')" class="nav-link">
               <lucide-icon class="nav-icon" name="shopping-cart" />
@@ -491,7 +504,7 @@
           <li
             v-if="currentUserPermissions && currentUserPermissions.includes('Sale_Returns_view')"
             :class="{ active: isActiveRoute('sale_return') }"
-            class="nav-item"
+            v-show="activeModuleId === 'sales'" class="nav-item"
           >
             <router-link to="/app/sale_return/list" class="nav-link">
               <lucide-icon class="nav-icon" name="chevron-right" />
@@ -506,7 +519,7 @@
               currentUserPermissions.includes('Quotations_add')
             )"
             :class="{ active: isActiveRoute('quotations'), 'has-submenu': true, open: openMenus.includes('quotations') }"
-            class="nav-item"
+            v-show="activeModuleId === 'sales'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('quotations')" class="nav-link">
               <lucide-icon class="nav-icon" name="shopping-basket" />
@@ -533,7 +546,7 @@
           <li
             v-if="currentUserPermissions && currentUserPermissions.includes('Purchase_Returns_view')"
             :class="{ active: isActiveRoute('purchase_return') }"
-            class="nav-item"
+            v-show="activeModuleId === 'inventory'" class="nav-item"
           >
             <router-link to="/app/purchase_return/list" class="nav-link">
               <lucide-icon class="nav-icon" name="chevron-left" />
@@ -548,7 +561,7 @@
               currentUserPermissions.includes('transfer_add')
             )"
             :class="{ active: isActiveRoute('transfers'), 'has-submenu': true, open: openMenus.includes('transfers') }"
-            class="nav-item"
+            v-show="activeModuleId === 'inventory'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('transfers')" class="nav-link">
               <lucide-icon class="nav-icon" name="arrow-left" />
@@ -577,7 +590,7 @@
               currentUserPermissions.includes('damage_view')
             )"
             :class="{ active: isActiveRoute('damages'), 'has-submenu': true, open: openMenus.includes('damages') }"
-            class="nav-item"
+            v-show="activeModuleId === 'inventory'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('damages')" class="nav-link">
               <lucide-icon class="nav-icon" name="shopping-bag" />
@@ -614,7 +627,7 @@
               currentUserPermissions.includes('payroll')
             )"
             :class="{ active: isActiveRoute('hrm'), 'has-submenu': true, open: openMenus.includes('hrm') }"
-            class="nav-item"
+            v-show="activeModuleId === 'hrm'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('hrm')" class="nav-link">
               <lucide-icon class="nav-icon" name="library" />
@@ -702,7 +715,7 @@
               currentUserPermissions.includes('accounting_tax_report')
             )"
             :class="{ active: isActiveRoute('accounting'), 'has-submenu': true, open: openMenus.includes('accounting') }"
-            class="nav-item"
+            v-show="activeModuleId === 'accounting'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('accounting')" class="nav-link">
               <lucide-icon class="nav-icon" name="wallet" />
@@ -811,7 +824,7 @@
           <li
             v-if="currentUserPermissions && currentUserPermissions.includes('subscription_product')"
             :class="{ active: isActiveRoute('subscription_product') }"
-            class="nav-item"
+            v-show="activeModuleId === 'sales'" class="nav-item"
           >
             <router-link to="/app/subscription_product/list" class="nav-link">
               <lucide-icon class="nav-icon" name="dollar-sign" />
@@ -823,7 +836,7 @@
           <li
             v-show="currentUserPermissions && currentUserPermissions.includes('service_jobs')"
             :class="{ active: isActiveRoute('service'), 'has-submenu': true, open: openMenus.includes('service') }"
-            class="nav-item"
+            v-show="activeModuleId === 'operations'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('service')" class="nav-link">
               <lucide-icon class="nav-icon" name="wrench" />
@@ -886,7 +899,7 @@
           <li
             v-show="currentUserPermissions && currentUserPermissions.includes('assets')"
             :class="{ active: isActiveRoute('assets'), 'has-submenu': true, open: openMenus.includes('assets') }"
-            class="nav-item"
+            v-show="activeModuleId === 'operations'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('assets')" class="nav-link">
               <lucide-icon class="nav-icon" name="settings" />
@@ -925,7 +938,7 @@
           <li
             v-show="currentUserPermissions && currentUserPermissions.includes('projects')"
             :class="{ active: isActiveRoute('projects') }"
-            class="nav-item"
+            v-show="activeModuleId === 'operations'" class="nav-item"
           >
             <router-link to="/app/projects" class="nav-link">
               <lucide-icon class="nav-icon" name="archive" />
@@ -937,7 +950,7 @@
           <li
             v-show="currentUserPermissions && currentUserPermissions.includes('contracts')"
             :class="{ active: isActiveRoute('contracts') }"
-            class="nav-item"
+            v-show="activeModuleId === 'operations'" class="nav-item"
           >
             <router-link to="/app/contracts" class="nav-link">
               <lucide-icon class="nav-icon" name="clipboard-list" />
@@ -949,7 +962,7 @@
           <li
             v-show="currentUserPermissions && currentUserPermissions.includes('tasks')"
             :class="{ active: isActiveRoute('tasks') }"
-            class="nav-item"
+            v-show="activeModuleId === 'operations'" class="nav-item"
           >
             <router-link to="/app/tasks" class="nav-link">
               <lucide-icon class="nav-icon" name="check" />
@@ -961,7 +974,7 @@
           <li
             v-show="currentUserPermissions && currentUserPermissions.includes('bookings')"
             :class="{ active: isActiveRoute('bookings'), 'has-submenu': true, open: openMenus.includes('bookings') }"
-            class="nav-item"
+            v-show="activeModuleId === 'operations'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('bookings')" class="nav-link">
               <lucide-icon class="nav-icon" name="calendar-days" />
@@ -988,7 +1001,7 @@
           <li
             v-show="currentUserPermissions && currentUserPermissions.includes('commissions_view')"
             :class="{ active: isActiveRoute('commissions'), 'has-submenu': true, open: openMenus.includes('commissions') }"
-            class="nav-item"
+            v-show="activeModuleId === 'hrm'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('commissions')" class="nav-link">
               <lucide-icon class="nav-icon" name="wallet" />
@@ -1033,7 +1046,7 @@
            <li
            v-if="currentUserPermissions && currentUserPermissions.includes('woocommerce_settings')"
             :class="{ active: isActiveRoute('woocommerce_settings') }"
-            class="nav-item"
+            v-show="activeModuleId === 'store'" class="nav-item"
           >
             <router-link to="/app/woocommerce" class="nav-link">
               <lucide-icon class="nav-icon" name="shopping-cart" />
@@ -1045,7 +1058,7 @@
           <li
             v-show="currentUserPermissions && currentUserPermissions.includes('knowledge_base_view')"
             :class="{ active: isActiveRoute('knowledge_base') }"
-            class="nav-item"
+            v-show="activeModuleId === 'operations'" class="nav-item"
           >
             <router-link to="/app/knowledge-base" class="nav-link">
               <lucide-icon class="nav-icon" name="book" />
@@ -1077,7 +1090,7 @@
               currentUserPermissions.includes('webhooks_view')
             ) || (currentUser && currentUser.is_landlord_super_admin)"
             :class="{ active: isActiveRoute('settings'), 'has-submenu': true, open: openMenus.includes('settings') }"
-            class="nav-item"
+            v-show="activeModuleId === 'settings'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('settings')" class="nav-link">
               <lucide-icon class="nav-icon" name="database-zap" />
@@ -1241,7 +1254,7 @@
           <li
             v-show="currentUserPermissions && currentUserPermissions.includes('AI_Reports')"
             :class="{ active: isActiveRoute('ai_reports') }"
-            class="nav-item"
+            v-show="activeModuleId === 'reports'" class="nav-item"
           >
             <router-link to="/app/reports/ai_reports" class="nav-link">
               <lucide-icon class="nav-icon" name="lightbulb" />
@@ -1253,7 +1266,7 @@
           <li
             v-show="hasReportsPermission"
             :class="{ active: isActiveRoute('reports'), 'has-submenu': true, open: openMenus.includes('reports') }"
-            class="nav-item"
+            v-show="activeModuleId === 'reports'" class="nav-item"
           >
             <a href="#" @click.prevent="toggleSubmenu('reports')" class="nav-link">
               <lucide-icon class="nav-icon" name="trending-up" />
@@ -1600,6 +1613,12 @@
 <script>
 import { isMobile, isTablet } from "mobile-device-detect";
 import { mapGetters, mapActions } from "vuex";
+import {
+  NAVIGATION_MODULES,
+  getStoredActiveModule,
+  setStoredActiveModule,
+  resolveModuleFromPath,
+} from "../../../config/navigationModules";
 
 export default {
   name: "VerticalSidebar",
@@ -1613,11 +1632,19 @@ export default {
       openMenus: [],
       openNestedMenus: [],
       mobileOpen: false,
+      navigationModules: NAVIGATION_MODULES,
+      activeModuleId: getStoredActiveModule(),
     };
   },
 
   mounted() {
+    const resolved = resolveModuleFromPath(this.$route && this.$route.path);
+    if (resolved) {
+      this.activeModuleId = resolved;
+      setStoredActiveModule(resolved);
+    }
     this.initializeActiveMenu();
+    this.autoExpandForModule(this.activeModuleId);
     this.loadCollapsedState();
 
     // Ensure nav text is visible on mobile/tablet
@@ -1627,6 +1654,19 @@ export default {
 
     // Keep collapse state synced with screen size
     window.addEventListener('resize', this.handleResize);
+
+    // Listen for module switch from TopNav
+    Fire.$on("nav-module-changed", (modId) => {
+      if (modId) {
+        this.activeModuleId = modId;
+        setStoredActiveModule(modId);
+        this.autoExpandForModule(modId);
+        if (window.innerWidth <= 1024) {
+          this.mobileOpen = true;
+          this.isCollapsed = false;
+        }
+      }
+    });
 
     // Listen for toggle event from top nav
     Fire.$on("toggleVerticalSidebar", () => {
@@ -1659,6 +1699,7 @@ export default {
   beforeDestroy() {
     // Clean up event listener
     Fire.$off("toggleVerticalSidebar");
+    Fire.$off("nav-module-changed");
     window.removeEventListener('resize', this.handleResize);
     const el = this.$refs.ps && (this.$refs.ps.$el || this.$refs.ps);
     if (el && this._onSidebarWheel) {
@@ -1668,6 +1709,10 @@ export default {
 
   computed: {
     ...mapGetters(["currentUserPermissions", "currentUser"]),
+
+    activeModuleObj() {
+      return this.navigationModules.find((m) => m.id === this.activeModuleId) || this.navigationModules[0];
+    },
 
     isMobileOrTablet() {
       return this.windowWidth <= 1024 || this.isMobile || this.isTablet;
@@ -1701,8 +1746,42 @@ export default {
     }
   },
 
+  watch: {
+    "$route.path"(newPath) {
+      const resolved = resolveModuleFromPath(newPath);
+      if (resolved && resolved !== this.activeModuleId) {
+        this.activeModuleId = resolved;
+        setStoredActiveModule(resolved);
+        this.autoExpandForModule(resolved);
+      }
+    },
+  },
+
   methods: {
     ...mapActions(["logout", "setSidebarLayout", "setVerticalSidebarCollapsed"]),
+
+    openModuleLauncher() {
+      Fire.$emit("openModuleLauncher");
+    },
+
+    autoExpandForModule(modId) {
+      if (this.isCollapsed) return;
+      const defaultOpenMap = {
+        store: ['store'],
+        people: ['People'],
+        inventory: ['Products'],
+        sales: ['Sales'],
+        hrm: ['hrm'],
+        accounting: ['Accounting'],
+        operations: ['service_maintenance'],
+        reports: ['reports'],
+        settings: ['settings'],
+      };
+      const defaults = defaultOpenMap[modId] || [];
+      if (defaults.length && !defaults.some((k) => this.openMenus.includes(k))) {
+        this.openMenus = [...defaults];
+      }
+    },
 
     navigateToDashboard() {
       this.$router.push("/app/dashboard");
@@ -2232,6 +2311,80 @@ html[dir="rtl"] .submenu-arrow {
   to {
     opacity: 1;
   }
+}
+
+/* Modern Theme-Aware Sidebar & Module Banner */
+.vertical-sidebar {
+  background: var(--sidebar-bg, #ffffff) !important;
+  border-right: 1px solid var(--sidebar-border, #e2e8f0) !important;
+  color: var(--sidebar-text, #334155) !important;
+}
+
+.sidebar-module-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 12px 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.1));
+  border: 1px solid var(--app-border, #e2e8f0);
+}
+
+.sidebar-module-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sidebar-module-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--primary-color, #4f46e5);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-module-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary-color, #4f46e5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-module-switch {
+  border: none;
+  background: transparent;
+  color: var(--primary-color, #4f46e5);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.sidebar-module-switch:hover {
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.14));
+}
+
+.vertical-sidebar-wrapper .nav-link,
+.vertical-sidebar-wrapper .submenu-link {
+  border-radius: 10px !important;
+  color: var(--sidebar-text, #334155);
+}
+
+.vertical-sidebar-wrapper .nav-item.active > .nav-link,
+.vertical-sidebar-wrapper .submenu-link.router-link-active {
+  background: var(--sidebar-active-bg, rgba(79, 70, 229, 0.12)) !important;
+  color: var(--sidebar-active-text, #4f46e5) !important;
+  font-weight: 600;
 }
 </style>
 

@@ -8,8 +8,50 @@
         <div></div>
       </button>
 
+      <!-- Top Module App Launcher -->
+      <div class="module-launcher-wrap" @click.stop>
+        <button
+          type="button"
+          class="module-launcher-btn"
+          :class="{ 'is-open': showModuleLauncher }"
+          @click="toggleModuleLauncher"
+          title="Switch Module"
+        >
+          <lucide-icon name="layout-grid" class="launcher-grid-icon" />
+          <span class="launcher-active-name">{{ activeModuleObj.name }}</span>
+          <lucide-icon name="chevron-down" class="launcher-chevron" />
+        </button>
+
+        <div v-if="showModuleLauncher" class="module-launcher-popup">
+          <div class="module-launcher-header">
+            <div>
+              <div class="module-launcher-title">Modules</div>
+              <div class="module-launcher-subtitle">Select a module to load its menus in the sidebar</div>
+            </div>
+            <button type="button" class="module-launcher-close" @click="showModuleLauncher = false">
+              <lucide-icon name="x" size="15" />
+            </button>
+          </div>
+          <div class="module-launcher-grid">
+            <button
+              v-for="mod in navigationModules"
+              :key="mod.id"
+              type="button"
+              class="module-tile"
+              :class="{ 'is-active': mod.id === activeModuleId }"
+              @click="selectModule(mod)"
+            >
+              <span class="module-tile-icon">
+                <lucide-icon :name="mod.icon" size="20" />
+              </span>
+              <span class="module-tile-name">{{ mod.name }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Global product / Serial / IMEI Search -->
-      <div class="search-bar-global d-flex align-items-center ml-3" style="position: relative;">
+      <div class="search-bar-global d-flex align-items-center ml-2" style="position: relative;">
         <b-form-input
           v-model="searchSerialQuery"
           placeholder="Search product, code or IMEI..."
@@ -174,6 +216,12 @@
 <script>
 import Util from "./../../../utils";
 import { mapGetters, mapActions } from "vuex";
+import {
+  NAVIGATION_MODULES,
+  getStoredActiveModule,
+  setStoredActiveModule,
+  resolveModuleFromPath,
+} from "../../../config/navigationModules";
 
 export default {
   name: "VerticalTopNav",
@@ -183,7 +231,10 @@ export default {
       searchSerialQuery: "",
       searchSuggestions: [],
       showSearchSuggestions: false,
-      globalSearchTimer: null
+      globalSearchTimer: null,
+      navigationModules: NAVIGATION_MODULES,
+      activeModuleId: getStoredActiveModule(),
+      showModuleLauncher: false,
     };
   },
 
@@ -195,7 +246,20 @@ export default {
       "show_language",
       "getAvailableLanguages"
     ]),
-    ...mapGetters("config", ["getThemeMode"])
+    ...mapGetters("config", ["getThemeMode"]),
+    activeModuleObj() {
+      return this.navigationModules.find((m) => m.id === this.activeModuleId) || this.navigationModules[0];
+    },
+  },
+
+  watch: {
+    "$route.path"(newPath) {
+      const resolved = resolveModuleFromPath(newPath);
+      if (resolved && resolved !== this.activeModuleId) {
+        this.activeModuleId = resolved;
+        setStoredActiveModule(resolved);
+      }
+    },
   },
 
   methods: {
@@ -302,7 +366,27 @@ export default {
 
     toggleSidebar() {
       Fire.$emit("toggleVerticalSidebar");
-    }
+    },
+
+    toggleModuleLauncher() {
+      this.showModuleLauncher = !this.showModuleLauncher;
+    },
+
+    selectModule(mod) {
+      this.activeModuleId = mod.id;
+      setStoredActiveModule(mod.id);
+      this.showModuleLauncher = false;
+      Fire.$emit("nav-module-changed", mod.id);
+      if (mod.id === "dashboard" && this.$route.path !== "/app/dashboard") {
+        this.$router.push("/app/dashboard").catch(() => {});
+      }
+    },
+
+    handleDocumentClick() {
+      if (this.showModuleLauncher) {
+        this.showModuleLauncher = false;
+      }
+    },
   },
 
   mounted() {
@@ -312,10 +396,29 @@ export default {
     } else {
       document.body.classList.remove('dark-theme');
     }
+
+    const resolved = resolveModuleFromPath(this.$route && this.$route.path);
+    if (resolved) {
+      this.activeModuleId = resolved;
+      setStoredActiveModule(resolved);
+    }
+
+    document.addEventListener("click", this.handleDocumentClick);
+    Fire.$on("openModuleLauncher", () => {
+      this.showModuleLauncher = true;
+    });
+    Fire.$on("nav-module-changed", (modId) => {
+      if (modId && modId !== this.activeModuleId) {
+        this.activeModuleId = modId;
+      }
+    });
   },
 
   beforeDestroy() {
     if (this.globalSearchTimer) clearTimeout(this.globalSearchTimer);
+    document.removeEventListener("click", this.handleDocumentClick);
+    Fire.$off("openModuleLauncher");
+    Fire.$off("nav-module-changed");
   }
 };
 </script>
@@ -929,5 +1032,167 @@ body.dark-theme .dropdown-item:hover {
   .menu-toggle div {
     width: 18px !important;
   }
+}
+
+/* Modern Topbar + Module Launcher Styles */
+.vertical-top-nav {
+  background: var(--topbar-bg, rgba(255, 255, 255, 0.94)) !important;
+  border-bottom: 1px solid var(--topbar-border, #e2e8f0) !important;
+  backdrop-filter: blur(10px);
+}
+
+.module-launcher-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.module-launcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--app-border, #e2e8f0);
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.1));
+  color: var(--primary-color, #4f46e5);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.module-launcher-btn:hover,
+.module-launcher-btn.is-open {
+  border-color: var(--primary-color, #4f46e5);
+  box-shadow: 0 2px 10px var(--primary-color-soft, rgba(79, 70, 229, 0.16));
+}
+
+.launcher-grid-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.launcher-chevron {
+  width: 14px;
+  height: 14px;
+  opacity: 0.8;
+}
+
+.module-launcher-popup {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: min(92vw, 660px);
+  background: var(--app-surface, #ffffff);
+  border: 1px solid var(--app-border, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+  padding: 16px;
+  z-index: 1200;
+}
+
+.module-launcher-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--app-border, #e2e8f0);
+}
+
+.module-launcher-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary-color, #4f46e5);
+}
+
+.module-launcher-subtitle {
+  font-size: 11px;
+  color: var(--app-muted, #64748b);
+}
+
+.module-launcher-close {
+  border: none;
+  background: transparent;
+  color: var(--app-muted, #64748b);
+  padding: 4px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.module-launcher-close:hover {
+  background: var(--app-surface-2, #f1f5f9);
+}
+
+.module-launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 767px) {
+  .module-launcher-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .launcher-active-name {
+    max-width: 95px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.module-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--app-border, #e2e8f0);
+  background: var(--app-surface-2, #f8fafc);
+  color: var(--app-text, #0f172a);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+
+.module-tile:hover {
+  border-color: var(--primary-color, #4f46e5);
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.08));
+  transform: translateY(-1px);
+}
+
+.module-tile.is-active {
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));
+  border-color: var(--primary-color, #4f46e5);
+  color: var(--primary-color, #4f46e5);
+}
+
+.module-tile-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--app-surface, #ffffff);
+  border: 1px solid var(--app-border, #e2e8f0);
+}
+
+.module-tile.is-active .module-tile-icon {
+  background: var(--primary-color, #4f46e5);
+  border-color: var(--primary-color, #4f46e5);
+  color: #ffffff;
+}
+
+.module-tile-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 </style>
