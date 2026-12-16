@@ -183,7 +183,7 @@ class StorefrontV1ThemeService
                 'header' => [
                     'announcement_left' => $s->topbar_text_left ?: '',
                     'announcement_right' => $s->topbar_text_right ?: '',
-                    'logo_url' => $logoUrl,
+                    'logo_url' => $activeTheme['logo_url'],
                 ],
                 'footer' => $this->buildFooter($s, $tenant, $socialLinks, $phone),
                 'hero_banners' => [
