@@ -33,8 +33,9 @@
           </span>
           <span class="sidebar-module-name">{{ activeModuleObj.name }}</span>
         </div>
-        <button type="button" class="sidebar-module-switch" @click="openModuleLauncher" title="Switch Module">
-          Switch
+        <button type="button" class="sidebar-module-switch" @click.stop="openModuleLauncher" title="Switch Module">
+          <lucide-icon name="layout-grid" size="12" />
+          <span>Switch</span>
         </button>
       </div>
 
@@ -1615,6 +1616,7 @@ import { isMobile, isTablet } from "mobile-device-detect";
 import { mapGetters, mapActions } from "vuex";
 import {
   NAVIGATION_MODULES,
+  getVisibleModules,
   getStoredActiveModule,
   setStoredActiveModule,
   resolveModuleFromPath,
@@ -1710,8 +1712,16 @@ export default {
   computed: {
     ...mapGetters(["currentUserPermissions", "currentUser"]),
 
+    visibleModules() {
+      return getVisibleModules(this.currentUserPermissions, this.currentUser);
+    },
+
     activeModuleObj() {
-      return this.navigationModules.find((m) => m.id === this.activeModuleId) || this.navigationModules[0];
+      return (
+        this.visibleModules.find((m) => m.id === this.activeModuleId) ||
+        this.visibleModules[0] ||
+        this.navigationModules[0]
+      );
     },
 
     isSingleGroupModule() {
@@ -2362,18 +2372,27 @@ html[dir="rtl"] .submenu-arrow {
 }
 
 .sidebar-module-switch {
-  border: none;
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--app-border, #e2e8f0);
+  background: var(--app-surface, #ffffff);
   color: var(--primary-color, #4f46e5);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: all 0.18s ease;
+  flex-shrink: 0;
 }
 
 .sidebar-module-switch:hover {
-  background: var(--primary-color-soft, rgba(79, 70, 229, 0.14));
+  background: var(--primary-color, #4f46e5);
+  border-color: var(--primary-color, #4f46e5);
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
 .vertical-sidebar-wrapper .nav-link,

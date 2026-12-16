@@ -14,11 +14,16 @@
           type="button"
           class="module-launcher-btn"
           :class="{ 'is-open': showModuleLauncher }"
-          @click="toggleModuleLauncher"
+          @click.stop="toggleModuleLauncher"
           title="Switch Module"
         >
-          <lucide-icon name="layout-grid" class="launcher-grid-icon" />
-          <span class="launcher-active-name">{{ activeModuleObj.name }}</span>
+          <span class="launcher-icon-badge">
+            <lucide-icon name="layout-grid" class="launcher-grid-icon" />
+          </span>
+          <span class="launcher-text-wrap">
+            <span class="launcher-micro-label">Module</span>
+            <span class="launcher-active-name">{{ activeModuleObj.name }}</span>
+          </span>
           <lucide-icon name="chevron-down" class="launcher-chevron" />
         </button>
 
@@ -34,7 +39,7 @@
           </div>
           <div class="module-launcher-grid">
             <button
-              v-for="mod in navigationModules"
+              v-for="mod in visibleModules"
               :key="mod.id"
               type="button"
               class="module-tile"
@@ -218,6 +223,7 @@ import Util from "./../../../utils";
 import { mapGetters, mapActions } from "vuex";
 import {
   NAVIGATION_MODULES,
+  getVisibleModules,
   getStoredActiveModule,
   setStoredActiveModule,
   resolveModuleFromPath,
@@ -247,8 +253,15 @@ export default {
       "getAvailableLanguages"
     ]),
     ...mapGetters("config", ["getThemeMode"]),
+    visibleModules() {
+      return getVisibleModules(this.currentUserPermissions, this.currentUser);
+    },
     activeModuleObj() {
-      return this.navigationModules.find((m) => m.id === this.activeModuleId) || this.navigationModules[0];
+      return (
+        this.visibleModules.find((m) => m.id === this.activeModuleId) ||
+        this.visibleModules[0] ||
+        this.navigationModules[0]
+      );
     },
   },
 
@@ -258,6 +271,13 @@ export default {
       if (resolved && resolved !== this.activeModuleId) {
         this.activeModuleId = resolved;
         setStoredActiveModule(resolved);
+      }
+    },
+    visibleModules(list) {
+      if (list && list.length && !list.some((m) => m.id === this.activeModuleId)) {
+        this.activeModuleId = list[0].id;
+        setStoredActiveModule(this.activeModuleId);
+        Fire.$emit("nav-module-changed", this.activeModuleId);
       }
     },
   },
@@ -1050,34 +1070,76 @@ body.dark-theme .dropdown-item:hover {
 .module-launcher-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 10px;
+  gap: 9px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 12px;
   border: 1px solid var(--app-border, #e2e8f0);
-  background: var(--primary-color-soft, rgba(79, 70, 229, 0.1));
-  color: var(--primary-color, #4f46e5);
+  background: var(--app-surface, #ffffff);
+  color: var(--app-text, #0f172a);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
   white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 .module-launcher-btn:hover,
 .module-launcher-btn.is-open {
   border-color: var(--primary-color, #4f46e5);
-  box-shadow: 0 2px 10px var(--primary-color-soft, rgba(79, 70, 229, 0.16));
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.08));
+  box-shadow: 0 4px 14px var(--primary-color-soft, rgba(79, 70, 229, 0.18));
+  transform: translateY(-1px);
+}
+
+.launcher-icon-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--primary-color, #4f46e5);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .launcher-grid-icon {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
+}
+
+.launcher-text-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+
+.launcher-micro-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-muted, #64748b);
+}
+
+.launcher-active-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--app-text, #0f172a);
 }
 
 .launcher-chevron {
   width: 14px;
   height: 14px;
-  opacity: 0.8;
+  color: var(--app-muted, #64748b);
+  transition: transform 0.18s ease;
+}
+
+.module-launcher-btn.is-open .launcher-chevron {
+  transform: rotate(180deg);
+  color: var(--primary-color, #4f46e5);
 }
 
 .module-launcher-popup {
