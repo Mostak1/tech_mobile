@@ -130,6 +130,7 @@ class StorefrontV1ThemeService
         if ($activeId === 'modern') {
             $activeId = 'theme-d';
         }
+        $configuredActiveId = $activeId;
         $activeId = $demoService->effectiveThemeId($activeId);
 
         $activeTheme = $this->resolveThemeConfig($activeId, $s);
@@ -140,13 +141,13 @@ class StorefrontV1ThemeService
         ));
 
         $previewThemeOverride = trim((string) request()->query('preview_theme', request()->header('X-Preview-Theme', '')));
-        $isExplicitThemePreview = $previewThemeOverride !== '';
+        $isDifferentThemePreview = $previewThemeOverride !== '' && $previewThemeOverride !== $configuredActiveId;
 
         $bannerQuery = StoreBanner::query()->where('active', true);
         if (Schema::hasColumn('store_banners', 'sort_order')) {
             $bannerQuery->orderBy('sort_order');
         }
-        $banners = $isExplicitThemePreview ? collect() : $bannerQuery->orderBy('id')->get();
+        $banners = $isDifferentThemePreview ? collect() : $bannerQuery->orderBy('id')->get();
 
         $dbMainBanners = $banners->whereIn('position', ['hero', 'top_left', 'center'])->map(fn ($b) => [
             'image_path' => (string) ($b->image ?? ''),

@@ -44,9 +44,9 @@
             <b-form-group :label="$t('Position')">
               <b-form-select v-model="form.position" :options="positions" />
               <!-- Recommended size hint -->
-              <div class="mt-2 p-2 border rounded bg-light d-flex align-items-center">
+              <div class="mt-2 p-2 border rounded d-flex align-items-center" style="background: var(--app-surface-2, #f8f9fa); border-color: var(--app-border, #e5e7eb) !important; color: var(--app-text, #1f2937);">
                 <div class="mr-2">🖼️</div>
-                <div class="small text-dark">
+                <div class="small">
                   <div class="mb-1">
                     <strong>{{ posInfo.label }}</strong> —
                     {{ $t('Recommended') }}: {{ posInfo.w }} × {{ posInfo.h }} ({{ posInfo.ratioText }})
@@ -86,11 +86,11 @@
             </b-button>
 
             <!-- Quick cheat sheet -->
-            <div class="mt-3 p-3 border rounded small text-muted bg-light">
-              <div class="mb-1 text-dark"><strong>Theme E Usage Guide</strong></div>
-              <ul class="mb-0 pl-3">
-                <li><strong>Hero / Main Slider (Top — Left):</strong> Used as the main slider slides (Option 2) or primary bento tiles (Option 1). Recommended: 1200×600 (2:1).</li>
-                <li class="mt-1"><strong>Side Promo Banner (Top — Right):</strong> Used as the right promo card (Option 2) or side bento tile (Option 1). Recommended: 1000×800 (5:4).</li>
+            <div class="mt-3 p-3 border rounded small" style="background: var(--app-surface-2, #f8f9fa); border-color: var(--app-border, #e5e7eb) !important; color: var(--app-text, #1f2937);">
+              <div class="mb-1"><strong>Theme E Usage Guide</strong></div>
+              <ul class="mb-0 pl-3 text-muted">
+                <li><strong style="color: var(--app-text, #1f2937);">Hero / Main Slider (Top — Left):</strong> Used as the main slider slides (Option 2) or primary bento tiles (Option 1). Recommended: 1200×600 (2:1).</li>
+                <li class="mt-1"><strong style="color: var(--app-text, #1f2937);">Side Promo Banner (Top — Right):</strong> Used as the right promo card (Option 2) or side bento tile (Option 1). Recommended: 1000×800 (5:4).</li>
               </ul>
             </div>
           </div>
