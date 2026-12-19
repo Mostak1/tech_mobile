@@ -205,14 +205,29 @@ class StorefrontV1ThemeService
 
         $phone = (string) ($s->contact_phone ?? '');
 
+        $themeConfigRow = Schema::hasTable('ecommerce_cms_theme_configs')
+            ? EcommerceCmsThemeConfig::where('theme_key', $activeId)->first()
+            : null;
+        $layoutCfg = is_array($themeConfigRow?->layout_config) ? $themeConfigRow->layout_config : [];
+        $homeCfg = is_array($layoutCfg['home'] ?? null) ? $layoutCfg['home'] : [];
+        $headerCfg = is_array($layoutCfg['header'] ?? null) ? $layoutCfg['header'] : [];
+        $footerCfg = is_array($layoutCfg['footer'] ?? null) ? $layoutCfg['footer'] : [];
+
         $heroStyle = 'bento';
-        if (Schema::hasTable('ecommerce_cms_theme_configs')) {
-            $themeConfigRow = EcommerceCmsThemeConfig::where('theme_key', $activeId)->first();
-            $candidateStyle = $themeConfigRow?->layout_config['home']['hero_style'] ?? 'bento';
-            if (in_array($candidateStyle, ['bento', 'slider_split'], true)) {
-                $heroStyle = $candidateStyle;
-            }
+        $candidateStyle = $homeCfg['hero_style'] ?? 'bento';
+        if (in_array($candidateStyle, ['bento', 'slider_split'], true)) {
+            $heroStyle = $candidateStyle;
         }
+
+        $headerLinks = collect($headerCfg['links'] ?? [])
+            ->filter(fn ($item) => is_array($item) && ! empty(trim((string) ($item['label'] ?? ''))))
+            ->map(fn ($item) => [
+                'label' => trim((string) $item['label']),
+                'url' => trim((string) ($item['url'] ?? '/shop')) ?: '/shop',
+                'external' => (bool) ($item['external'] ?? false),
+            ])
+            ->values()
+            ->all();
 
         return [
             'active_theme' => $activeTheme,
@@ -226,8 +241,18 @@ class StorefrontV1ThemeService
                     'announcement_left' => $s->topbar_text_left ?: '',
                     'announcement_right' => $s->topbar_text_right ?: '',
                     'logo_url' => $activeTheme['logo_url'],
+                    'links' => $headerLinks,
                 ],
-                'footer' => $this->buildFooter($s, $tenant, $socialLinks, $phone),
+                'footer' => $this->buildFooter($s, $tenant, $socialLinks, $phone, $footerCfg),
+                'home_config' => [
+                    'show_hero' => array_key_exists('show_hero', $homeCfg) ? (bool) $homeCfg['show_hero'] : true,
+                    'show_categories' => array_key_exists('show_categories', $homeCfg) ? (bool) $homeCfg['show_categories'] : true,
+                    'show_brands' => array_key_exists('show_brands', $homeCfg) ? (bool) $homeCfg['show_brands'] : true,
+                    'brands_eyebrow' => trim((string) ($homeCfg['brands_eyebrow'] ?? '')) ?: 'Curated Houses',
+                    'brands_title' => trim((string) ($homeCfg['brands_title'] ?? '')) ?: 'Our Brands',
+                    'brands_cta_label' => trim((string) ($homeCfg['brands_cta_label'] ?? '')) ?: 'Explore All',
+                    'brands_cta_url' => trim((string) ($homeCfg['brands_cta_url'] ?? '')) ?: '/shop',
+                ],
                 'hero_banners' => [
                     'enabled' => true,
                     'style' => $heroStyle,
@@ -362,7 +387,24 @@ class StorefrontV1ThemeService
         ];
 
         return array_merge([
-            'home' => ['template_id' => "{$themeId}.home", 'hero_style' => 'bento', 'sections' => ['hero', 'featured-categories', 'featured-products', 'deals', 'category-shelves', 'brands']],
+            'home' => [
+                'template_id' => "{$themeId}.home",
+                'hero_style' => 'bento',
+                'show_hero' => true,
+                'show_categories' => true,
+                'show_brands' => true,
+                'brands_eyebrow' => 'Curated Houses',
+                'brands_title' => 'Our Brands',
+                'brands_cta_label' => 'Explore All',
+                'brands_cta_url' => '/shop',
+                'sections' => ['hero', 'featured-categories', 'featured-products', 'deals', 'category-shelves', 'brands'],
+            ],
+            'header' => ['links' => []],
+            'footer' => [
+                'columns' => [],
+                'payment_methods' => ['Cash on Delivery', 'bKash', 'Nagad', 'VISA', 'Mastercard'],
+                'copyright_text' => '',
+            ],
             'shop' => ['template_id' => "{$themeId}.category", 'sections' => ['collection-heading', 'category-rail', 'filters', 'product-grid']],
             'category' => ['template_id' => "{$themeId}.category", 'sections' => ['category-heading', 'category-rail', 'filters', 'product-grid']],
             'product' => ['template_id' => "{$themeId}.product", 'sections' => ['breadcrumbs', 'product-summary', 'details', 'related-products']],
@@ -371,7 +413,7 @@ class StorefrontV1ThemeService
         ], $shared);
     }
 
-    protected function buildFooter(StoreSetting $s, $tenant, array $socialLinks, string $phone): array
+    protected function buildFooter(StoreSetting $s, $tenant, array $socialLinks, string $phone, array $footerCfg = []): array
     {
         $siteName = $s->store_name ?: ($tenant->name ?? 'Store');
         $description = $s->footer_text ?: ($s->seo_meta_description ?: "Welcome to {$siteName}. Quality products delivered to your doorstep.");
@@ -402,47 +444,82 @@ class StorefrontV1ThemeService
             $contactItems[] = ['type' => 'text', 'label' => (string) $s->contact_hours, 'icon' => 'clock'];
         }
 
+        $defaultColumns = [
+            [
+                'title' => 'Information',
+                'items' => [
+                    ['type' => 'link', 'label' => 'About Us', 'url' => '/pages/about-us', 'icon' => 'none'],
+                    ['type' => 'link', 'label' => 'Contact Us', 'url' => '/contact', 'icon' => 'none'],
+                    ['type' => 'link', 'label' => 'Privacy Policy', 'url' => '/pages/privacy-policy', 'icon' => 'none'],
+                    ['type' => 'link', 'label' => 'Terms & Conditions', 'url' => '/pages/terms', 'icon' => 'none'],
+                    ['type' => 'link', 'label' => 'Refund Policy', 'url' => '/pages/refund-policy', 'icon' => 'none'],
+                ],
+            ],
+            [
+                'title' => 'Shop By',
+                'items' => $shopByItems,
+            ],
+            [
+                'title' => 'Support',
+                'items' => [
+                    ['type' => 'link', 'label' => 'Track Order', 'url' => '/account/orders', 'icon' => 'none'],
+                    ['type' => 'link', 'label' => 'My Account', 'url' => '/account', 'icon' => 'none'],
+                    ['type' => 'link', 'label' => 'Shopping Cart', 'url' => '/cart', 'icon' => 'none'],
+                    ['type' => 'link', 'label' => 'FAQ', 'url' => '/pages/faq', 'icon' => 'none'],
+                ],
+            ],
+            [
+                'title' => 'Contact Us',
+                'items' => $contactItems ?: [
+                    ['type' => 'link', 'label' => 'Contact Support', 'url' => '/contact', 'icon' => 'none'],
+                ],
+            ],
+        ];
+
+        $customColumns = collect($footerCfg['columns'] ?? [])
+            ->filter(fn ($col) => is_array($col) && ! empty(trim((string) ($col['title'] ?? ''))))
+            ->map(function ($col) {
+                $items = collect($col['items'] ?? [])
+                    ->filter(fn ($it) => is_array($it) && ! empty(trim((string) ($it['label'] ?? ''))))
+                    ->map(fn ($it) => [
+                        'type' => 'link',
+                        'label' => trim((string) $it['label']),
+                        'url' => trim((string) ($it['url'] ?? '/')) ?: '/',
+                        'icon' => 'none',
+                    ])
+                    ->values()
+                    ->all();
+
+                return [
+                    'title' => trim((string) $col['title']),
+                    'items' => $items,
+                ];
+            })
+            ->filter(fn ($col) => ! empty($col['items']))
+            ->values()
+            ->all();
+
+        $paymentMethods = array_key_exists('payment_methods', $footerCfg) && is_array($footerCfg['payment_methods'])
+            ? array_values(array_filter(array_map(fn ($m) => trim((string) $m), $footerCfg['payment_methods'])))
+            : ['Cash on Delivery', 'bKash', 'Nagad', 'VISA', 'Mastercard'];
+
+        $rawCopyright = trim((string) ($footerCfg['copyright_text'] ?? ''));
+        $copyright = $rawCopyright !== ''
+            ? str_replace(['{year}', '{site_name}'], [date('Y'), $siteName], $rawCopyright)
+            : '© '.date('Y').' '.$siteName.'. All rights reserved.';
+
         return [
             'description' => $description,
             'about_text' => $description,
             'address' => (string) ($s->contact_address ?? ''),
             'phone' => $phone,
             'email' => (string) ($s->contact_email ?? ''),
-            'copyright' => '© '.date('Y').' '.$siteName.'. All rights reserved.',
+            'copyright' => $copyright,
+            'payment_methods' => $paymentMethods,
             'social_links' => $socialLinks,
             'social_icon_color' => 'brand',
             'social_link_target' => 'new_tab',
-            'columns' => [
-                [
-                    'title' => 'Information',
-                    'items' => [
-                        ['type' => 'link', 'label' => 'About Us', 'url' => '/pages/about-us', 'icon' => 'none'],
-                        ['type' => 'link', 'label' => 'Contact Us', 'url' => '/contact', 'icon' => 'none'],
-                        ['type' => 'link', 'label' => 'Privacy Policy', 'url' => '/pages/privacy-policy', 'icon' => 'none'],
-                        ['type' => 'link', 'label' => 'Terms & Conditions', 'url' => '/pages/terms', 'icon' => 'none'],
-                        ['type' => 'link', 'label' => 'Refund Policy', 'url' => '/pages/refund-policy', 'icon' => 'none'],
-                    ],
-                ],
-                [
-                    'title' => 'Shop By',
-                    'items' => $shopByItems,
-                ],
-                [
-                    'title' => 'Support',
-                    'items' => [
-                        ['type' => 'link', 'label' => 'Track Order', 'url' => '/account/orders', 'icon' => 'none'],
-                        ['type' => 'link', 'label' => 'My Account', 'url' => '/account', 'icon' => 'none'],
-                        ['type' => 'link', 'label' => 'Shopping Cart', 'url' => '/cart', 'icon' => 'none'],
-                        ['type' => 'link', 'label' => 'FAQ', 'url' => '/pages/faq', 'icon' => 'none'],
-                    ],
-                ],
-                [
-                    'title' => 'Contact Us',
-                    'items' => $contactItems ?: [
-                        ['type' => 'link', 'label' => 'Contact Support', 'url' => '/contact', 'icon' => 'none'],
-                    ],
-                ],
-            ],
+            'columns' => ! empty($customColumns) ? $customColumns : $defaultColumns,
         ];
     }
 

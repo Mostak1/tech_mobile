@@ -298,13 +298,13 @@
 
               <!-- Page Layouts -->
               <h6 class="text-muted text-uppercase small font-weight-bold border-bottom pb-2 mb-2">
-                Page Layouts ({{ Object.keys(themeConfig.layout_config || {}).length }} Pages)
+                Page Layouts ({{ Object.keys(pageLayoutsMap).length }} Pages)
               </h6>
               <small class="text-muted d-block mb-3">
                 Review or customize the section order (comma-separated) for each storefront page.
               </small>
 
-              <div v-for="(layoutObj, pageKey) in themeConfig.layout_config" :key="'layout-'+pageKey" class="border rounded mb-2 bg-white">
+              <div v-for="(layoutObj, pageKey) in pageLayoutsMap" :key="'layout-'+pageKey" class="border rounded mb-2 bg-white">
                 <div
                   class="px-3 py-2 d-flex align-items-center justify-content-between"
                   role="button"
@@ -409,6 +409,53 @@
                 </div>
               </div>
 
+              <!-- Home Sections & Brands Copy (Theme E) -->
+              <div v-if="themeConfig.layout_config && themeConfig.layout_config.home" class="mb-4 p-3 border rounded" style="border-radius: 14px !important; background: var(--app-surface-2, #f8f9fa); border-color: var(--app-border, #e5e7eb) !important;">
+                <h6 class="font-weight-bold mb-1">Home Page Sections &amp; Brands Copy</h6>
+                <small class="text-muted d-block mb-3">Show or hide homepage sections and customize the Brands showcase heading.</small>
+
+                <div class="row mb-2">
+                  <div class="col-md-4 mb-2 mb-md-0">
+                    <b-form-checkbox v-model="themeConfig.layout_config.home.show_hero" switch>
+                      Show Hero Banner / Slider
+                    </b-form-checkbox>
+                  </div>
+                  <div class="col-md-4 mb-2 mb-md-0">
+                    <b-form-checkbox v-model="themeConfig.layout_config.home.show_categories" switch>
+                      Show Category Carousels
+                    </b-form-checkbox>
+                  </div>
+                  <div class="col-md-4">
+                    <b-form-checkbox v-model="themeConfig.layout_config.home.show_brands" switch>
+                      Show Our Brands Section
+                    </b-form-checkbox>
+                  </div>
+                </div>
+
+                <div v-if="themeConfig.layout_config.home.show_brands" class="row mt-3 pt-3 border-top">
+                  <div class="col-md-3">
+                    <b-form-group label="Brands Eyebrow" class="mb-md-0">
+                      <b-form-input size="sm" v-model="themeConfig.layout_config.home.brands_eyebrow" placeholder="Curated Houses" />
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-3">
+                    <b-form-group label="Brands Title" class="mb-md-0">
+                      <b-form-input size="sm" v-model="themeConfig.layout_config.home.brands_title" placeholder="Our Brands" />
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-3">
+                    <b-form-group label="Brands CTA Label" class="mb-md-0">
+                      <b-form-input size="sm" v-model="themeConfig.layout_config.home.brands_cta_label" placeholder="Explore All" />
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-3">
+                    <b-form-group label="Brands CTA Link" class="mb-0">
+                      <b-form-input size="sm" v-model="themeConfig.layout_config.home.brands_cta_url" placeholder="/shop" />
+                    </b-form-group>
+                  </div>
+                </div>
+              </div>
+
               <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mt-3 mb-3">
                 <h6 class="text-muted mb-0">{{ $t('Homepage_Blocks') }}</h6>
                 <small class="text-muted">{{ $t('Toggle_to_show_on_home_and_use_arrows_to_reorder') }}</small>
@@ -497,6 +544,99 @@
                     </tr>
                   </tbody>
                 </table>
+              </div>
+
+              <!-- Navbar Menu Links Builder -->
+              <div v-if="themeConfig.layout_config && themeConfig.layout_config.header" class="mt-4 pt-3 border-top">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div>
+                    <h6 class="text-muted mb-0">Navbar Menu Links</h6>
+                    <small class="text-muted">Leave empty to auto-generate links from your active Categories.</small>
+                  </div>
+                  <b-button size="sm" variant="outline-primary" @click="addHeaderLink">
+                    + Add Menu Link
+                  </b-button>
+                </div>
+
+                <div v-if="!themeConfig.layout_config.header.links.length" class="text-muted small mb-3">
+                  No custom menu links added. Storefront will auto-generate navigation from categories.
+                </div>
+                <div v-else class="table-responsive mb-3">
+                  <table class="table table-sm table-bordered bg-white">
+                    <thead class="thead-light">
+                      <tr>
+                        <th>Label</th>
+                        <th>URL / Path</th>
+                        <th width="90" class="text-center">External</th>
+                        <th width="140" class="text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(navItem, idx) in themeConfig.layout_config.header.links" :key="'nav-'+idx">
+                        <td><b-form-input size="sm" v-model="navItem.label" placeholder="e.g. New Arrivals" /></td>
+                        <td><b-form-input size="sm" v-model="navItem.url" placeholder="/shop?sort=newest" /></td>
+                        <td class="text-center align-middle">
+                          <b-form-checkbox v-model="navItem.external" switch />
+                        </td>
+                        <td class="text-right align-middle">
+                          <b-button size="sm" variant="light" @click="moveHeaderLink(idx, -1)" :disabled="idx===0">↑</b-button>
+                          <b-button size="sm" variant="light" @click="moveHeaderLink(idx, 1)" :disabled="idx===themeConfig.layout_config.header.links.length-1">↓</b-button>
+                          <b-button size="sm" variant="outline-danger" class="ml-1" @click="themeConfig.layout_config.header.links.splice(idx, 1)">×</b-button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Footer Columns, Payment Badges & Copyright -->
+              <div v-if="themeConfig.layout_config && themeConfig.layout_config.footer" class="mt-4 pt-3 border-top">
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <b-form-group label="Payment Badges (comma-separated)">
+                      <b-form-input v-model="paymentMethodsCsv" placeholder="Cash on Delivery, bKash, Nagad, VISA, Mastercard" />
+                      <small class="text-muted">Displayed in the bottom-right footer bar. Leave empty to hide.</small>
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-6">
+                    <b-form-group label="Custom Copyright Text">
+                      <b-form-input v-model="themeConfig.layout_config.footer.copyright_text" placeholder="© {year} {site_name}. All rights reserved." />
+                      <small class="text-muted">Supports <code>{year}</code> and <code>{site_name}</code>. Leave empty for default.</small>
+                    </b-form-group>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div>
+                    <h6 class="text-muted mb-0">Footer Link Columns</h6>
+                    <small class="text-muted">Customize footer columns (up to 3 shown in Theme E). Leave empty to use default columns.</small>
+                  </div>
+                  <b-button size="sm" variant="outline-primary" @click="addFooterColumn">
+                    + Add Column
+                  </b-button>
+                </div>
+
+                <div v-if="!themeConfig.layout_config.footer.columns.length" class="text-muted small">
+                  No custom footer columns added. Default Information / Shop By / Support columns will be used.
+                </div>
+                <div v-else class="row">
+                  <div v-for="(col, cIdx) in themeConfig.layout_config.footer.columns" :key="'fcol-'+cIdx" class="col-md-4 mb-3">
+                    <div class="p-3 border rounded bg-white h-100" style="border-radius: 12px !important;">
+                      <div class="d-flex align-items-center justify-content-between mb-2">
+                        <b-form-input size="sm" v-model="col.title" placeholder="Column Title" class="mr-2 font-weight-bold" />
+                        <b-button size="sm" variant="outline-danger" @click="themeConfig.layout_config.footer.columns.splice(cIdx, 1)">×</b-button>
+                      </div>
+                      <div v-for="(it, iIdx) in col.items" :key="'fitem-'+cIdx+'-'+iIdx" class="d-flex align-items-center mb-1">
+                        <b-form-input size="sm" v-model="it.label" placeholder="Label" class="mr-1" />
+                        <b-form-input size="sm" v-model="it.url" placeholder="/pages/about-us" class="mr-1" />
+                        <b-button size="sm" variant="light" @click="col.items.splice(iIdx, 1)">×</b-button>
+                      </div>
+                      <b-button size="sm" variant="outline-secondary" class="mt-2 btn-block" @click="addFooterColumnItem(cIdx)">
+                        + Add Link
+                      </b-button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </b-tab>
 
@@ -991,16 +1131,30 @@ export default {
       },
       set(val) {
         const normalized = val === 'slider_split' ? 'slider_split' : 'bento'
-        if (!this.themeConfig.layout_config) {
-          this.$set(this.themeConfig, 'layout_config', {})
-        }
-        if (!this.themeConfig.layout_config.home) {
-          this.$set(this.themeConfig.layout_config, 'home', {
-            template_id: `${this.themeConfig.theme_key || 'theme-e'}.home`,
-            sections: ['hero', 'featured-categories', 'featured-products', 'deals', 'category-shelves', 'brands'],
-          })
-        }
+        this.ensureCmsLayoutDefaults()
         this.$set(this.themeConfig.layout_config.home, 'hero_style', normalized)
+      },
+    },
+    pageLayoutsMap() {
+      const cfg = (this.themeConfig && this.themeConfig.layout_config) || {}
+      const out = {}
+      Object.keys(cfg).forEach(k => {
+        if (k !== 'header' && k !== 'footer' && cfg[k] && typeof cfg[k] === 'object' && Array.isArray(cfg[k].sections)) {
+          out[k] = cfg[k]
+        }
+      })
+      return out
+    },
+    paymentMethodsCsv: {
+      get() {
+        const f = this.themeConfig && this.themeConfig.layout_config && this.themeConfig.layout_config.footer
+        const arr = f && Array.isArray(f.payment_methods) ? f.payment_methods : []
+        return arr.join(', ')
+      },
+      set(val) {
+        this.ensureCmsLayoutDefaults()
+        const arr = String(val || '').split(',').map(s => s.trim()).filter(Boolean)
+        this.$set(this.themeConfig.layout_config.footer, 'payment_methods', arr)
       },
     },
   },
@@ -1041,6 +1195,74 @@ export default {
         .map(s => s.trim())
         .filter(Boolean)
       this.$set(this.themeConfig.layout_config[pageKey], 'sections', sections)
+    },
+    ensureCmsLayoutDefaults() {
+      if (!this.themeConfig.layout_config || typeof this.themeConfig.layout_config !== 'object') {
+        this.$set(this.themeConfig, 'layout_config', {})
+      }
+      const lc = this.themeConfig.layout_config
+      if (!lc.home || typeof lc.home !== 'object') {
+        this.$set(lc, 'home', {
+          template_id: `${this.themeConfig.theme_key || 'theme-e'}.home`,
+          hero_style: 'bento',
+          sections: ['hero', 'featured-categories', 'featured-products', 'deals', 'category-shelves', 'brands'],
+        })
+      }
+      if (lc.home.show_hero === undefined) this.$set(lc.home, 'show_hero', true)
+      if (lc.home.show_categories === undefined) this.$set(lc.home, 'show_categories', true)
+      if (lc.home.show_brands === undefined) this.$set(lc.home, 'show_brands', true)
+      if (lc.home.brands_eyebrow === undefined) this.$set(lc.home, 'brands_eyebrow', 'Curated Houses')
+      if (lc.home.brands_title === undefined) this.$set(lc.home, 'brands_title', 'Our Brands')
+      if (lc.home.brands_cta_label === undefined) this.$set(lc.home, 'brands_cta_label', 'Explore All')
+      if (lc.home.brands_cta_url === undefined) this.$set(lc.home, 'brands_cta_url', '/shop')
+
+      if (!lc.header || typeof lc.header !== 'object') {
+        this.$set(lc, 'header', { links: [] })
+      }
+      if (!Array.isArray(lc.header.links)) {
+        this.$set(lc.header, 'links', [])
+      }
+
+      if (!lc.footer || typeof lc.footer !== 'object') {
+        this.$set(lc, 'footer', {
+          columns: [],
+          payment_methods: ['Cash on Delivery', 'bKash', 'Nagad', 'VISA', 'Mastercard'],
+          copyright_text: '',
+        })
+      }
+      if (!Array.isArray(lc.footer.columns)) {
+        this.$set(lc.footer, 'columns', [])
+      }
+      if (!Array.isArray(lc.footer.payment_methods)) {
+        this.$set(lc.footer, 'payment_methods', ['Cash on Delivery', 'bKash', 'Nagad', 'VISA', 'Mastercard'])
+      }
+      if (lc.footer.copyright_text === undefined) {
+        this.$set(lc.footer, 'copyright_text', '')
+      }
+    },
+    addHeaderLink() {
+      this.ensureCmsLayoutDefaults()
+      this.themeConfig.layout_config.header.links.push({ label: '', url: '/shop', external: false })
+    },
+    moveHeaderLink(idx, dir) {
+      const arr = this.themeConfig.layout_config.header.links
+      const target = idx + dir
+      if (target < 0 || target >= arr.length) return
+      const item = arr.splice(idx, 1)[0]
+      arr.splice(target, 0, item)
+    },
+    addFooterColumn() {
+      this.ensureCmsLayoutDefaults()
+      this.themeConfig.layout_config.footer.columns.push({
+        title: 'New Column',
+        items: [{ label: 'Shop All', url: '/shop' }],
+      })
+    },
+    addFooterColumnItem(colIdx) {
+      const col = this.themeConfig.layout_config.footer.columns[colIdx]
+      if (!col) return
+      if (!Array.isArray(col.items)) this.$set(col, 'items', [])
+      col.items.push({ label: '', url: '/' })
     },
 
     openSocialModal(idx = null) {
@@ -1268,6 +1490,7 @@ export default {
             layout_config: tc.layout_config || {},
           }
         }
+        this.ensureCmsLayoutDefaults()
 
         var distRaw = settings && settings.shipping_district_charges
         if (typeof distRaw === 'string') {
