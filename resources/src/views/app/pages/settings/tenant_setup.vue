@@ -593,9 +593,10 @@ export default {
         { value: 'theme-c', text: 'Theme C — Electronics / Tech (SmartWebUI)' },
         { value: 'theme-d', text: 'Theme D — Luxury / Fashion (SmartWebUI)' },
         { value: 'theme-e', text: 'Theme E — Editorial Luxury / ILLIYEEN (SmartWebUI)' },
-        { value: 'default', text: 'Default Storefront (Blade)' },
-        { value: 'modern', text: 'Modern Minimal (Blade)' },
-        { value: 'ghorerbazar', text: 'Ghorer Bazar (Blade)' },
+        // Legacy Blade themes muted for SmartWebUI storefront setup:
+        // { value: 'default', text: 'Default Storefront (Blade)' },
+        // { value: 'modern', text: 'Modern Minimal (Blade)' },
+        // { value: 'ghorerbazar', text: 'Ghorer Bazar (Blade)' },
       ],
       modeOptions: [
         { value: 'preview', text: 'Preview (Demo Data)' },
@@ -605,7 +606,7 @@ export default {
         name: '',
         domain_or_subdomain: '',
         store_domain_or_subdomain: '',
-        store_theme: 'default',
+        store_theme: 'theme-a',
         store_mode: 'preview',
         database_host: '127.0.0.1',
         database_port: '3306',
@@ -622,7 +623,7 @@ export default {
         pos_host: '',
         store_domain: '',
         store_subdomain: '',
-        store_theme: 'default',
+        store_theme: 'theme-a',
         store_mode: 'live',
       },
     };
@@ -706,13 +707,15 @@ export default {
       this.$bvModal.show('create-tenant-modal');
     },
     openEditModal(tenant) {
+      const validThemes = ['theme-a', 'theme-b', 'theme-c', 'theme-d', 'theme-e'];
+      const currentTheme = validThemes.includes(tenant.store_theme) ? tenant.store_theme : 'theme-a';
       this.editForm = {
         id: tenant.id,
         name: tenant.name,
         pos_host: tenant.domain || tenant.subdomain || '',
         store_domain: tenant.store_domain || '',
         store_subdomain: tenant.store_subdomain || '',
-        store_theme: tenant.store_theme || 'default',
+        store_theme: currentTheme,
         store_mode: tenant.store_mode || 'live',
       };
       this.$bvModal.show('edit-tenant-modal');
@@ -743,7 +746,7 @@ export default {
         .patch(`landlord/tenants/${this.editForm.id}/store-config`, {
           store_domain: this.editForm.store_domain || null,
           store_subdomain: this.editForm.store_subdomain || null,
-          store_theme: this.editForm.store_theme || 'default',
+          store_theme: this.editForm.store_theme || 'theme-a',
           store_mode: this.editForm.store_mode || 'live',
         })
         .then((res) => {
@@ -891,7 +894,7 @@ export default {
         name: '',
         domain_or_subdomain: '',
         store_domain_or_subdomain: '',
-        store_theme: 'default',
+        store_theme: 'theme-a',
         store_mode: 'preview',
         database_host: '127.0.0.1',
         database_port: '3306',

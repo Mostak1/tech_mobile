@@ -144,14 +144,19 @@ class StorefrontV1ThemeService
             $mainBanners = array_values((array) ($demoBanners['main'] ?? []));
             $sideBanners = array_values((array) ($demoBanners['side'] ?? []));
         } else {
-            $banners = StoreBanner::query()->where('active', true)->orderBy('id')->get();
+            $bannerQuery = StoreBanner::query()->where('active', true);
+            if (Schema::hasColumn('store_banners', 'sort_order')) {
+                $bannerQuery->orderBy('sort_order');
+            }
+            $banners = $bannerQuery->orderBy('id')->get();
+
             $mainBanners = $banners->whereIn('position', ['hero', 'top_left', 'center'])->map(fn ($b) => [
                 'image_path' => (string) ($b->image ?? ''),
                 'image_url' => $b->image ? $this->assetUrl($b->image) : null,
                 'title' => (string) ($b->title ?? ''),
-                'subtitle' => '',
-                'badge' => '',
-                'link' => (string) ($b->link ?? '/shop'),
+                'subtitle' => (string) ($b->subtitle ?? ''),
+                'badge' => (string) ($b->badge ?? ''),
+                'link' => ! empty($b->link) ? (string) $b->link : '/shop',
             ])->values()->all();
 
             if (empty($mainBanners)) {
@@ -170,9 +175,9 @@ class StorefrontV1ThemeService
                 'image_path' => (string) ($b->image ?? ''),
                 'image_url' => $b->image ? $this->assetUrl($b->image) : null,
                 'title' => (string) ($b->title ?? ''),
-                'subtitle' => '',
-                'badge' => 'Offer',
-                'link' => (string) ($b->link ?? '/offers'),
+                'subtitle' => (string) ($b->subtitle ?? ''),
+                'badge' => (string) ($b->badge ?? ''),
+                'link' => ! empty($b->link) ? (string) $b->link : '/offers',
             ])->values()->all();
 
             if (empty($sideBanners)) {

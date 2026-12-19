@@ -25,7 +25,20 @@
 
         <template slot="table-row" slot-scope="props">
           <span v-if="props.column.field==='preview'">
-            <img :src="props.row.image_url" height="32">
+            <img :src="props.row.image_url" height="36" class="rounded">
+          </span>
+          <span v-else-if="props.column.field==='position'">
+            <b-badge variant="light" class="border text-dark">
+              {{ props.row.position === 'top_right' ? 'Side Promo (Top Right)' : 'Hero / Main Slider' }}
+            </b-badge>
+          </span>
+          <span v-else-if="props.column.field==='badge'">
+            <b-badge v-if="props.row.badge" variant="info">{{ props.row.badge }}</b-badge>
+            <span v-else class="text-muted">—</span>
+          </span>
+          <span v-else-if="props.column.field==='link'">
+            <code v-if="props.row.link" class="small">{{ props.row.link }}</code>
+            <span v-else class="text-muted">/shop</span>
           </span>
           <span v-else-if="props.column.field==='active'">
             <b-badge :variant="props.row.active ? 'success':'secondary'">{{ props.row.active ? $t('Active') : $t('Disabled') }}</b-badge>
@@ -56,12 +69,14 @@ export default {
     columns:[
       {label:this.$t('Preview'), field:'preview'},
       {label:this.$t('Title'), field:'title', sortable:true},
+      {label:'Badge', field:'badge'},
       {label:this.$t('Position'), field:'position', sortable:true},
+      {label:'Link', field:'link'},
+      {label:'Order', field:'sort_order', sortable:true},
       {label:this.$t('Active'), field:'active', sortable:true},
-      {label:this.$t('Updated'), field:'updated_at', sortable:true},
       {label:this.$t('Actions'), field:'actions'}
     ],
-    serverParams:{ page:1, perPage:10, sort:[{field:'updated_at', type:'desc'}] }
+    serverParams:{ page:1, perPage:10, sort:[{field:'sort_order', type:'asc'}] }
   }},
   mounted(){ this.fetch() },
   methods:{

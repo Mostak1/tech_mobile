@@ -10,21 +10,49 @@
           <!-- LEFT -->
           <div class="col-md-8">
             <b-form-group :label="$t('Title')">
-              <b-form-input v-model="form.title" required />
+              <b-form-input v-model="form.title" placeholder="e.g. AW26 New Arrivals" required />
             </b-form-group>
+
+            <div class="row">
+              <div class="col-md-8">
+                <b-form-group label="Subtitle">
+                  <b-form-input v-model="form.subtitle" placeholder="e.g. Refined silhouettes & artisanal craftsmanship" />
+                </b-form-group>
+              </div>
+              <div class="col-md-4">
+                <b-form-group label="Badge">
+                  <b-form-input v-model="form.badge" placeholder="e.g. New Collection" />
+                </b-form-group>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-8">
+                <b-form-group label="Link URL">
+                  <b-form-input v-model="form.link" placeholder="/shop or /offers or https://..." />
+                  <small class="text-muted">Relative path (e.g. <code>/offers</code>, <code>/category/menswear</code>) or full URL.</small>
+                </b-form-group>
+              </div>
+              <div class="col-md-4">
+                <b-form-group label="Sort Order">
+                  <b-form-input type="number" min="0" v-model.number="form.sort_order" />
+                  <small class="text-muted">Lower numbers appear first.</small>
+                </b-form-group>
+              </div>
+            </div>
 
             <b-form-group :label="$t('Position')">
               <b-form-select v-model="form.position" :options="positions" />
               <!-- Recommended size hint -->
               <div class="mt-2 p-2 border rounded bg-light d-flex align-items-center">
                 <div class="mr-2">🖼️</div>
-                <div class="small" style=" color: #ffff; ">
+                <div class="small text-dark">
                   <div class="mb-1">
                     <strong>{{ posInfo.label }}</strong> —
                     {{ $t('Recommended') }}: {{ posInfo.w }} × {{ posInfo.h }} ({{ posInfo.ratioText }})
                   </div>
                   <div v-if="imgW && imgH"
-                       class="small">
+                       class="small text-muted">
                     {{ $t('Uploaded') }}: {{ imgW }} × {{ imgH }} ({{ uploadedRatioText }})
                     <span v-if="aspectMismatch">• {{ $t('Aspect ratio differs from recommendation') }}</span>
                     <span v-else>• {{ $t('Looks good') }} ✅</span>
@@ -36,7 +64,7 @@
             <b-form-group :label="$t('Image')">
               <b-form-file accept="image/*" @change="onFile" />
               <div v-if="preview" class="mt-2">
-                <img :src="preview" class="img-thumbnail" style="max-height:120px">
+                <img :src="preview" class="img-thumbnail" style="max-height:140px">
               </div>
             </b-form-group>
           </div>
@@ -58,14 +86,12 @@
             </b-button>
 
             <!-- Quick cheat sheet -->
-            <div class="mt-3 p-2 border rounded small text-muted">
-              <div class="mb-1"><strong>{{ $t('Size guide') }}</strong></div>
+            <div class="mt-3 p-3 border rounded small text-muted bg-light">
+              <div class="mb-1 text-dark"><strong>Theme E Usage Guide</strong></div>
               <ul class="mb-0 pl-3">
-                <li>Top (Left/Right): 1200×600 (2:1)</li>
-                <li>Center (Left/Right): 1200×600 (2:1)</li>
-                <li>Footer (Left/Right): 1200×600 (2:1)</li>
+                <li><strong>Hero / Main Slider (Top — Left):</strong> Used as the main slider slides (Option 2) or primary bento tiles (Option 1). Recommended: 1200×600 (2:1).</li>
+                <li class="mt-1"><strong>Side Promo Banner (Top — Right):</strong> Used as the right promo card (Option 2) or side bento tile (Option 1). Recommended: 1000×800 (5:4).</li>
               </ul>
-              <div class="mt-1">{{ $t('Tip') }}: {{ $t('Use 2x for retina (e.g., 2400×1200).') }}</div>
             </div>
           </div>
         </div>
@@ -87,30 +113,24 @@ export default {
       saving: false,
       form: {
         title: '',
-        position: 'top_left', // default
+        subtitle: '',
+        badge: '',
+        link: '/shop',
+        position: 'top_left',
+        sort_order: 0,
         active: true,
         image: null
       },
       preview: null,
       imgW: null,
       imgH: null,
-      // Positions with labels
       positions: [
-        { value: 'top_left',     text: 'Top — Left' },
-        { value: 'top_right',    text: 'Top — Right' },
-        { value: 'center_left',  text: 'Center — Left' },
-        { value: 'center_right', text: 'Center — Right' },
-        { value: 'footer_left',  text: 'Footer — Left' },
-        { value: 'footer_right', text: 'Footer — Right' }
+        { value: 'top_left',  text: 'Hero / Main Slider (Top — Left)' },
+        { value: 'top_right', text: 'Side Promo Banner (Top — Right)' }
       ],
-      // Recommended sizes per position (edit to your taste)
       rec: {
-        top_left:     { w: 1200, h: 600, label: 'Top — Left' },
-        top_right:    { w: 1200, h: 600, label: 'Top — Right' },
-        center_left:  { w: 1200, h: 600, label: 'Center — Left' },
-        center_right: { w: 1200, h: 600, label: 'Center — Right' },
-        footer_left:  { w: 1200, h: 600, label: 'Footer — Left' },
-        footer_right: { w: 1200, h: 600, label: 'Footer — Right' }
+        top_left:  { w: 1200, h: 600, label: 'Hero / Main Slider (Top — Left)' },
+        top_right: { w: 1000, h: 800, label: 'Side Promo Banner (Top — Right)' }
       }
     }
   },
