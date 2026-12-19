@@ -184,7 +184,7 @@ export default {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #8b5cf6;
+  background: var(--primary-color, #4f46e5);
   display: inline-block;
   animation: initial-loader-dots 1.2s ease-in-out infinite;
 }

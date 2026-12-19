@@ -342,7 +342,7 @@
 
                                 <table v-else style="width: 100%; border-collapse: collapse; font-size: 12px;">
                                   <thead>
-                                    <tr style="background: #eef2ff;">
+                                    <tr style="background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));">
                                       <th :style="batchThStyle">{{ $t('Batch_No') }} *</th>
                                       <th :style="batchThStyle">{{ $t('Mfg_Date') }}</th>
                                       <th :style="batchThStyle">{{ $t('Expiry_Date') }}</th>
@@ -456,7 +456,7 @@
                   v-if="!import_products && !previewLoading && !previewError"
                   :style="emptyHintStyle"
                 >
-                  <lucide-icon name="info" style="font-size: 22px; color: #4f46e5;" />
+                  <lucide-icon name="info" style="font-size: 22px; color: var(--primary-color, #4f46e5);" />
                   <div>
                     <div style="font-weight: 600; color: #1f2937; margin-bottom: 2px;">
                       {{ $t('CSV_Format_Hint_Title') || 'Expected CSV format' }}
@@ -475,7 +475,7 @@
                 <div v-if="previewRows.length" style="font-size: 13px; color: #6b7280;">
                   <strong style="color: #1f2937;">{{ previewRows.length }}</strong>
                   {{ $t('items_ready') || 'items ready to import' }} ·
-                  <strong style="color: #4f46e5;">{{ formatNumber(previewSubtotal, 2) }}</strong>
+                  <strong style="color: var(--primary-color, #4f46e5);">{{ formatNumber(previewSubtotal, 2) }}</strong>
                 </div>
                 <div v-else style="font-size: 13px; color: #6b7280;">
                   {{ $t('Upload_CSV_To_Preview') || 'Upload a CSV file to preview items before submitting' }}

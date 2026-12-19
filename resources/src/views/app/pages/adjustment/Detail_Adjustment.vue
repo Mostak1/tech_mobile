@@ -101,7 +101,7 @@
         <div v-else class="table-responsive">
           <table class="table table-hover table-sm vgt-table mb-0">
             <thead>
-              <tr style="background:#eef2ff;">
+              <tr style="background:var(--primary-color-soft, rgba(79, 70, 229, 0.12));">
                 <th style="color:#3730a3;">{{ $t('CodeProduct') || 'Code' }}</th>
                 <th style="color:#3730a3;">{{ $t('ProductName') || 'Product' }}</th>
                 <th style="color:#3730a3; text-align:right;">{{ $t('Quantity') || 'Quantity' }}</th>
@@ -117,7 +117,7 @@
                     <span
                       v-if="detail.is_batch_tracked"
                       class="badge ml-1"
-                      style="background:#eef2ff; color:#4f46e5; font-weight:600; letter-spacing:0.3px;"
+                      style="background:var(--primary-color-soft, rgba(79, 70, 229, 0.12)); color:var(--primary-color, #4f46e5); font-weight:600; letter-spacing:0.3px;"
                     >
                       <lucide-icon name="package" style="margin-right:3px;" />{{ $t('Batches') || 'Batches' }}
                     </span>
@@ -139,7 +139,7 @@
                 <tr v-if="detail.is_batch_tracked && (detail.batches || []).length" :key="'b-' + idx" style="background:#ffffff;">
                   <td colspan="4" style="padding:0; border-top:0;">
                     <div style="margin:6px 4px 12px 4px; border:1px solid #e0e7ff; border-radius:8px; overflow:hidden; background:#f8faff;">
-                      <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 12px; background:#4f46e5; color:#fff;">
+                      <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 12px; background:var(--primary-color, #4f46e5); color:#fff;">
                         <div style="display:flex; align-items:center; gap:8px;">
                           <lucide-icon name="package" />
                           <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.3px;">{{ $t('Batches') || 'Batches' }}</span>
@@ -150,7 +150,7 @@
                       </div>
                       <table style="width:100%; border-collapse:collapse; font-size:12px;">
                         <thead>
-                          <tr style="background:#eef2ff;">
+                          <tr style="background:var(--primary-color-soft, rgba(79, 70, 229, 0.12));">
                             <th style="padding:6px 10px; text-align:left; color:#3730a3; font-weight:700; text-transform:uppercase; font-size:10px; letter-spacing:0.3px;">{{ $t('Batch_No') || 'Batch No' }}</th>
                             <th style="padding:6px 10px; text-align:left; color:#3730a3; font-weight:700; text-transform:uppercase; font-size:10px; letter-spacing:0.3px;">{{ $t('Mfg_Date') || 'Mfg Date' }}</th>
                             <th style="padding:6px 10px; text-align:left; color:#3730a3; font-weight:700; text-transform:uppercase; font-size:10px; letter-spacing:0.3px;">{{ $t('Expiry_Date') || 'Expiry Date' }}</th>

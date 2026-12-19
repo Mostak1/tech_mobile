@@ -2080,7 +2080,7 @@ export default {
 
 .nav-link:hover {
   background: #f7f7f7;
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
 }
 
 .nav-icon {
@@ -2146,14 +2146,14 @@ export default {
   transform: translateY(-50%);
   width: 3px;
   height: 0;
-  background: #663399;
+  background: var(--primary-color, #4f46e5);
   border-radius: 0 2px 2px 0;
   transition: height 0.3s;
 }
 
 .submenu-link:hover {
   background: rgba(102, 51, 153, 0.08);
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
   padding-left: 16px;
 }
 
@@ -2162,7 +2162,7 @@ export default {
 }
 
 .submenu-link.router-link-active {
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
   font-weight: 600;
   background: rgba(102, 51, 153, 0.1);
   padding-left: 16px;
@@ -2199,13 +2199,13 @@ export default {
 }
 
 .nested-link:hover {
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
   background: rgba(102, 51, 153, 0.05);
   padding-left: 16px;
 }
 
 .nested-link.router-link-active {
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
   background: rgba(102, 51, 153, 0.1);
   font-weight: 600;
   padding-left: 16px;

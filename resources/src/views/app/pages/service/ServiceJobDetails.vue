@@ -1022,7 +1022,7 @@ export default {
   }
 
   .job-type-icon {
-    color: #8b5cf6;
+    color: var(--primary-color, #4f46e5);
   }
 
   .status-icon {
@@ -1034,7 +1034,7 @@ export default {
   }
 
   .reference-icon {
-    color: #8b5cf6;
+    color: var(--primary-color, #4f46e5);
   }
 
   .card-title {
@@ -1645,7 +1645,7 @@ export default {
     background: #cbd5e1;
   }
 }
-.fstat--total::before { background: linear-gradient(180deg, #6366f1, #8b5cf6); }
+.fstat--total::before { background: linear-gradient(180deg, #6366f1, var(--primary-color, #4f46e5)); }
 .fstat--paid::before { background: linear-gradient(180deg, #10b981, #059669); }
 .fstat--due::before { background: linear-gradient(180deg, #ef4444, #dc2626); }
 .fstat--settled::before { background: linear-gradient(180deg, #10b981, #059669); }
@@ -1665,7 +1665,7 @@ export default {
 
   svg { width: 22px; height: 22px; }
 }
-.fstat--total .fstat__icon { background: #eef2ff; color: #6366f1; }
+.fstat--total .fstat__icon { background: var(--primary-color-soft, rgba(79, 70, 229, 0.12)); color: #6366f1; }
 .fstat--paid .fstat__icon { background: #ecfdf5; color: #059669; }
 .fstat--due .fstat__icon { background: #fef2f2; color: #dc2626; }
 .fstat--settled .fstat__icon { background: #ecfdf5; color: #059669; }
@@ -1730,7 +1730,7 @@ export default {
   min-width: 24px;
   height: 22px;
   padding: 0 8px;
-  background: #eef2ff;
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));
   color: #4338ca;
   border-radius: 999px;
   font-size: 11px;
@@ -1782,7 +1782,7 @@ export default {
   font-weight: 700;
   font-size: 15px;
   color: #0f172a;
-  background: linear-gradient(135deg, #fafbfc, #eef2ff);
+  background: linear-gradient(135deg, #fafbfc, var(--primary-color-soft, rgba(79, 70, 229, 0.12)));
 }
 .td-strong { font-weight: 600; color: #0f172a; }
 .td-amount {
@@ -1818,7 +1818,7 @@ export default {
 .method-pill {
   display: inline-block;
   padding: 4px 10px;
-  background: #eef2ff;
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));
   color: #4338ca;
   border-radius: 6px;
   font-size: 12.5px;
@@ -1836,7 +1836,7 @@ export default {
 
   svg { width: 13px; height: 13px; }
 }
-.type-chip--part { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+.type-chip--part { background: var(--primary-color-soft, rgba(79, 70, 229, 0.12)); color: #4338ca; border-color: #c7d2fe; }
 .type-chip--labor { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
 .type-chip--service { background: #fef3c7; color: #92400e; border-color: #fde68a; }
 

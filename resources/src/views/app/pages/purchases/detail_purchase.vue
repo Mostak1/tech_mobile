@@ -201,7 +201,7 @@
                           align-items: center;
                           justify-content: space-between;
                           padding: 6px 12px;
-                          background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+                          background: linear-gradient(135deg, var(--primary-color, #4f46e5) 0%, #7c3aed 100%);
                           color: #fff;
                         "
                       >
@@ -225,7 +225,7 @@
                       </div>
                       <table style="width: 100%; border-collapse: collapse; font-size: 8pt;">
                         <thead>
-                          <tr style="background: #eef2ff;">
+                          <tr style="background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));">
                             <th style="padding: 6px 10px; text-align: left; color: #3730a3; font-weight: 700; text-transform: uppercase; font-size: 7pt; letter-spacing: 0.3px;">
                               {{ $t('Batch_No') || 'Batch No' }}
                             </th>
@@ -277,7 +277,7 @@
                             <td style="padding: 6px 10px; text-align: right; color: #1f2937; font-weight: 600;">
                               {{ formatNumber(b.qty, 2) }} {{ detail.unit_purchase }}
                             </td>
-                            <td style="padding: 6px 10px; text-align: right; color: #4f46e5; font-weight: 600;">
+                            <td style="padding: 6px 10px; text-align: right; color: var(--primary-color, #4f46e5); font-weight: 600;">
                               {{ formatPriceDisplay(b.unit_cost, 2) }}
                             </td>
                           </tr>
@@ -349,7 +349,7 @@
                       align-items: center;
                       justify-content: space-between;
                       padding: 6px 10px;
-                      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+                      background: linear-gradient(135deg, var(--primary-color, #4f46e5) 0%, #7c3aed 100%);
                       color: #fff;
                     "
                   >
@@ -423,7 +423,7 @@
                           <div style="color: #6b7280; font-weight: 600; text-transform: uppercase; font-size: 6.5pt;">
                             {{ $t('Cost') }}
                           </div>
-                          <div style="color: #4f46e5; font-weight: 700; margin-top: 2px;">
+                          <div style="color: var(--primary-color, #4f46e5); font-weight: 700; margin-top: 2px;">
                             {{ formatPriceDisplay(b.unit_cost, 2) }}
                           </div>
                         </div>

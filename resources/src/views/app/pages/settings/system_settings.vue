@@ -6395,7 +6395,7 @@ export default {
 .dashboard-widget-order-drag {
   opacity: 1;
   background: #fff !important;
-  border: 2px solid #8B5CF6 !important;
+  border: 2px solid var(--primary-color, #4f46e5) !important;
   box-shadow: 0 8px 24px rgba(139, 92, 246, 0.25) !important;
   border-radius: 0.5rem;
   cursor: grabbing !important;
@@ -6403,7 +6403,7 @@ export default {
 
 .dashboard-widget-order-drag .drag-handle {
   cursor: grabbing !important;
-  color: #8B5CF6;
+  color: var(--primary-color, #4f46e5);
 }
 
 .drag-handle {
@@ -6452,7 +6452,7 @@ export default {
 
 .dashboard-widget-order-chosen .widget-order-number,
 .dashboard-widget-order-drag .widget-order-number {
-  background: #8B5CF6;
+  background: var(--primary-color, #4f46e5);
   color: #fff;
 }
 

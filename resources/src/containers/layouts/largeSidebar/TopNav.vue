@@ -420,8 +420,8 @@ export default {
 .main-header button.dropdown-toggle-no-caret:focus,
 .main-header button.dropdown-toggle-no-caret:active {
   background: #f9fafb !important;
-  color: #663399 !important;
-  border-color: #663399 !important;
+  color: var(--primary-color, #4f46e5) !important;
+  border-color: var(--primary-color, #4f46e5) !important;
   box-shadow: none !important;
   outline: none !important;
 }
@@ -496,7 +496,7 @@ body.dark-theme .main-header .dropdown-menu {
   padding: 8px 16px;
   border-radius: 8px;
   background: #fff;
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
   border: 1px solid #e5e7eb;
   transition: all 0.3s;
   box-shadow: none;
@@ -508,8 +508,8 @@ body.dark-theme .main-header .dropdown-menu {
 .btn-primary:not(:disabled):not(.disabled):active,
 .btn-primary:not(:disabled):not(.disabled).active {
   background: #f9fafb !important;
-  color: #663399 !important;
-  border-color: #663399 !important;
+  color: var(--primary-color, #4f46e5) !important;
+  border-color: var(--primary-color, #4f46e5) !important;
   box-shadow: none !important;
   outline: none !important;
 }
@@ -538,8 +538,8 @@ body.dark-theme .main-header .dropdown-menu {
 
 .nav-icon-btn:hover {
   background: #f9fafb;
-  color: #663399;
-  border-color: #663399;
+  color: var(--primary-color, #4f46e5);
+  border-color: var(--primary-color, #4f46e5);
 }
 
 .nav-icon-btn:focus,
@@ -676,7 +676,7 @@ body.dark-theme .main-header .dropdown-menu {
 }
 
 .notif-content a {
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
   text-decoration: none;
   display: block;
 }
@@ -706,7 +706,7 @@ body.dark-theme .main-header .dropdown-menu {
 
 .dropdown-item:hover {
   background: #f5f5f5;
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
 }
 
 /* Dark Mode */
@@ -796,7 +796,7 @@ body.dark-theme .dropdown-item:hover {
     justify-content: center;
     gap: 0;
     background: #fff;
-    color: #663399;
+    color: var(--primary-color, #4f46e5);
     border: 1px solid #e5e7eb;
   }
 
@@ -804,8 +804,8 @@ body.dark-theme .dropdown-item:hover {
   .nav-right .btn.btn-primary:focus,
   .nav-right .btn.btn-primary:active {
     background: #f9fafb;
-    color: #663399;
-    border-color: #663399;
+    color: var(--primary-color, #4f46e5);
+    border-color: var(--primary-color, #4f46e5);
     box-shadow: none;
   }
 

@@ -183,7 +183,7 @@
                           <td colspan="9" :style="{ padding: '0 8px 16px 8px', border: 'none' }">
                             <div
                               :style="{
-                                background: 'linear-gradient(135deg, #f0f9ff 0%, #eef2ff 100%)',
+                                background: 'linear-gradient(135deg, #f0f9ff 0%, var(--primary-color-soft, rgba(79, 70, 229, 0.12)) 100%)',
                                 border: '1px solid #e0e7ff',
                                 borderLeft: '4px solid #6366f1',
                                 borderRadius: '10px',
@@ -248,7 +248,7 @@
                                     boxShadow: '0 2px 6px rgba(99,102,241,0.25)',
                                     transition: 'all 0.2s'
                                   }"
-                                  onmouseover="this.style.background='#4f46e5'; this.style.transform='translateY(-1px)'"
+                                  onmouseover="this.style.background='var(--primary-color, #4f46e5)'; this.style.transform='translateY(-1px)'"
                                   onmouseout="this.style.background='#6366f1'; this.style.transform='translateY(0)'"
                                 >
                                   <lucide-icon name="plus" /> {{ $t('Add') }}

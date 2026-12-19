@@ -169,11 +169,11 @@
                           </tr>
                           <tr v-if="detail.is_batch_tracked" :key="'b-' + detail.detail_id" style="background: transparent;">
                             <td colspan="9" style="padding: 0 0 16px 0; border: 0;">
-                              <div style="margin: 0 8px; padding: 14px 16px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px;">
+                              <div style="margin: 0 8px; padding: 14px 16px; background: var(--primary-color-soft, rgba(79, 70, 229, 0.12)); border: 1px solid #c7d2fe; border-radius: 12px;">
                                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
                                   <div style="font-size:13px;font-weight:700;color:#3730a3;">
                                     {{$t('Batch_Allocation') || 'Batch allocation'}}
-                                    <span style="font-weight:500;color:#4f46e5;margin-left:6px;">— {{detail.name}}</span>
+                                    <span style="font-weight:500;color:var(--primary-color, #4f46e5);margin-left:6px;">— {{detail.name}}</span>
                                   </div>
                                   <div>
                                     <button type="button" class="btn btn-sm btn-primary" @click="add_batch_to_detail(detail)">
@@ -181,8 +181,8 @@
                                     </button>
                                   </div>
                                 </div>
-                                <div v-if="detail.batches_loading" style="font-size:12px;color:#4f46e5;">{{$t('Loading') || 'Loading...'}}</div>
-                                <div v-else-if="!detail.batches || detail.batches.length === 0" style="font-size:12px;color:#4f46e5;">
+                                <div v-if="detail.batches_loading" style="font-size:12px;color:var(--primary-color, #4f46e5);">{{$t('Loading') || 'Loading...'}}</div>
+                                <div v-else-if="!detail.batches || detail.batches.length === 0" style="font-size:12px;color:var(--primary-color, #4f46e5);">
                                   {{$t('No_Batch_Selected_Yet') || 'No batch selected yet — click Add batch.'}}
                                 </div>
                                 <table v-else class="table table-sm" style="margin-bottom:0;background:#fff;border-radius:8px;overflow:hidden;">

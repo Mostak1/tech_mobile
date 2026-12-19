@@ -13,7 +13,7 @@ export const NAVIGATION_MODULES = [
     name: 'Sales & POS',
     icon: 'shopping-cart',
     description: 'POS, Sales, Quotes & Returns',
-    routePrefixes: ['/app/sales', '/app/pos', '/app/sale_return', '/app/quotations', '/app/subscription_product', '/app/customer/display'],
+    routePrefixes: ['/app/sales', '/app/pos', '/app/sale_return', '/app/quotations', '/app/subscription_product', '/app/customer/display', '/app/customer-display', '/app/real-time-sales-counter'],
     requiredPermissions: [
       'Pos_view', 'Sales_view', 'Sales_add', 'Quotations_view', 'Quotations_add',
       'Sale_Returns_view', 'shipment', 'customer_display_screen_setup',
@@ -62,7 +62,7 @@ export const NAVIGATION_MODULES = [
     name: 'Accounting',
     icon: 'calculator',
     description: 'Accounts, Ledger, Expense & Deposit',
-    routePrefixes: ['/app/accounting', '/app/accounts', '/app/expenses', '/app/deposits'],
+    routePrefixes: ['/app/accounting', '/app/accounts', '/app/transfer_money', '/app/expenses', '/app/deposits'],
     requiredPermissions: [
       'accounting_dashboard', 'chart_of_accounts', 'journal_entries', 'accounting_tax_report',
       'account', 'transfer_money', 'expense_view', 'expense_add', 'deposit_view', 'deposit_add',
@@ -84,7 +84,7 @@ export const NAVIGATION_MODULES = [
     name: 'Services & Work',
     icon: 'wrench',
     description: 'Service Jobs, Assets, Projects & Tasks',
-    routePrefixes: ['/app/service', '/app/assets', '/app/projects', '/app/contracts', '/app/tasks', '/app/bookings', '/app/knowledge_base'],
+    routePrefixes: ['/app/service', '/app/assets', '/app/projects', '/app/contracts', '/app/tasks', '/app/bookings', '/app/knowledge_base', '/app/knowledge-base'],
     requiredPermissions: [
       'service_jobs', 'assets', 'projects', 'contracts', 'tasks', 'bookings', 'knowledge_base',
     ],

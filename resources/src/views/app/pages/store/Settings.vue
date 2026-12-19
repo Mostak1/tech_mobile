@@ -34,17 +34,6 @@
             <b-tab title="General & Branding" active>
               <div class="row">
                 <div class="col-md-4">
-                  <b-form-group label="Online Store URL">
-                    <b-form-checkbox v-model="form.enabled" switch>
-                      {{ form.enabled ? 'Enabled' : 'Disabled' }}
-                    </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">
-                      When disabled, the /online_store pages will be inaccessible.
-                    </small>
-                  </b-form-group>
-                </div>
-
-                <div class="col-md-4">
                   <b-form-group :label="$t('Store_Name')">
                     <b-form-input v-model="form.store_name" />
                   </b-form-group>
@@ -79,132 +68,52 @@
                     />
                   </b-form-group>
                 </div>
-
-                <div class="col-md-4">
-                  <b-form-group :label="$t('Primary_Color')">
-                    <b-form-input type="color" v-model="form.primary_color" />
-                  </b-form-group>
-                </div>
-
-                <div class="col-md-4">
-                  <b-form-group :label="$t('Secondary_Color')">
-                    <b-form-input type="color" v-model="form.secondary_color" />
-                  </b-form-group>
-                </div>
-
-                <div class="col-md-4">
-                  <b-form-group :label="$t('Font_Family')">
-                    <b-form-input v-model="form.font_family" />
-                  </b-form-group>
-                </div>
-
-                <div class="col-md-4">
-                  <b-form-group :label="$t('Logo')">
-                    <b-form-file accept="image/*" @change="pick('logo', $event)" />
-                    <img v-if="settings.logo_path" :src="asset(settings.logo_path)" height="40" class="mt-2 rounded shadow-sm" />
-                  </b-form-group>
-                </div>
-
-                <div class="col-md-4">
-                  <b-form-group :label="$t('Favicon')">
-                    <b-form-file accept="image/*" @change="pick('favicon', $event)" />
-                    <img v-if="settings.favicon_path" :src="asset(settings.favicon_path)" height="24" class="mt-2 rounded shadow-sm" />
-                  </b-form-group>
-                </div>
               </div>
 
-              <!-- Registration Access Control -->
-              <h6 class="text-muted border-bottom pb-2 mt-3 mb-3">
-                <lucide-icon class="mr-1" name="lock" /> {{ $t('Registration_Access_Control') }}
-              </h6>
-              <div class="row">
-                <div class="col-md-4">
-                  <b-form-group :label="$t('Public_Registration')">
-                    <b-form-checkbox v-model="form.registration_enabled" switch>
-                      {{ form.registration_enabled ? $t('Enabled') : $t('Disabled') }}
-                    </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">{{ $t('Public_Registration_Help') }}</small>
-                  </b-form-group>
-                </div>
-                <div class="col-md-4">
-                  <b-form-group :label="$t('Require_Invite_Code')">
-                    <b-form-checkbox v-model="form.require_invite_code" switch>
-                      {{ form.require_invite_code ? $t('Yes') : $t('No') }}
-                    </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">{{ $t('Require_Invite_Code_Help') }}</small>
-                  </b-form-group>
-                </div>
-                <div class="col-md-4">
-                  <b-form-group :label="$t('Require_Admin_Approval')">
-                    <b-form-checkbox v-model="form.require_admin_approval" switch>
-                      {{ form.require_admin_approval ? $t('Yes') : $t('No') }}
-                    </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">{{ $t('Require_Admin_Approval_Help') }}</small>
-                  </b-form-group>
-                </div>
+              <div class="alert alert-light border d-flex align-items-center mt-2 mb-0" style="border-radius: 12px;">
+                <lucide-icon name="palette" class="mr-2 text-primary" />
+                <span class="small text-muted">
+                  Logo, Favicon, Font Family, and Theme Colors are managed in the <strong>Theme Config</strong> tab.
+                </span>
+              </div>
 
-                <div class="col-md-12" v-if="pendingCustomersCount > 0">
-                  <div class="alert alert-warning d-flex align-items-center justify-content-between py-2 mb-3">
-                    <div>
-                      <lucide-icon class="mr-1" name="clock" />
-                      <strong>{{ pendingCustomersCount }}</strong> {{ $t('Pending_Customers_Awaiting_Approval') }}
-                    </div>
-                    <router-link :to="{ name: 'StorePendingCustomers' }" class="btn btn-sm btn-outline-warning">
-                      {{ $t('Review') }}
-                    </router-link>
+              <!-- Legacy / duplicate fields muted for SmartWebUI storefront setup -->
+              <template v-if="false">
+                <div class="row">
+                  <div class="col-md-4">
+                    <b-form-group label="Online Store URL">
+                      <b-form-checkbox v-model="form.enabled" switch>
+                        {{ form.enabled ? 'Enabled' : 'Disabled' }}
+                      </b-form-checkbox>
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-4">
+                    <b-form-group :label="$t('Primary_Color')">
+                      <b-form-input type="color" v-model="form.primary_color" />
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-4">
+                    <b-form-group :label="$t('Secondary_Color')">
+                      <b-form-input type="color" v-model="form.secondary_color" />
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-4">
+                    <b-form-group :label="$t('Font_Family')">
+                      <b-form-input v-model="form.font_family" />
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-4">
+                    <b-form-group :label="$t('Logo')">
+                      <b-form-file accept="image/*" @change="pick('logo', $event)" />
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-4">
+                    <b-form-group :label="$t('Favicon')">
+                      <b-form-file accept="image/*" @change="pick('favicon', $event)" />
+                    </b-form-group>
                   </div>
                 </div>
-
-                <div class="col-md-12" v-if="form.require_invite_code">
-                  <div class="d-flex align-items-center justify-content-between bg-light rounded p-2 mb-3">
-                    <div class="small text-muted">
-                      <lucide-icon class="mr-1" name="ticket" /> {{ $t('Manage_invite_codes_from_dedicated_page') }}
-                    </div>
-                    <router-link :to="{ name: 'StoreInviteCodes' }" class="btn btn-sm btn-outline-primary">
-                      {{ $t('Manage_Invite_Codes') }}
-                    </router-link>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Stock Behavior -->
-              <h6 class="text-muted border-bottom pb-2 mt-3 mb-3">
-                <lucide-icon class="mr-1" name="package" /> {{ $t('Stock_behavior') }}
-              </h6>
-              <div class="row">
-                <div class="col-md-3">
-                  <b-form-group :label="$t('Stock_behavior')">
-                    <b-form-checkbox v-model="form.allow_overselling" switch>
-                      {{ form.allow_overselling ? $t('Allow_overselling') : $t('Prevent_overselling') }}
-                    </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">{{ $t('Allow_overselling_help') }}</small>
-                  </b-form-group>
-                </div>
-                <div class="col-md-3">
-                  <b-form-group :label="$t('Hide_out_of_stock')">
-                    <b-form-checkbox v-model="form.hide_out_of_stock" switch>
-                      {{ form.hide_out_of_stock ? $t('Yes') : $t('No') }}
-                    </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">{{ $t('Hide_out_of_stock_help') }}</small>
-                  </b-form-group>
-                </div>
-                <div class="col-md-3">
-                  <b-form-group :label="$t('Hide_prices_for_guests')">
-                    <b-form-checkbox v-model="form.hide_prices_for_guests" switch>
-                      {{ form.hide_prices_for_guests ? $t('Yes') : $t('No') }}
-                    </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">{{ $t('Hide_prices_for_guests_help') }}</small>
-                  </b-form-group>
-                </div>
-                <div class="col-md-3">
-                  <b-form-group :label="$t('Show_stock')">
-                    <b-form-checkbox v-model="form.show_stock" switch>
-                      {{ form.show_stock ? $t('Yes') : $t('No') }}
-                    </b-form-checkbox>
-                    <small class="text-muted d-block mt-1">{{ $t('Show_stock_help') }}</small>
-                  </b-form-group>
-                </div>
-              </div>
+              </template>
             </b-tab>
 
             <!-- ===== TAB 1B: Theme Config (Active Theme Palette, Preview & Page Layouts) ===== -->
@@ -426,6 +335,61 @@
 
             <!-- ===== TAB 2: Hero & Homepage ===== -->
             <b-tab title="Hero & Homepage">
+              <!-- Hero Section Layout Style Selector -->
+              <div class="mb-4 p-3 border rounded" style="border-radius: 14px !important; background: var(--app-surface-2, #f8f9fa); border-color: var(--app-border, #e5e7eb) !important;">
+                <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                  <div>
+                    <h6 class="mb-0 font-weight-bold">Hero Section Layout Style (Theme E)</h6>
+                    <small class="text-muted">Choose how the hero banner area below the navbar is displayed on the storefront home page.</small>
+                  </div>
+                  <b-badge variant="primary" class="mt-1 mt-sm-0">
+                    {{ heroStyle === 'slider_split' ? 'Option 2: Slider + Side Banner' : 'Option 1: 4-Tile Bento Grid' }}
+                  </b-badge>
+                </div>
+                <div class="row mt-2">
+                  <div class="col-md-6 mb-2 mb-md-0">
+                    <div
+                      role="button"
+                      class="p-3 rounded border h-100"
+                      :style="{
+                        borderRadius: '12px',
+                        cursor: 'pointer',
+                        background: 'var(--app-surface, #ffffff)',
+                        borderColor: heroStyle === 'bento' ? 'var(--primary-color, #4f46e5)' : 'var(--app-border, #e5e7eb)',
+                        boxShadow: heroStyle === 'bento' ? '0 0 0 2px var(--primary-color-soft, rgba(79,70,229,0.18))' : 'none',
+                      }"
+                      @click="heroStyle = 'bento'"
+                    >
+                      <div class="d-flex align-items-center justify-content-between mb-1">
+                        <strong class="text-dark">Option 1: 4-Tile Bento Grid</strong>
+                        <input type="radio" name="hero_style" value="bento" :checked="heroStyle === 'bento'" @change="heroStyle = 'bento'" />
+                      </div>
+                      <small class="text-muted d-block">Asymmetric 4-image editorial grid (1 large left + 1 wide top-right + 2 small bottom-right).</small>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div
+                      role="button"
+                      class="p-3 rounded border h-100"
+                      :style="{
+                        borderRadius: '12px',
+                        cursor: 'pointer',
+                        background: 'var(--app-surface, #ffffff)',
+                        borderColor: heroStyle === 'slider_split' ? 'var(--primary-color, #4f46e5)' : 'var(--app-border, #e5e7eb)',
+                        boxShadow: heroStyle === 'slider_split' ? '0 0 0 2px var(--primary-color-soft, rgba(79,70,229,0.18))' : 'none',
+                      }"
+                      @click="heroStyle = 'slider_split'"
+                    >
+                      <div class="d-flex align-items-center justify-content-between mb-1">
+                        <strong class="text-dark">Option 2: Slider + Side Banner</strong>
+                        <input type="radio" name="hero_style" value="slider_split" :checked="heroStyle === 'slider_split'" @change="heroStyle = 'slider_split'" />
+                      </div>
+                      <small class="text-muted d-block">2-column layout with a wide left carousel slider (with dots) + 1 right promo banner.</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div class="row">
                 <div class="col-md-6">
                   <b-form-group :label="$t('Hero_Title')">
@@ -1018,6 +982,26 @@ export default {
       return arr.map(function (w) {
         return { label: w.name, value: Number(w.id) }
       })
+    },
+    heroStyle: {
+      get() {
+        const home = this.themeConfig && this.themeConfig.layout_config && this.themeConfig.layout_config.home
+        const val = home && home.hero_style ? home.hero_style : 'bento'
+        return val === 'slider_split' ? 'slider_split' : 'bento'
+      },
+      set(val) {
+        const normalized = val === 'slider_split' ? 'slider_split' : 'bento'
+        if (!this.themeConfig.layout_config) {
+          this.$set(this.themeConfig, 'layout_config', {})
+        }
+        if (!this.themeConfig.layout_config.home) {
+          this.$set(this.themeConfig.layout_config, 'home', {
+            template_id: `${this.themeConfig.theme_key || 'theme-e'}.home`,
+            sections: ['hero', 'featured-categories', 'featured-products', 'deals', 'category-shelves', 'brands'],
+          })
+        }
+        this.$set(this.themeConfig.layout_config.home, 'hero_style', normalized)
+      },
     },
   },
   mounted() {

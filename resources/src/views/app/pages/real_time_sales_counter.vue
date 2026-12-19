@@ -1014,7 +1014,7 @@ export default {
 
 .rts-btn:hover { background: rgba(255, 255, 255, 0.18); }
 .rts-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.rts-btn--primary { background: #8b5cf6; border-color: #8b5cf6; }
+.rts-btn--primary { background: var(--primary-color, #4f46e5); border-color: var(--primary-color, #4f46e5); }
 .rts-btn--primary:hover { background: #7c3aed; }
 .rts-btn--active { background: #4ade80; border-color: #4ade80; color: #052e16; }
 .rts-btn--active:hover { background: #22c55e; }
@@ -1064,7 +1064,7 @@ export default {
   color: #fff;
 }
 
-.rts-card-count .rts-card-icon { background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%); }
+.rts-card-count .rts-card-icon { background: linear-gradient(135deg, var(--primary-color, #4f46e5) 0%, #a78bfa 100%); }
 .rts-card-total .rts-card-icon { background: linear-gradient(135deg, #059669 0%, #10b981 100%); }
 .rts-card-avg .rts-card-icon { background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); }
 .rts-card-last .rts-card-icon { background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%); }
@@ -1339,7 +1339,7 @@ export default {
 
 .rts-top-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+  background: linear-gradient(90deg, var(--primary-color, #4f46e5), #a78bfa);
   border-radius: 999px;
   transition: width 0.4s ease;
 }

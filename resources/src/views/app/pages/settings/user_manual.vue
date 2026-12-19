@@ -159,7 +159,7 @@
           <b-badge variant="light" class="border text-dark">{{ activeDetail.route }}</b-badge>
         </div>
 
-        <div class="border rounded p-2 mb-3" style="border-left: 3px solid #663399 !important;">
+        <div class="border rounded p-2 mb-3" style="border-left: 3px solid var(--primary-color, #4f46e5) !important;">
           <div class="small text-uppercase font-weight-bold text-muted">Menu Direction</div>
           <div class="small font-weight-bold text-dark mt-1">{{ activeDetail.menuDirection }}</div>
         </div>

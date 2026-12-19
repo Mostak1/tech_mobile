@@ -176,7 +176,7 @@ export default {
 </script>
 
 <style scoped>
-.kpi { border-left: 4px solid #663399; }
+.kpi { border-left: 4px solid var(--primary-color, #4f46e5); }
 </style>
 
 

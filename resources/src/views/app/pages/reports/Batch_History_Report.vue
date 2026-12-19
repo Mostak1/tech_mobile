@@ -107,7 +107,7 @@
         <div v-else class="table-responsive">
           <table class="table table-hover table-sm vgt-table mb-0">
             <thead>
-              <tr style="background:#eef2ff;">
+              <tr style="background:var(--primary-color-soft, rgba(79, 70, 229, 0.12));">
                 <th style="color:#3730a3;">{{ $t('Type') || 'Type' }}</th>
                 <th style="color:#3730a3;">{{ $t('Date') }}</th>
                 <th style="color:#3730a3;">{{ $t('Reference') }}</th>

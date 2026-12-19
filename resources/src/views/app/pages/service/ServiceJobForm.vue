@@ -1419,7 +1419,7 @@ export default {
   width: 4px;
   background: #cbd5e1;
 }
-.pay-stat--total::before { background: linear-gradient(180deg, #6366f1, #8b5cf6); }
+.pay-stat--total::before { background: linear-gradient(180deg, #6366f1, var(--primary-color, #4f46e5)); }
 .pay-stat--paid::before { background: linear-gradient(180deg, #10b981, #059669); }
 .pay-stat--due::before { background: linear-gradient(180deg, #ef4444, #dc2626); }
 .pay-stat--settled::before { background: linear-gradient(180deg, #10b981, #059669); }
@@ -1435,7 +1435,7 @@ export default {
   background: #f1f5f9;
   color: #475569;
 }
-.pay-stat--total .pay-stat__icon { background: #eef2ff; color: #6366f1; }
+.pay-stat--total .pay-stat__icon { background: var(--primary-color-soft, rgba(79, 70, 229, 0.12)); color: #6366f1; }
 .pay-stat--paid .pay-stat__icon { background: #ecfdf5; color: #059669; }
 .pay-stat--due .pay-stat__icon { background: #fef2f2; color: #dc2626; }
 .pay-stat--settled .pay-stat__icon { background: #ecfdf5; color: #059669; }
@@ -1493,7 +1493,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px;
-  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+  background: linear-gradient(135deg, #f8fafc 0%, var(--primary-color-soft, rgba(79, 70, 229, 0.12)) 100%);
   border-bottom: 1px solid #eef0f4;
 }
 .pay-card__title {
@@ -1578,7 +1578,7 @@ export default {
 .pay-method {
   display: inline-block;
   padding: 4px 10px;
-  background: #eef2ff;
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));
   color: #4338ca;
   border-radius: 6px;
   font-size: 12.5px;

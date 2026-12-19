@@ -200,6 +200,15 @@ class StorefrontV1ThemeService
 
         $phone = (string) ($s->contact_phone ?? '');
 
+        $heroStyle = 'bento';
+        if (Schema::hasTable('ecommerce_cms_theme_configs')) {
+            $themeConfigRow = EcommerceCmsThemeConfig::where('theme_key', $activeId)->first();
+            $candidateStyle = $themeConfigRow?->layout_config['home']['hero_style'] ?? 'bento';
+            if (in_array($candidateStyle, ['bento', 'slider_split'], true)) {
+                $heroStyle = $candidateStyle;
+            }
+        }
+
         return [
             'active_theme' => $activeTheme,
             'themes' => $themes,
@@ -216,6 +225,7 @@ class StorefrontV1ThemeService
                 'footer' => $this->buildFooter($s, $tenant, $socialLinks, $phone),
                 'hero_banners' => [
                     'enabled' => true,
+                    'style' => $heroStyle,
                     'main' => $mainBanners,
                     'side' => $sideBanners,
                 ],
@@ -347,7 +357,7 @@ class StorefrontV1ThemeService
         ];
 
         return array_merge([
-            'home' => ['template_id' => "{$themeId}.home", 'sections' => ['hero', 'featured-categories', 'featured-products', 'deals', 'category-shelves', 'brands']],
+            'home' => ['template_id' => "{$themeId}.home", 'hero_style' => 'bento', 'sections' => ['hero', 'featured-categories', 'featured-products', 'deals', 'category-shelves', 'brands']],
             'shop' => ['template_id' => "{$themeId}.category", 'sections' => ['collection-heading', 'category-rail', 'filters', 'product-grid']],
             'category' => ['template_id' => "{$themeId}.category", 'sections' => ['category-heading', 'category-rail', 'filters', 'product-grid']],
             'product' => ['template_id' => "{$themeId}.product", 'sections' => ['breadcrumbs', 'product-summary', 'details', 'related-products']],

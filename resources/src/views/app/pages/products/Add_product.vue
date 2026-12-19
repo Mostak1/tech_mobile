@@ -2964,9 +2964,9 @@ export default {
      ----------------------------------------------------------- */
   .product-create-page {
     --pc-primary: #6366f1;
-    --pc-primary-strong: #4f46e5;
-    --pc-primary-soft: #eef2ff;
-    --pc-accent: #8b5cf6;
+    --pc-primary-strong: var(--primary-color, #4f46e5);
+    --pc-primary-soft: var(--primary-color-soft, rgba(79, 70, 229, 0.12));
+    --pc-accent: var(--primary-color, #4f46e5);
     --pc-success: #10b981;
     --pc-warn: #f59e0b;
     --pc-danger: #ef4444;
@@ -3899,7 +3899,7 @@ export default {
 
   /* ===== Variant Input ===== */
   .product-create-page .variant-input-group {
-    background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
+    background: linear-gradient(135deg, #f5f7ff 0%, var(--primary-color-soft, rgba(79, 70, 229, 0.12)) 100%);
     padding: 1rem;
     border-radius: 12px;
     border: 1px solid rgba(99, 102, 241, 0.15);
@@ -3979,7 +3979,7 @@ export default {
   }
 
   .product-create-page .combo-total {
-    background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
+    background: linear-gradient(135deg, #f5f7ff 0%, var(--primary-color-soft, rgba(79, 70, 229, 0.12)) 100%);
     padding: 1rem 1.25rem;
     border-radius: 12px;
     border: 1px solid rgba(99, 102, 241, 0.15);
@@ -4312,7 +4312,7 @@ export default {
     border-color: #2a2a2a;
   }
   body.dark-theme .product-create-page .image-upload-wrapper:hover {
-    border-color: #8b5cf6;
+    border-color: var(--primary-color, #4f46e5);
     background: rgba(139, 92, 246, 0.08);
   }
 
@@ -4321,7 +4321,7 @@ export default {
     background: linear-gradient(180deg, #1a1a1a 0%, #202020 100%);
   }
   body.dark-theme .product-create-page .product-gallery-dropzone:hover {
-    border-color: #8b5cf6;
+    border-color: var(--primary-color, #4f46e5);
     background: rgba(139, 92, 246, 0.08);
     box-shadow: 0 2px 12px rgba(139, 92, 246, 0.18);
   }

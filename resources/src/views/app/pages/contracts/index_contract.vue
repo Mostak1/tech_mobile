@@ -247,5 +247,5 @@ export default {
 .badge.status-draft { background: #6b7280; }
 .badge.status-cancelled { background: #f59e0b; }
 .badge.party-customer { background: #3b82f6; color: #fff; }
-.badge.party-employee { background: #8b5cf6; color: #fff; }
+.badge.party-employee { background: var(--primary-color, #4f46e5); color: #fff; }
 </style>

@@ -105,7 +105,7 @@
                       <tr :key="'r-' + dIdx">
                         <td><span>{{detail.code}} ({{detail.name}})</span>
                           <p v-show="detail.is_imei && detail.imei_number !==null ">{{$t('IMEI_SN')}} : {{detail.imei_number}}</p>
-                          <span v-if="detail.is_batch_tracked" class="badge ml-1" style="background:#eef2ff; color:#4f46e5; font-weight:600; letter-spacing:0.3px;">
+                          <span v-if="detail.is_batch_tracked" class="badge ml-1" style="background:var(--primary-color-soft, rgba(79, 70, 229, 0.12)); color:var(--primary-color, #4f46e5); font-weight:600; letter-spacing:0.3px;">
                             <lucide-icon name="package" style="margin-right:3px;" />{{ $t('Batches') || 'Batches' }}
                           </span>
                         </td>
@@ -119,7 +119,7 @@
                       <tr v-if="detail.is_batch_tracked && (detail.batches || []).length" :key="'b-' + dIdx" style="background:#ffffff;">
                         <td colspan="7" style="padding:0; border-top:0;">
                           <div style="margin:6px 4px 12px 4px; border:1px solid #e0e7ff; border-radius:8px; overflow:hidden; background:#f8faff;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 12px; background:#4f46e5; color:#fff;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 12px; background:var(--primary-color, #4f46e5); color:#fff;">
                               <div style="display:flex; align-items:center; gap:8px;">
                                 <lucide-icon name="package" />
                                 <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.3px;">{{ $t('Batches') || 'Batches' }}</span>
@@ -130,7 +130,7 @@
                             </div>
                             <table style="width:100%; border-collapse:collapse; font-size:12px;">
                               <thead>
-                                <tr style="background:#eef2ff;">
+                                <tr style="background:var(--primary-color-soft, rgba(79, 70, 229, 0.12));">
                                   <th style="padding:6px 10px; text-align:left; color:#3730a3; font-weight:700; text-transform:uppercase; font-size:10px; letter-spacing:0.3px;">{{ $t('Batch_No') || 'Batch No' }}</th>
                                   <th style="padding:6px 10px; text-align:left; color:#3730a3; font-weight:700; text-transform:uppercase; font-size:10px; letter-spacing:0.3px;">{{ $t('Mfg_Date') || 'Mfg Date' }}</th>
                                   <th style="padding:6px 10px; text-align:left; color:#3730a3; font-weight:700; text-transform:uppercase; font-size:10px; letter-spacing:0.3px;">{{ $t('Expiry_Date') || 'Expiry Date' }}</th>
@@ -155,7 +155,7 @@
                                   <td style="padding:6px 10px; text-align:right; color:#1f2937; font-weight:600;">
                                     {{ formatNumber(b.qty, 2) }} {{ detail.unit_sale }}
                                   </td>
-                                  <td style="padding:6px 10px; text-align:right; color:#4f46e5; font-weight:600;">
+                                  <td style="padding:6px 10px; text-align:right; color:var(--primary-color, #4f46e5); font-weight:600;">
                                     <span v-if="b.unit_price != null">{{ currentUser.currency }} {{ formatNumber(b.unit_price, 2) }}</span>
                                     <span v-else style="color:#9ca3af;">—</span>
                                   </td>

@@ -1713,7 +1713,7 @@ export default {
   align-items: center;
   gap: 4px;
   padding: 2px 6px;
-  background: #eef2ff;
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));
   border: 1px solid #c7d2fe;
   border-radius: 6px;
   font-size: 7.5pt;
@@ -2175,7 +2175,7 @@ export default {
   align-items: center;
   gap: 4px;
   padding: 2px 6px;
-  background: #eef2ff;
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));
   border: 1px solid #c7d2fe;
   border-radius: 6px;
   font-size: 7.5pt;

@@ -1536,7 +1536,7 @@ onBeforeUnmount(() => {
 }
 
 .warehouse-filter >>> .v-select .vs__dropdown-option--highlight {
-  background: #8B5CF6 !important;
+  background: var(--primary-color, #4f46e5) !important;
   color: white !important;
 }
 
@@ -1563,8 +1563,8 @@ onBeforeUnmount(() => {
 }
 
 .date-picker-btn:hover {
-  border-color: #8B5CF6;
-  color: #8B5CF6;
+  border-color: var(--primary-color, #4f46e5);
+  color: var(--primary-color, #4f46e5);
 }
 
 .quick-wrap .btn {
@@ -1617,7 +1617,7 @@ onBeforeUnmount(() => {
 }
 
 .sales-card .stat-card-icon {
-  background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+  background: linear-gradient(135deg, var(--primary-color, #4f46e5) 0%, #A78BFA 100%);
   color: white;
 }
 
@@ -1692,7 +1692,7 @@ onBeforeUnmount(() => {
 }
 
 .stat-card-link {
-  color: #8B5CF6;
+  color: var(--primary-color, #4f46e5);
   font-size: 0.875rem;
   text-decoration: none;
   font-weight: 500;
@@ -1880,7 +1880,7 @@ onBeforeUnmount(() => {
 }
 
 .stock-icon-wholesale {
-  background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+  background: linear-gradient(135deg, var(--primary-color, #4f46e5) 0%, #A78BFA 100%);
 }
 
 .stock-value-item .info-card-item-label {
@@ -1977,7 +1977,7 @@ onBeforeUnmount(() => {
 }
 
 .sales-dot {
-  background: #8B5CF6;
+  background: var(--primary-color, #4f46e5);
 }
 
 .purchases-dot {
@@ -2028,7 +2028,7 @@ onBeforeUnmount(() => {
 }
 
 .table-card-link {
-  color: #8B5CF6;
+  color: var(--primary-color, #4f46e5);
   font-size: 0.875rem;
   text-decoration: none;
   font-weight: 500;
@@ -2211,7 +2211,7 @@ onBeforeUnmount(() => {
 .welcome-icon {
   width: 80px;
   height: 80px;
-  background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+  background: linear-gradient(135deg, var(--primary-color, #4f46e5) 0%, #A78BFA 100%);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;

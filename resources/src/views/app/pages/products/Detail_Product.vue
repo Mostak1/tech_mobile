@@ -58,7 +58,7 @@
         <div
           class="pd-hero"
           :style="{
-            background: 'linear-gradient(135deg, var(--primary-color-darker, #2e1065) 0%, var(--primary-color, #4f46e5) 100%)',
+            background: 'linear-gradient(135deg, var(--primary-color-darker, #2e1065) 0%, var(--primary-color, var(--primary-color, #4f46e5)) 100%)',
             borderRadius: '20px',
             padding: '32px',
             color: '#fff',
@@ -200,7 +200,7 @@
               <div>
                 <h6 :style="summaryCardHeaderTitleStyle">Pricing Summary</h6>
               </div>
-              <div :style="summaryCardIconWrapperStyle('var(--primary-color, #4f46e5)', 'var(--primary-color-soft, #eef2ff)')">
+              <div :style="summaryCardIconWrapperStyle('var(--primary-color, var(--primary-color, #4f46e5))', 'var(--primary-color-soft, var(--primary-color-soft, rgba(79, 70, 229, 0.12)))')">
                 <lucide-icon name="trending-up" style="width: 18px; height: 18px;" />
               </div>
             </div>
@@ -277,7 +277,7 @@
           <!-- Left: Key Specs -->
           <div :style="cardStyle">
             <div :style="cardHeaderStyle">
-              <lucide-icon name="info" :style="{ marginRight: '8px', color: 'var(--primary-color, #4f46e5)' }" />
+              <lucide-icon name="info" :style="{ marginRight: '8px', color: 'var(--primary-color, var(--primary-color, #4f46e5))' }" />
               Key Physical Specs
             </div>
             <div :style="{ padding: '16px 20px' }">
@@ -321,7 +321,7 @@
           <!-- Right: Product Notes -->
           <div :style="cardStyle">
             <div :style="cardHeaderStyle">
-              <lucide-icon name="file-pen" :style="{ marginRight: '8px', color: '#8b5cf6' }" />
+              <lucide-icon name="file-pen" :style="{ marginRight: '8px', color: 'var(--primary-color, #4f46e5)' }" />
               Product Notes
             </div>
             <div :style="{ padding: '20px', minHeight: '150px' }">
@@ -524,7 +524,7 @@
                           <tr v-for="s in salesHistory" :key="s.id" :style="trHover">
                             <td :style="tdStyle">{{ formatDisplayDate(s.date) }}</td>
                             <td :style="tdStyle">
-                              <router-link :to="'/app/sales/detail/' + s.sale_id" :style="{ color: 'var(--primary-color, #4f46e5)', fontWeight: '700' }">
+                              <router-link :to="'/app/sales/detail/' + s.sale_id" :style="{ color: 'var(--primary-color, var(--primary-color, #4f46e5))', fontWeight: '700' }">
                                 {{ s.ref }}
                               </router-link>
                             </td>
@@ -600,7 +600,7 @@
                           <tr v-for="p in purchasesHistory" :key="p.id" :style="trHover">
                             <td :style="tdStyle">{{ formatDisplayDate(p.date) }}</td>
                             <td :style="tdStyle">
-                              <router-link :to="'/app/purchases/detail/' + p.purchase_id" :style="{ color: 'var(--primary-color, #4f46e5)', fontWeight: '700' }">
+                              <router-link :to="'/app/purchases/detail/' + p.purchase_id" :style="{ color: 'var(--primary-color, var(--primary-color, #4f46e5))', fontWeight: '700' }">
                                 {{ p.ref }}
                               </router-link>
                             </td>
@@ -1697,13 +1697,13 @@ export default {
   transition: all 0.2s;
 }
 ::v-deep .custom-nav-tabs .nav-link:hover {
-  color: var(--primary-color, #4f46e5);
+  color: var(--primary-color, var(--primary-color, #4f46e5));
   background-color: #f8fafc;
 }
 ::v-deep .custom-nav-tabs .nav-link.active {
-  color: var(--primary-color, #4f46e5) !important;
+  color: var(--primary-color, var(--primary-color, #4f46e5)) !important;
   background-color: #f8fafc !important;
-  border-bottom: 3px solid var(--primary-color, #4f46e5) !important;
+  border-bottom: 3px solid var(--primary-color, var(--primary-color, #4f46e5)) !important;
 }
 
 /* Specs Table */

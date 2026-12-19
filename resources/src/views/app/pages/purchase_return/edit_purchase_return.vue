@@ -99,7 +99,7 @@
                               <div v-if="detail.is_batch_tracked" class="mt-1">
                                 <span
                                   class="badge"
-                                  style="background:#eef2ff; color:#4f46e5; font-weight:600; letter-spacing:0.3px;"
+                                  style="background:var(--primary-color-soft, rgba(79, 70, 229, 0.12)); color:var(--primary-color, #4f46e5); font-weight:600; letter-spacing:0.3px;"
                                   :title="$t('Auto_FEFO_Hint') || 'Oldest-expiring batches will be auto-allocated (FEFO) when this return is completed.'"
                                 >
                                   <lucide-icon name="package" style="margin-right:3px;" />{{ $t('Batches') || 'Batches' }} · FEFO

@@ -237,13 +237,13 @@ export default {
 }
 
 .layout-option:hover {
-  border-color: #663399;
-  background: #f7f7f7;
+  border-color: var(--primary-color, #4f46e5);
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.08));
 }
 
 .layout-option.active {
-  border-color: #663399;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border-color: var(--primary-color, #4f46e5);
+  background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));
 }
 
 .layout-option input[type="radio"] {
@@ -258,17 +258,17 @@ export default {
   gap: 10px;
   font-size: 14px;
   font-weight: 500;
-  color: #47404f;
+  color: var(--app-text, #47404f);
   width: 100%;
 }
 
 .option-label i {
   font-size: 20px;
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
 }
 
 .layout-option.active .option-label {
-  color: #663399;
+  color: var(--primary-color, #4f46e5);
   font-weight: 600;
 }
 

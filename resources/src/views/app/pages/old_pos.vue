@@ -7929,7 +7929,7 @@ $transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       align-items: center;
       justify-content: space-between;
       padding: 6px 10px;
-      background: #4f46e5;
+      background: var(--primary-color, #4f46e5);
       color: #ffffff;
       border-radius: 8px 8px 0 0;
     }
@@ -7957,7 +7957,7 @@ $transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     .item-batches-add-btn {
       padding: 3px 10px;
       background: #ffffff;
-      color: #4f46e5;
+      color: var(--primary-color, #4f46e5);
       border: none;
       border-radius: 6px;
       font-size: 11px;

@@ -130,7 +130,7 @@
             <!-- Stats + progress -->
             <b-row class="w-100">
               <b-col md="3" class="mb-3">
-                <b-card class="h-100 shadow-sm border-0" style="background:linear-gradient(135deg,#eef2ff,#e0e7ff)">
+                <b-card class="h-100 shadow-sm border-0" style="background:linear-gradient(135deg,var(--primary-color-soft, rgba(79, 70, 229, 0.12)),#e0e7ff)">
                   <div class="d-flex align-items-center">
                     <div class="mr-3" style="font-size:26px">👥</div>
                     <div>

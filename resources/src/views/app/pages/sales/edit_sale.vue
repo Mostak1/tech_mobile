@@ -152,7 +152,7 @@
                               {{ $t('Warehouse_Locations') }}: <strong>{{ detail.warehouse_location }}</strong>
                             </div>
                             <div v-if="detail.is_batch_tracked" class="mt-1">
-                              <span class="badge" style="background: #eef2ff; color: #4f46e5; font-weight: 600; letter-spacing: 0.3px;">
+                              <span class="badge" style="background: var(--primary-color-soft, rgba(79, 70, 229, 0.12)); color: var(--primary-color, #4f46e5); font-weight: 600; letter-spacing: 0.3px;">
                                 <lucide-icon name="package" style="margin-right: 3px;" />{{ $t('Batches') || 'Batches' }}
                               </span>
                             </div>
@@ -202,7 +202,7 @@
                         <tr v-if="detail.is_batch_tracked" :key="'batches-' + detail.detail_id" style="background: transparent;">
                           <td colspan="9" style="padding: 0; border-top: 0;">
                             <div style="margin: 6px 8px 14px 8px; border: 1px solid #e0e7ff; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg, #f8faff 0%, #ffffff 100%);">
-                              <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;">
+                              <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: linear-gradient(135deg, var(--primary-color, #4f46e5) 0%, #7c3aed 100%); color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;">
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                   <lucide-icon name="package" />
                                   <span>{{ $t('Batches') || 'Batches' }}</span>
@@ -216,7 +216,7 @@
                                 <button
                                   type="button"
                                   @click="add_batch_to_detail(detail)"
-                                  style="padding: 4px 10px; font-size: 11px; font-weight: 600; background: #ffffff; color: #4f46e5; border: none; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center;"
+                                  style="padding: 4px 10px; font-size: 11px; font-weight: 600; background: #ffffff; color: var(--primary-color, #4f46e5); border: none; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center;"
                                 >
                                   <lucide-icon name="plus" style="margin-right: 4px;" />{{ $t('Add') || 'Add' }}
                                 </button>
@@ -239,7 +239,7 @@
 
                               <table v-else style="width: 100%; border-collapse: collapse; font-size: 12px;">
                                 <thead>
-                                  <tr style="background: #eef2ff;">
+                                  <tr style="background: var(--primary-color-soft, rgba(79, 70, 229, 0.12));">
                                     <th style="padding: 7px 10px; text-align: left; color: #3730a3; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.3px;">{{ $t('Batch_No') }} *</th>
                                     <th style="padding: 7px 10px; text-align: left; color: #3730a3; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.3px;">{{ $t('Expiry_Date') }}</th>
                                     <th style="padding: 7px 10px; text-align: right; color: #3730a3; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.3px;">{{ $t('Available') || 'Available' }}</th>

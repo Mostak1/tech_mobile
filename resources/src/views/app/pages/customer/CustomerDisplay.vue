@@ -489,7 +489,7 @@ export default {
 }
 
 .light .price-value {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  background: linear-gradient(135deg, #3b82f6, var(--primary-color, #4f46e5));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

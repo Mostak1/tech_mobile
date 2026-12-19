@@ -976,7 +976,7 @@ export default {
   }
 
   .reference-icon {
-    color: #8b5cf6;
+    color: var(--primary-color, #4f46e5);
   }
 
   .card-title {

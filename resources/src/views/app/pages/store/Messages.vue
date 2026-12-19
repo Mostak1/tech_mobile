@@ -301,7 +301,7 @@ export default {
 }
 
 .messages-search .form-control:focus {
-  border-color: #4f46e5;
+  border-color: var(--primary-color, #4f46e5);
   box-shadow: none;
 }
 
@@ -313,8 +313,8 @@ export default {
   justify-content: center;
   border-top-right-radius: 8px;
   border-bottom-right-radius: 8px;
-  background: #4f46e5;
-  border-color: #4f46e5;
+  background: var(--primary-color, #4f46e5);
+  border-color: var(--primary-color, #4f46e5);
   color: #fff;
   box-shadow: none;
 }
@@ -349,8 +349,8 @@ export default {
 }
 
 .messages-unread .custom-control-input:checked ~ .custom-control-label::before {
-  background-color: #4f46e5;
-  border-color: #4f46e5;
+  background-color: var(--primary-color, #4f46e5);
+  border-color: var(--primary-color, #4f46e5);
 }
 
 .messages-unread .custom-control-input:focus ~ .custom-control-label::before {
