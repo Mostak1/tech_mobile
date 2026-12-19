@@ -19,6 +19,8 @@ jobs:
           username: pos@pos.techseba.com
           password: Mostak%12361236
           port: 21
+          protocol: ftp
+          timeout: 30000000
           server-dir: pos.techseba.com/
           exclude: |
             **/.git*
