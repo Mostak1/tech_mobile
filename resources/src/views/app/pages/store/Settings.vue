@@ -432,8 +432,23 @@
                   </div>
                 </div>
 
+                <div v-if="themeConfig.layout_config.home.show_categories" class="row mt-3 pt-3 border-top">
+                  <div class="col-md-12">
+                    <b-form-group label="Homepage Category Carousels (leave empty for automatic first 5 categories)" class="mb-0">
+                      <v-select
+                        v-model="themeConfig.layout_config.home.category_ids"
+                        multiple
+                        :reduce="c => c.id"
+                        label="name"
+                        :options="categories"
+                        placeholder="Select categories to show on homepage..."
+                      />
+                    </b-form-group>
+                  </div>
+                </div>
+
                 <div v-if="themeConfig.layout_config.home.show_brands" class="row mt-3 pt-3 border-top">
-                  <div class="col-md-3">
+                  <div class="col-md-2">
                     <b-form-group label="Brands Eyebrow" class="mb-md-0">
                       <b-form-input size="sm" v-model="themeConfig.layout_config.home.brands_eyebrow" placeholder="Curated Houses" />
                     </b-form-group>
@@ -444,11 +459,16 @@
                     </b-form-group>
                   </div>
                   <div class="col-md-3">
+                    <b-form-group label="Brand Card Tagline" class="mb-md-0">
+                      <b-form-input size="sm" v-model="themeConfig.layout_config.home.brands_tagline" placeholder="Official Collection" />
+                    </b-form-group>
+                  </div>
+                  <div class="col-md-2">
                     <b-form-group label="Brands CTA Label" class="mb-md-0">
                       <b-form-input size="sm" v-model="themeConfig.layout_config.home.brands_cta_label" placeholder="Explore All" />
                     </b-form-group>
                   </div>
-                  <div class="col-md-3">
+                  <div class="col-md-2">
                     <b-form-group label="Brands CTA Link" class="mb-0">
                       <b-form-input size="sm" v-model="themeConfig.layout_config.home.brands_cta_url" placeholder="/shop" />
                     </b-form-group>
@@ -996,6 +1016,7 @@ export default {
       homeRows: [],
       warehouses: [],
       currencies: [],
+      categories: [],
       pendingCustomersCount: 0,
 
       socialEditIdx: null,
@@ -1210,11 +1231,13 @@ export default {
       }
       if (lc.home.show_hero === undefined) this.$set(lc.home, 'show_hero', true)
       if (lc.home.show_categories === undefined) this.$set(lc.home, 'show_categories', true)
+      if (!Array.isArray(lc.home.category_ids)) this.$set(lc.home, 'category_ids', [])
       if (lc.home.show_brands === undefined) this.$set(lc.home, 'show_brands', true)
       if (lc.home.brands_eyebrow === undefined) this.$set(lc.home, 'brands_eyebrow', 'Curated Houses')
       if (lc.home.brands_title === undefined) this.$set(lc.home, 'brands_title', 'Our Brands')
       if (lc.home.brands_cta_label === undefined) this.$set(lc.home, 'brands_cta_label', 'Explore All')
       if (lc.home.brands_cta_url === undefined) this.$set(lc.home, 'brands_cta_url', '/shop')
+      if (lc.home.brands_tagline === undefined) this.$set(lc.home, 'brands_tagline', 'Official Collection')
 
       if (!lc.header || typeof lc.header !== 'object') {
         this.$set(lc, 'header', { links: [] })
@@ -1432,6 +1455,7 @@ export default {
         this.settings = settings || {}
         this.warehouses = warehouses
         this.currencies = currencies
+        this.categories = Array.isArray(payload && payload.categories) ? payload.categories : []
         this.pendingCustomersCount = (payload && payload.pending_customers_count) || 0
 
         var merged = Object.assign({}, this.form, settings)

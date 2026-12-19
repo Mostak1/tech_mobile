@@ -139,57 +139,64 @@ class StorefrontV1ThemeService
             self::THEMES
         ));
 
-        if ($isPreview) {
+        $previewThemeOverride = trim((string) request()->query('preview_theme', request()->header('X-Preview-Theme', '')));
+        $isExplicitThemePreview = $previewThemeOverride !== '';
+
+        $bannerQuery = StoreBanner::query()->where('active', true);
+        if (Schema::hasColumn('store_banners', 'sort_order')) {
+            $bannerQuery->orderBy('sort_order');
+        }
+        $banners = $isExplicitThemePreview ? collect() : $bannerQuery->orderBy('id')->get();
+
+        $dbMainBanners = $banners->whereIn('position', ['hero', 'top_left', 'center'])->map(fn ($b) => [
+            'image_path' => (string) ($b->image ?? ''),
+            'image_url' => $b->image ? $this->assetUrl($b->image) : null,
+            'title' => (string) ($b->title ?? ''),
+            'subtitle' => (string) ($b->subtitle ?? ''),
+            'badge' => (string) ($b->badge ?? ''),
+            'link' => ! empty($b->link) ? (string) $b->link : '/shop',
+        ])->values()->all();
+
+        $dbSideBanners = $banners->where('position', 'top_right')->map(fn ($b) => [
+            'image_path' => (string) ($b->image ?? ''),
+            'image_url' => $b->image ? $this->assetUrl($b->image) : null,
+            'title' => (string) ($b->title ?? ''),
+            'subtitle' => (string) ($b->subtitle ?? ''),
+            'badge' => (string) ($b->badge ?? ''),
+            'link' => ! empty($b->link) ? (string) $b->link : '/offers',
+        ])->values()->all();
+
+        if (! empty($dbMainBanners)) {
+            $mainBanners = $dbMainBanners;
+        } elseif ($isPreview) {
             $demoBanners = $demoService->heroBanners($activeId);
             $mainBanners = array_values((array) ($demoBanners['main'] ?? []));
+        } else {
+            $heroImg = ! empty($s->hero_image_path) ? $s->hero_image_path : 'images/store/demo/hero-main.svg';
+            $mainBanners = [[
+                'image_path' => (string) $heroImg,
+                'image_url' => $this->assetUrl($heroImg),
+                'title' => (string) ($s->hero_title ?: 'Pure & Fresh Essentials'),
+                'subtitle' => (string) ($s->hero_subtitle ?: 'Handpicked quality products delivered directly to your doorstep.'),
+                'badge' => '100% Authentic',
+                'link' => '/shop',
+            ]];
+        }
+
+        if (! empty($dbSideBanners)) {
+            $sideBanners = $dbSideBanners;
+        } elseif ($isPreview) {
+            $demoBanners = $demoService->heroBanners($activeId);
             $sideBanners = array_values((array) ($demoBanners['side'] ?? []));
         } else {
-            $bannerQuery = StoreBanner::query()->where('active', true);
-            if (Schema::hasColumn('store_banners', 'sort_order')) {
-                $bannerQuery->orderBy('sort_order');
-            }
-            $banners = $bannerQuery->orderBy('id')->get();
-
-            $mainBanners = $banners->whereIn('position', ['hero', 'top_left', 'center'])->map(fn ($b) => [
-                'image_path' => (string) ($b->image ?? ''),
-                'image_url' => $b->image ? $this->assetUrl($b->image) : null,
-                'title' => (string) ($b->title ?? ''),
-                'subtitle' => (string) ($b->subtitle ?? ''),
-                'badge' => (string) ($b->badge ?? ''),
-                'link' => ! empty($b->link) ? (string) $b->link : '/shop',
-            ])->values()->all();
-
-            if (empty($mainBanners)) {
-                $heroImg = ! empty($s->hero_image_path) ? $s->hero_image_path : 'images/store/demo/hero-main.svg';
-                $mainBanners[] = [
-                    'image_path' => (string) $heroImg,
-                    'image_url' => $this->assetUrl($heroImg),
-                    'title' => (string) ($s->hero_title ?: 'Pure & Fresh Essentials'),
-                    'subtitle' => (string) ($s->hero_subtitle ?: 'Handpicked quality products delivered directly to your doorstep.'),
-                    'badge' => '100% Authentic',
-                    'link' => '/shop',
-                ];
-            }
-
-            $sideBanners = $banners->where('position', 'top_right')->map(fn ($b) => [
-                'image_path' => (string) ($b->image ?? ''),
-                'image_url' => $b->image ? $this->assetUrl($b->image) : null,
-                'title' => (string) ($b->title ?? ''),
-                'subtitle' => (string) ($b->subtitle ?? ''),
-                'badge' => (string) ($b->badge ?? ''),
-                'link' => ! empty($b->link) ? (string) $b->link : '/offers',
-            ])->values()->all();
-
-            if (empty($sideBanners)) {
-                $sideBanners[] = [
-                    'image_path' => 'images/store/demo/hero-side.svg',
-                    'image_url' => asset('images/store/demo/hero-side.svg'),
-                    'title' => 'Exclusive Combo Deals',
-                    'subtitle' => 'Use code WELCOME10 at checkout',
-                    'badge' => 'Save 25%',
-                    'link' => '/shop?on_sale=1',
-                ];
-            }
+            $sideBanners = [[
+                'image_path' => 'images/store/demo/hero-side.svg',
+                'image_url' => asset('images/store/demo/hero-side.svg'),
+                'title' => 'Exclusive Combo Deals',
+                'subtitle' => 'Use code WELCOME10 at checkout',
+                'badge' => 'Save 25%',
+                'link' => '/shop?on_sale=1',
+            ]];
         }
 
         $socialLinks = collect($s->social_links ?? [])->map(function ($item, $key) {
@@ -247,11 +254,13 @@ class StorefrontV1ThemeService
                 'home_config' => [
                     'show_hero' => array_key_exists('show_hero', $homeCfg) ? (bool) $homeCfg['show_hero'] : true,
                     'show_categories' => array_key_exists('show_categories', $homeCfg) ? (bool) $homeCfg['show_categories'] : true,
+                    'category_ids' => array_values(array_filter(array_map('intval', (array) ($homeCfg['category_ids'] ?? [])))),
                     'show_brands' => array_key_exists('show_brands', $homeCfg) ? (bool) $homeCfg['show_brands'] : true,
                     'brands_eyebrow' => trim((string) ($homeCfg['brands_eyebrow'] ?? '')) ?: 'Curated Houses',
                     'brands_title' => trim((string) ($homeCfg['brands_title'] ?? '')) ?: 'Our Brands',
                     'brands_cta_label' => trim((string) ($homeCfg['brands_cta_label'] ?? '')) ?: 'Explore All',
                     'brands_cta_url' => trim((string) ($homeCfg['brands_cta_url'] ?? '')) ?: '/shop',
+                    'brands_tagline' => trim((string) ($homeCfg['brands_tagline'] ?? '')) ?: 'Official Collection',
                 ],
                 'hero_banners' => [
                     'enabled' => true,

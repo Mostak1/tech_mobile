@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Store;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Collection;
 use App\Models\Currency;
 use App\Models\EcommerceCmsThemeConfig;
@@ -119,11 +120,14 @@ class SettingsApiController extends Controller
             'default_layouts' => $defaultLayouts,
         ];
 
+        $categories = Category::whereNull('deleted_at')->orderBy('name')->get(['id', 'name']);
+
         return response()->json([
             'settings' => $s,
             'theme_config' => $themeConfig,
             'warehouses' => $warehouses,
             'currencies' => $currencies,
+            'categories' => $categories,
             'pending_customers_count' => $pendingCustomersCount,
         ]);
     }
