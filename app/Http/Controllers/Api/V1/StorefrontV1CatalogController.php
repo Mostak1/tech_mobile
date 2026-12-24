@@ -346,13 +346,25 @@ class StorefrontV1CatalogController extends Controller
 
     protected function formatProduct(Product $p): array
     {
-        $fn = method_exists($p, 'primaryProductImageFilename') ? $p->primaryProductImageFilename() : ($p->image ?? null);
-        $primaryImg = $fn ? asset('images/products/'.$fn) : asset('images/products/no-image.png');
+        $rawGallery = method_exists($p, 'productGalleryFilenames')
+            ? $p->productGalleryFilenames()
+            : collect($p->images ?? [])->map(fn ($img) => trim((string) ($img->image_path ?? $img->image ?? '')))->filter()->values()->all();
 
-        $images = collect($p->images ?? [])->map(fn ($img) => asset('images/products/'.ltrim((string) ($img->image_path ?? $img->image ?? ''), '/')))->values()->all();
-        if (empty($images)) {
-            $images = [$primaryImg];
-        }
+        $realFilenames = collect($rawGallery)
+            ->map(fn ($path) => ltrim((string) $path, '/'))
+            ->filter(fn ($path) => $path !== '' && basename($path) !== 'no-image.png')
+            ->unique()
+            ->values();
+
+        $fn = method_exists($p, 'primaryProductImageFilename') ? $p->primaryProductImageFilename() : ($p->image ?? null);
+        $primaryFn = ($fn && basename((string) $fn) !== 'no-image.png')
+            ? ltrim((string) $fn, '/')
+            : ($realFilenames->first() ?? 'no-image.png');
+        $primaryImg = asset('images/products/'.$primaryFn);
+
+        $images = $realFilenames->isNotEmpty()
+            ? $realFilenames->map(fn ($path) => asset('images/products/'.$path))->values()->all()
+            : [$primaryImg];
 
         $pd = method_exists($p, 'computeFinalPrice') ? $p->computeFinalPrice() : ['final' => (float) $p->price, 'base' => (float) $p->price];
         $selling = (float) ($pd['final'] ?? $p->price ?? 0);

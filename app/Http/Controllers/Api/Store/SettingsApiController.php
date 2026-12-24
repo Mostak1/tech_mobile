@@ -394,6 +394,12 @@ class SettingsApiController extends Controller
                 ? $rawThemeConfig['layout_config']
                 : ($existingTheme?->layout_config ?: $themeService->defaultLayoutsForTheme($activeId));
 
+            if (is_array($layoutConfig['home'] ?? null)) {
+                $validCardStyles = ['auto', 'theme-a', 'theme-b', 'theme-c', 'theme-d', 'theme-e'];
+                $cardStyle = (string) ($layoutConfig['home']['product_card_style'] ?? 'auto');
+                $layoutConfig['home']['product_card_style'] = in_array($cardStyle, $validCardStyles, true) ? $cardStyle : 'auto';
+            }
+
             $themeLogoPath = $existingTheme?->logo_path;
             if ($request->hasFile('theme_logo')) {
                 if ($themeLogoPath && File::exists(public_path($themeLogoPath))) {

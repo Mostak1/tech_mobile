@@ -227,6 +227,11 @@ class StorefrontV1ThemeService
             $heroStyle = $candidateStyle;
         }
 
+        $validCardStyles = ['auto', 'theme-a', 'theme-b', 'theme-c', 'theme-d', 'theme-e'];
+        $candidateCardStyle = (string) ($homeCfg['product_card_style'] ?? 'auto');
+        $productCardStyle = in_array($candidateCardStyle, $validCardStyles, true) ? $candidateCardStyle : 'auto';
+        $resolvedCardStyle = $productCardStyle === 'auto' ? $activeId : $productCardStyle;
+
         $headerLinks = collect($headerCfg['links'] ?? [])
             ->filter(fn ($item) => is_array($item) && ! empty(trim((string) ($item['label'] ?? ''))))
             ->map(fn ($item) => [
@@ -262,6 +267,8 @@ class StorefrontV1ThemeService
                     'brands_cta_label' => trim((string) ($homeCfg['brands_cta_label'] ?? '')) ?: 'Explore All',
                     'brands_cta_url' => trim((string) ($homeCfg['brands_cta_url'] ?? '')) ?: '/shop',
                     'brands_tagline' => trim((string) ($homeCfg['brands_tagline'] ?? '')) ?: 'Official Collection',
+                    'product_card_style' => $productCardStyle,
+                    'resolved_product_card_style' => $resolvedCardStyle,
                 ],
                 'hero_banners' => [
                     'enabled' => true,
@@ -400,6 +407,7 @@ class StorefrontV1ThemeService
             'home' => [
                 'template_id' => "{$themeId}.home",
                 'hero_style' => 'bento',
+                'product_card_style' => 'auto',
                 'show_hero' => true,
                 'show_categories' => true,
                 'show_brands' => true,

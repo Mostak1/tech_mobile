@@ -390,6 +390,34 @@
                 </div>
               </div>
 
+              <!-- Product Card Style (Cross-theme) -->
+              <div class="mb-4 p-3 border rounded" style="border-radius: 14px !important; background: var(--app-surface-2, #f8f9fa); border-color: var(--app-border, #e5e7eb) !important;">
+                <h6 class="font-weight-bold mb-1">Product Card Style</h6>
+                <small class="text-muted d-block mb-3">Choose any theme's product card design to use across your storefront, regardless of the active theme.</small>
+                <div class="row">
+                  <div v-for="opt in productCardStyleOptions" :key="opt.value" class="col-md-4 mb-3">
+                    <div
+                      role="button"
+                      class="p-3 rounded border h-100"
+                      :style="{
+                        borderRadius: '12px',
+                        cursor: 'pointer',
+                        background: 'var(--app-surface, #ffffff)',
+                        borderColor: productCardStyle === opt.value ? 'var(--primary-color, #4f46e5)' : 'var(--app-border, #e5e7eb)',
+                        boxShadow: productCardStyle === opt.value ? '0 0 0 2px var(--primary-color-soft, rgba(79,70,229,0.18))' : 'none',
+                      }"
+                      @click="productCardStyle = opt.value"
+                    >
+                      <div class="d-flex align-items-center justify-content-between mb-1">
+                        <strong class="text-dark">{{ opt.label }}</strong>
+                        <input type="radio" name="product_card_style" :value="opt.value" :checked="productCardStyle === opt.value" @change="productCardStyle = opt.value" />
+                      </div>
+                      <small class="text-muted d-block">{{ opt.description }}</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div class="row">
                 <div class="col-md-6">
                   <b-form-group :label="$t('Hero_Title')">
@@ -1156,6 +1184,30 @@ export default {
         this.$set(this.themeConfig.layout_config.home, 'hero_style', normalized)
       },
     },
+    productCardStyleOptions() {
+      return [
+        { value: 'auto', label: 'Theme Default', description: 'Use the native product card design of the active theme.' },
+        { value: 'theme-a', label: 'Theme A — Organic', description: 'Warm organic card with soft rounded corners and earthy badges.' },
+        { value: 'theme-b', label: 'Theme B — Grocery', description: 'Fresh grocery card with quick-add button and discount pills.' },
+        { value: 'theme-c', label: 'Theme C — Tech', description: 'High-contrast electronics card with crisp borders and specs.' },
+        { value: 'theme-d', label: 'Theme D — Luxury', description: 'Minimalist gallery card with black & gold luxury accents.' },
+        { value: 'theme-e', label: 'Theme E — Editorial', description: 'Full-bleed editorial portrait card with subtle hover actions.' },
+      ]
+    },
+    productCardStyle: {
+      get() {
+        const home = this.themeConfig && this.themeConfig.layout_config && this.themeConfig.layout_config.home
+        const val = home && home.product_card_style ? home.product_card_style : 'auto'
+        const valid = ['auto', 'theme-a', 'theme-b', 'theme-c', 'theme-d', 'theme-e']
+        return valid.includes(val) ? val : 'auto'
+      },
+      set(val) {
+        const valid = ['auto', 'theme-a', 'theme-b', 'theme-c', 'theme-d', 'theme-e']
+        const normalized = valid.includes(val) ? val : 'auto'
+        this.ensureCmsLayoutDefaults()
+        this.$set(this.themeConfig.layout_config.home, 'product_card_style', normalized)
+      },
+    },
     pageLayoutsMap() {
       const cfg = (this.themeConfig && this.themeConfig.layout_config) || {}
       const out = {}
@@ -1226,9 +1278,11 @@ export default {
         this.$set(lc, 'home', {
           template_id: `${this.themeConfig.theme_key || 'theme-e'}.home`,
           hero_style: 'bento',
+          product_card_style: 'auto',
           sections: ['hero', 'featured-categories', 'featured-products', 'deals', 'category-shelves', 'brands'],
         })
       }
+      if (lc.home.product_card_style === undefined) this.$set(lc.home, 'product_card_style', 'auto')
       if (lc.home.show_hero === undefined) this.$set(lc.home, 'show_hero', true)
       if (lc.home.show_categories === undefined) this.$set(lc.home, 'show_categories', true)
       if (!Array.isArray(lc.home.category_ids)) this.$set(lc.home, 'category_ids', [])
