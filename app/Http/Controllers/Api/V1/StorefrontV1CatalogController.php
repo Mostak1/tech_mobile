@@ -352,7 +352,7 @@ class StorefrontV1CatalogController extends Controller
 
         $realFilenames = collect($rawGallery)
             ->map(fn ($path) => ltrim((string) $path, '/'))
-            ->filter(fn ($path) => $path !== '' && basename($path) !== 'no-image.png')
+            ->filter(fn ($path) => $path !== '' && basename($path) !== 'no-image.png' && is_file(public_path('images/products/'.$path)))
             ->unique()
             ->values();
 
@@ -363,8 +363,9 @@ class StorefrontV1CatalogController extends Controller
         };
 
         $fn = method_exists($p, 'primaryProductImageFilename') ? $p->primaryProductImageFilename() : ($p->image ?? null);
-        $primaryFn = ($fn && basename((string) $fn) !== 'no-image.png')
-            ? ltrim((string) $fn, '/')
+        $cleanFn = $fn ? ltrim((string) $fn, '/') : '';
+        $primaryFn = ($cleanFn !== '' && basename($cleanFn) !== 'no-image.png' && is_file(public_path('images/products/'.$cleanFn)))
+            ? $cleanFn
             : ($realFilenames->first() ?? 'no-image.png');
         $primaryImg = $buildProductImageUrl($primaryFn);
 
