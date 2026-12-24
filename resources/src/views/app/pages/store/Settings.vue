@@ -408,10 +408,93 @@
                       }"
                       @click="productCardStyle = opt.value"
                     >
-                      <div class="d-flex align-items-center justify-content-between mb-1">
+                      <div class="d-flex align-items-center justify-content-between mb-2">
                         <strong class="text-dark">{{ opt.label }}</strong>
                         <input type="radio" name="product_card_style" :value="opt.value" :checked="productCardStyle === opt.value" @change="productCardStyle = opt.value" />
                       </div>
+
+                      <!-- Visual Mini Preview -->
+                      <div
+                        class="mb-2 p-2 d-flex justify-content-center align-items-center"
+                        style="background: var(--app-surface-2, #f8f9fa); border-radius: 10px; min-height: 148px;"
+                      >
+                        <div
+                          class="w-100"
+                          style="max-width: 132px; background: var(--app-surface, #ffffff);"
+                          :style="opt.cardBoxStyle"
+                        >
+                          <!-- Image Box -->
+                          <div
+                            class="position-relative d-flex align-items-center justify-content-center overflow-hidden"
+                            :style="opt.imageBoxStyle"
+                          >
+                            <span
+                              v-if="opt.badgeText"
+                              class="position-absolute font-weight-bold"
+                              style="top: 6px; left: 6px; font-size: 9px; padding: 1px 6px; line-height: 1.4;"
+                              :style="opt.badgeStyle"
+                            >
+                              {{ opt.badgeText }}
+                            </span>
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="opacity: 0.35; color: var(--app-muted, #6b7280);">
+                              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                              <circle cx="8.5" cy="8.5" r="1.5" />
+                              <polyline points="21 15 16 10 5 21" />
+                            </svg>
+
+                            <!-- Theme D hover bar inside image -->
+                            <div
+                              v-if="opt.value === 'theme-d'"
+                              class="position-absolute w-100 text-center font-weight-bold"
+                              style="bottom: 4px; left: 4px; right: 4px; width: auto !important; background: rgba(17,17,17,0.88); color: #ffffff; font-size: 8px; padding: 3px 4px; letter-spacing: 0.06em;"
+                            >
+                              ADD TO CART
+                            </div>
+
+                            <!-- Theme E floating '+' button -->
+                            <div
+                              v-if="opt.value === 'theme-e'"
+                              class="position-absolute d-flex align-items-center justify-content-center shadow-sm"
+                              style="bottom: 6px; right: 6px; width: 20px; height: 20px; border-radius: 999px; background: var(--app-surface, #ffffff); color: var(--app-text, #111827); font-size: 12px; font-weight: 700; border: 1px solid var(--app-border, #e5e7eb);"
+                            >
+                              +
+                            </div>
+                          </div>
+
+                          <!-- Card Body -->
+                          <div :class="opt.bodyAlign === 'center' ? 'text-center pt-2' : 'pt-2'">
+                            <div v-if="opt.bodyAlign === 'split'" class="d-flex align-items-center justify-content-between" style="gap: 6px;">
+                              <div class="flex-grow-1">
+                                <div style="height: 6px; width: 80%; border-radius: 3px; background: var(--app-text, #1f2937); opacity: 0.75;"></div>
+                                <div class="mt-1" style="height: 5px; width: 50%; border-radius: 3px; background: var(--app-muted, #6b7280); opacity: 0.4;"></div>
+                              </div>
+                              <div style="font-size: 9px; font-weight: 700; color: var(--app-text, #1f2937);">৳450</div>
+                            </div>
+
+                            <template v-else>
+                              <div
+                                :class="opt.bodyAlign === 'center' ? 'mx-auto' : ''"
+                                style="height: 6px; width: 82%; border-radius: 3px; background: var(--app-text, #1f2937); opacity: 0.75;"
+                              ></div>
+                              <div
+                                class="mt-1 font-weight-bold"
+                                style="font-size: 9px; color: var(--primary-color, #4f46e5);"
+                              >
+                                ৳450 <span style="text-decoration: line-through; opacity: 0.5; color: var(--app-muted, #6b7280); font-weight: 400;">৳520</span>
+                              </div>
+                              <div
+                                v-if="opt.buttonLabel"
+                                class="mt-1 text-center font-weight-bold"
+                                style="font-size: 8px; padding: 3px 6px;"
+                                :style="opt.buttonStyle"
+                              >
+                                {{ opt.buttonLabel }}
+                              </div>
+                            </template>
+                          </div>
+                        </div>
+                      </div>
+
                       <small class="text-muted d-block">{{ opt.description }}</small>
                     </div>
                   </div>
@@ -1186,12 +1269,78 @@ export default {
     },
     productCardStyleOptions() {
       return [
-        { value: 'auto', label: 'Theme Default', description: 'Use the native product card design of the active theme.' },
-        { value: 'theme-a', label: 'Theme A — Organic', description: 'Warm organic card with soft rounded corners and earthy badges.' },
-        { value: 'theme-b', label: 'Theme B — Grocery', description: 'Fresh grocery card with quick-add button and discount pills.' },
-        { value: 'theme-c', label: 'Theme C — Tech', description: 'High-contrast electronics card with crisp borders and specs.' },
-        { value: 'theme-d', label: 'Theme D — Luxury', description: 'Minimalist gallery card with black & gold luxury accents.' },
-        { value: 'theme-e', label: 'Theme E — Editorial', description: 'Full-bleed editorial portrait card with subtle hover actions.' },
+        {
+          value: 'auto',
+          label: 'Theme Default',
+          description: 'Use the native product card design of the active theme.',
+          cardBoxStyle: 'padding: 6px; border-radius: 10px; border: 1.5px dashed var(--primary-color, #4f46e5);',
+          imageBoxStyle: 'height: 62px; border-radius: 6px; background: var(--app-surface-2, #f3f4f6);',
+          badgeText: 'AUTO',
+          badgeStyle: 'border-radius: 999px; background: var(--primary-color-soft, rgba(79,70,229,0.14)); color: var(--primary-color, #4f46e5);',
+          bodyAlign: 'left',
+          buttonLabel: 'Follows Active Theme',
+          buttonStyle: 'border-radius: 6px; background: var(--app-surface-2, #f3f4f6); color: var(--app-muted, #6b7280); border: 1px solid var(--app-border, #e5e7eb);',
+        },
+        {
+          value: 'theme-a',
+          label: 'Theme A — Organic',
+          description: 'Warm organic card with soft rounded corners and earthy badges.',
+          cardBoxStyle: 'padding: 6px; border-radius: 10px; border: 1px solid var(--app-border, #e5e7eb);',
+          imageBoxStyle: 'height: 62px; border-radius: 6px; background: var(--app-surface-2, #f5f3ee);',
+          badgeText: '-15%',
+          badgeStyle: 'border-radius: 6px; background: var(--primary-color, #b64d06); color: #ffffff;',
+          bodyAlign: 'left',
+          buttonLabel: 'Add to Cart',
+          buttonStyle: 'border-radius: 6px; background: var(--primary-color, #b64d06); color: #ffffff;',
+        },
+        {
+          value: 'theme-b',
+          label: 'Theme B — Grocery',
+          description: 'Fresh grocery card with quick-add button and discount pills.',
+          cardBoxStyle: 'padding: 6px; border-radius: 12px; border: 1px solid var(--app-border, #dcebe0);',
+          imageBoxStyle: 'height: 62px; border-radius: 8px; background: var(--app-surface-2, #eef8f1);',
+          badgeText: '-15%',
+          badgeStyle: 'border-radius: 999px; background: var(--secondary-color, #ffc20e); color: var(--app-text, #111827);',
+          bodyAlign: 'left',
+          buttonLabel: 'Add to Cart',
+          buttonStyle: 'border-radius: 999px; background: var(--primary-color, #087744); color: #ffffff;',
+        },
+        {
+          value: 'theme-c',
+          label: 'Theme C — Tech',
+          description: 'High-contrast electronics card with crisp borders and specs.',
+          cardBoxStyle: 'padding: 6px; border-radius: 4px; border: 1px solid var(--app-border, #d1d5db);',
+          imageBoxStyle: 'height: 62px; border-radius: 2px; background: var(--app-surface-2, #f3f4f6);',
+          badgeText: '-15%',
+          badgeStyle: 'border-radius: 2px; background: var(--primary-color, #ef4a23); color: #ffffff;',
+          bodyAlign: 'left',
+          buttonLabel: 'Add to Cart',
+          buttonStyle: 'border-radius: 3px; background: var(--primary-color, #ef4a23); color: #ffffff;',
+        },
+        {
+          value: 'theme-d',
+          label: 'Theme D — Luxury',
+          description: 'Minimalist gallery card with black & gold luxury accents.',
+          cardBoxStyle: 'padding: 4px; border-radius: 0; border: 1px solid transparent;',
+          imageBoxStyle: 'height: 76px; border-radius: 0; background: var(--app-surface-2, #f5f5f5);',
+          badgeText: 'SAVE',
+          badgeStyle: 'border-radius: 0; background: #dc2626; color: #ffffff;',
+          bodyAlign: 'center',
+          buttonLabel: '',
+          buttonStyle: '',
+        },
+        {
+          value: 'theme-e',
+          label: 'Theme E — Editorial',
+          description: 'Full-bleed editorial portrait card with subtle hover actions.',
+          cardBoxStyle: 'padding: 4px; border-radius: 8px; border: 1px solid transparent;',
+          imageBoxStyle: 'height: 82px; border-radius: 8px; background: var(--app-surface-2, #f5f5f5);',
+          badgeText: '-15%',
+          badgeStyle: 'border-radius: 999px; background: var(--primary-color, #1d1d1f); color: #ffffff;',
+          bodyAlign: 'split',
+          buttonLabel: '',
+          buttonStyle: '',
+        },
       ]
     },
     productCardStyle: {
