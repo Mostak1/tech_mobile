@@ -356,14 +356,20 @@ class StorefrontV1CatalogController extends Controller
             ->unique()
             ->values();
 
+        $buildProductImageUrl = static function (string $path): string {
+            $segments = array_map('rawurlencode', explode('/', ltrim($path, '/')));
+
+            return asset('images/products/'.implode('/', $segments));
+        };
+
         $fn = method_exists($p, 'primaryProductImageFilename') ? $p->primaryProductImageFilename() : ($p->image ?? null);
         $primaryFn = ($fn && basename((string) $fn) !== 'no-image.png')
             ? ltrim((string) $fn, '/')
             : ($realFilenames->first() ?? 'no-image.png');
-        $primaryImg = asset('images/products/'.$primaryFn);
+        $primaryImg = $buildProductImageUrl($primaryFn);
 
         $images = $realFilenames->isNotEmpty()
-            ? $realFilenames->map(fn ($path) => asset('images/products/'.$path))->values()->all()
+            ? $realFilenames->map($buildProductImageUrl)->values()->all()
             : [$primaryImg];
 
         $pd = method_exists($p, 'computeFinalPrice') ? $p->computeFinalPrice() : ['final' => (float) $p->price, 'base' => (float) $p->price];
