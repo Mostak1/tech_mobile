@@ -35,7 +35,7 @@ class SettingsApiController extends Controller
         if (! $s) {
             $s = StoreSetting::create([
                 'enabled' => 1,
-                'store_name' => 'StoreX',
+                'store_name' => $setting?->CompanyName ?: ($setting?->app_name ?: config('app.name', 'Online Store')),
                 'primary_color' => '#6c5ce7',
                 'secondary_color' => '#00c2ff',
                 'font_family' => 'Arial, sans-serif',
@@ -48,7 +48,7 @@ class SettingsApiController extends Controller
                 'hide_out_of_stock' => false,
                 'hide_prices_for_guests' => false,
 
-                'contact_email' => 'info@storex.test',
+                'contact_email' => 'info@techseba.com',
                 'contact_phone' => '+1234567890',
                 'contact_address' => '123 Main St, Sample City',
 

@@ -5601,7 +5601,7 @@ CREATE TABLE `store_settings` (
   `registration_enabled` tinyint(1) NOT NULL DEFAULT 1,
   `require_invite_code` tinyint(1) NOT NULL DEFAULT 0,
   `require_admin_approval` tinyint(1) NOT NULL DEFAULT 0,
-  `store_name` varchar(191) NOT NULL DEFAULT 'StoreX',
+  `store_name` varchar(191) NOT NULL DEFAULT 'Online Store',
   `logo_path` varchar(191) DEFAULT NULL,
   `favicon_path` varchar(191) DEFAULT NULL,
   `primary_color` varchar(191) NOT NULL DEFAULT '#6c5ce7',
@@ -5637,7 +5637,7 @@ CREATE TABLE `store_settings` (
 --
 
 INSERT INTO `store_settings` (`id`, `enabled`, `registration_enabled`, `require_invite_code`, `require_admin_approval`, `store_name`, `logo_path`, `favicon_path`, `primary_color`, `secondary_color`, `font_family`, `hero_title`, `hero_subtitle`, `hero_image_path`, `homepage_lineup`, `homepage_layout`, `social_links`, `default_warehouse_id`, `allow_overselling`, `hide_out_of_stock`, `hide_prices_for_guests`, `show_stock`, `currency_code`, `language`, `contact_email`, `contact_phone`, `contact_address`, `seo_meta_title`, `seo_meta_description`, `topbar_text_left`, `topbar_text_right`, `footer_text`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 0, 0, 'StoreX', NULL, 'images/store/favicon.ico', '#6c5ce7', '#00c2ff', 'Arial, sans-serif', 'Sell online & in-store', 'Beautiful storefront. Synced inventory.', 'images/store/hero_image.jpg', '[{\"type\":\"hero\"},{\"type\":\"newsletter\"}]', 'default', '[{\"platform\":\"facebook\",\"url\":\"https://facebook.com\"},{\"platform\":\"instagram\",\"url\":\"https://instagram.com\"}]', 1, 1, 0, 0, 1, '$', 'en', 'info@storex.test', '+1234567890', '123 Main St, Sample City', 'Online Store', 'A modern online storefront powered by your POS & Inventory system.', '🚚 Free shipping on orders over $99', '🔥 Summer deals are live!', 'A beautiful demo storefront paired with your POS & Inventory system.', '2026-06-04 11:58:55', '2026-06-05 13:56:57');
+(1, 1, 1, 0, 0, 'TechSeba', NULL, 'images/store/favicon.ico', '#6c5ce7', '#00c2ff', 'Arial, sans-serif', 'Sell online & in-store', 'Beautiful storefront. Synced inventory.', 'images/store/hero_image.jpg', '[{\"type\":\"hero\"},{\"type\":\"newsletter\"}]', 'default', '[{\"platform\":\"facebook\",\"url\":\"https://facebook.com\"},{\"platform\":\"instagram\",\"url\":\"https://instagram.com\"}]', 1, 1, 0, 0, 1, '$', 'en', 'info@techseba.com', '+1234567890', '123 Main St, Sample City', 'Online Store', 'A modern online storefront powered by your POS & Inventory system.', '🚚 Free shipping on orders over $99', '🔥 Summer deals are live!', 'A beautiful demo storefront paired with your POS & Inventory system.', '2026-06-04 11:58:55', '2026-06-05 13:56:57');
 
 -- --------------------------------------------------------
 

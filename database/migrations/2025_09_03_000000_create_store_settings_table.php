@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('store_settings', function (Blueprint $table) {
             $table->id();
             $table->boolean('enabled')->default(true);
-            $table->string('store_name')->default('StoreX');
+            $table->string('store_name')->default('Online Store');
 
             // Branding
             $table->string('logo_path')->nullable();
