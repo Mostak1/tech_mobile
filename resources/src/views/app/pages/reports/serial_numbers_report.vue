@@ -7,7 +7,7 @@
       <b-col lg="3" md="6" sm="6" class="mb-3">
         <div
           class="sn-summary-card"
-          :class="{ active: statusFilter === '' }"
+          :class="{ active: Filter_status === '' }"
           @click="setStatusFilter('')"
         >
           <div class="sn-summary-label">{{ $t('Total') || 'Total Serials' }}</div>
@@ -17,7 +17,7 @@
       <b-col lg="3" md="6" sm="6" class="mb-3">
         <div
           class="sn-summary-card"
-          :class="{ active: statusFilter === 'available' }"
+          :class="{ active: Filter_status === 'available' }"
           @click="setStatusFilter('available')"
         >
           <div class="sn-summary-label">{{ $t('Available') || 'Available (In Stock)' }}</div>
@@ -27,7 +27,7 @@
       <b-col lg="3" md="6" sm="6" class="mb-3">
         <div
           class="sn-summary-card"
-          :class="{ active: statusFilter === 'sold' }"
+          :class="{ active: Filter_status === 'sold' }"
           @click="setStatusFilter('sold')"
         >
           <div class="sn-summary-label">{{ $t('Sold') || 'Sold' }}</div>
@@ -37,7 +37,7 @@
       <b-col lg="3" md="6" sm="6" class="mb-3">
         <div
           class="sn-summary-card"
-          :class="{ active: statusFilter === 'in_service' }"
+          :class="{ active: Filter_status === 'in_service' }"
           @click="setStatusFilter('in_service')"
         >
           <div class="sn-summary-label">{{ $t('In_Service') || 'In Service / Other' }}</div>
@@ -48,192 +48,228 @@
       </b-col>
     </b-row>
 
-    <!-- Main Report Card -->
-    <b-card class="sn-report-card">
-      <!-- Filters -->
-      <b-row class="mb-3 align-items-end">
-        <b-col lg="4" md="6" sm="12" class="mb-2">
-          <label class="sn-filter-label">{{ $t('Search') || 'Search' }}</label>
-          <b-form-input
-            v-model="search"
-            @input="debouncedLoad"
-            :placeholder="$t('Search_serial_product_ref') || 'Serial No, Product Name/Code, Sale/Purchase Ref, Customer...'"
-          />
-        </b-col>
-        <b-col lg="3" md="6" sm="12" class="mb-2">
-          <label class="sn-filter-label">{{ $t('Status') || 'Serial Status' }}</label>
-          <b-form-select v-model="statusFilter" @change="onFilterChange" :options="statusOptions" />
-        </b-col>
-        <b-col lg="3" md="6" sm="12" class="mb-2">
-          <label class="sn-filter-label">{{ $t('Warehouse') || 'Warehouse' }}</label>
-          <b-form-select v-model="warehouseId" @change="onFilterChange" :options="warehouseOptions" />
-        </b-col>
-        <b-col lg="2" md="6" sm="12" class="mb-2 d-flex justify-content-md-end">
-          <b-button variant="outline-secondary" class="w-100" @click="resetFilters">
-            <lucide-icon name="rotate-ccw" style="width: 14px; height: 14px;" class="mr-1" />
-            {{ $t('Reset') || 'Reset' }}
+    <div v-if="isLoading" class="loading_page spinner spinner-primary mr-3"></div>
+    <b-card class="wrapper sn-report-card" v-if="!isLoading">
+      <vue-good-table
+        mode="remote"
+        :columns="columns"
+        :totalRows="totalRows"
+        :rows="serials"
+        @on-page-change="onPageChange"
+        @on-per-page-change="onPerPageChange"
+        @on-search="onSearch"
+        :search-options="{
+          placeholder: $t('Search_this_table') || 'Search serial, product, ref, customer...',
+          enabled: true,
+        }"
+        :pagination-options="{
+          enabled: true,
+          mode: 'records',
+          perPage: serverParams.perPage,
+          nextLabel: 'next',
+          prevLabel: 'prev',
+        }"
+        styleClass="tableOne table-hover vgt-table mt-3"
+      >
+        <div slot="table-actions" class="mt-2 mb-3">
+          <b-button variant="outline-info ripple m-1" size="sm" v-b-toggle.sidebar-filter>
+            <lucide-icon name="filter" />
+            {{ $t('Filter') }}
           </b-button>
-        </b-col>
-      </b-row>
-
-      <!-- Loading -->
-      <div v-if="isLoading" class="text-center py-5">
-        <div class="spinner spinner-primary mr-2 d-inline-block"></div>
-        <span class="text-muted">{{ $t('Loading') || 'Loading...' }}</span>
-      </div>
-
-      <!-- Empty -->
-      <div v-else-if="!serials.length" class="text-center py-5 text-muted">
-        <lucide-icon name="scan-barcode" style="width: 36px; height: 36px; opacity: 0.4;" class="mb-2" />
-        <div>{{ $t('No_serial_numbers_found') || 'No serial numbers found matching your filters.' }}</div>
-      </div>
-
-      <!-- Table -->
-      <div v-else class="table-responsive">
-        <table class="table table-hover sn-table mb-0">
-          <thead>
-            <tr>
-              <th>{{ $t('Serial_Number') || 'Serial Number' }}</th>
-              <th>{{ $t('Product') || 'Product' }}</th>
-              <th>{{ $t('Status') || 'Status' }}</th>
-              <th>{{ $t('Warehouse') || 'Warehouse' }}</th>
-              <th>{{ $t('Purchase') || 'Purchase Status' }}</th>
-              <th>{{ $t('Sale') || 'Sell Status' }}</th>
-              <th>{{ $t('Warranty') || 'Warranty' }}</th>
-              <th class="text-center">{{ $t('Action') || 'Action' }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in serials" :key="row.id">
-              <td>
-                <a
-                  href="#"
-                  class="font-weight-bold text-primary"
-                  @click.prevent="openSerialSidebar(row)"
-                >
-                  {{ row.serial_no }}
-                </a>
-              </td>
-              <td>
-                <router-link
-                  v-if="row.product_id"
-                  :to="'/app/products/detail/' + row.product_id"
-                  class="font-weight-bold text-body"
-                >
-                  {{ row.product_name || '—' }}
-                </router-link>
-                <span v-else>{{ row.product_name || '—' }}</span>
-                <div class="small text-muted" v-if="row.product_code || row.variant">
-                  <span v-if="row.product_code">{{ row.product_code }}</span>
-                  <span v-if="row.variant"> · {{ row.variant }}</span>
-                </div>
-              </td>
-              <td>
-                <b-badge :variant="statusBadgeVariant(row.status)" pill>
-                  {{ formatStatus(row.status) }}
-                </b-badge>
-              </td>
-              <td>{{ row.warehouse || '—' }}</td>
-              <td>
-                <div v-if="row.purchase_ref">
-                  <router-link
-                    v-if="row.purchase_id"
-                    :to="'/app/purchases/detail/' + row.purchase_id"
-                    class="font-weight-bold text-body"
-                  >
-                    {{ row.purchase_ref }}
-                  </router-link>
-                  <span v-else class="font-weight-bold">{{ row.purchase_ref }}</span>
-                  <div class="small text-muted">
-                    <span v-if="row.supplier">{{ row.supplier }}</span>
-                    <span v-if="row.purchase_date"> · {{ row.purchase_date }}</span>
-                  </div>
-                  <div class="mt-1 d-flex flex-wrap" style="gap: 4px;">
-                    <b-badge v-if="row.purchase_status" variant="light" class="border">
-                      {{ row.purchase_status }}
-                    </b-badge>
-                    <b-badge
-                      v-if="row.purchase_payment_status"
-                      :variant="paymentBadgeVariant(row.purchase_payment_status)"
-                    >
-                      {{ row.purchase_payment_status }}
-                    </b-badge>
-                  </div>
-                </div>
-                <span v-else class="text-muted">—</span>
-              </td>
-              <td>
-                <div v-if="row.sale_ref">
-                  <router-link
-                    v-if="row.sale_id"
-                    :to="'/app/sales/detail/' + row.sale_id"
-                    class="font-weight-bold text-body"
-                  >
-                    {{ row.sale_ref }}
-                  </router-link>
-                  <span v-else class="font-weight-bold">{{ row.sale_ref }}</span>
-                  <div class="small text-muted">
-                    <span v-if="row.customer">{{ row.customer }}</span>
-                    <span v-if="row.customer_phone"> ({{ row.customer_phone }})</span>
-                    <span v-if="row.sale_date"> · {{ row.sale_date }}</span>
-                  </div>
-                  <div class="mt-1 d-flex flex-wrap" style="gap: 4px;">
-                    <b-badge v-if="row.sale_status" variant="light" class="border">
-                      {{ row.sale_status }}
-                    </b-badge>
-                    <b-badge
-                      v-if="row.sale_payment_status"
-                      :variant="paymentBadgeVariant(row.sale_payment_status)"
-                    >
-                      {{ row.sale_payment_status }}
-                    </b-badge>
-                  </div>
-                </div>
-                <span v-else class="text-muted small">{{ $t('Not_Sold') || 'Not Sold' }}</span>
-              </td>
-              <td>{{ row.warranty_expiry || '—' }}</td>
-              <td class="text-center" style="white-space: nowrap;">
-                <div class="d-inline-flex align-items-center" style="gap: 6px;">
-                  <b-button
-                    v-if="row.status === 'available'"
-                    size="sm"
-                    variant="primary"
-                    @click="sellSerial(row)"
-                    :title="$t('Sell') || 'Sell via POS'"
-                  >
-                    <lucide-icon name="shopping-cart" style="width: 13px; height: 13px;" class="mr-1" />
-                    {{ $t('Sell') || 'Sell' }}
-                  </b-button>
-                  <b-button
-                    size="sm"
-                    variant="outline-secondary"
-                    @click="openSerialSidebar(row)"
-                    :title="$t('View_Timeline') || 'View Details & Timeline'"
-                  >
-                    <lucide-icon name="clock" style="width: 14px; height: 14px;" />
-                  </b-button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Pagination -->
-      <div v-if="totalRows > perPage" class="d-flex justify-content-between align-items-center mt-3 flex-wrap" style="gap: 10px;">
-        <div class="small text-muted">
-          Showing {{ (currentPage - 1) * perPage + 1 }} to {{ Math.min(currentPage * perPage, totalRows) }} of {{ totalRows }}
         </div>
-        <b-pagination
-          v-model="currentPage"
-          :total-rows="totalRows"
-          :per-page="perPage"
-          @change="handlePageChange"
-          size="sm"
-          class="my-0"
-        />
-      </div>
+
+        <template slot="table-row" slot-scope="props">
+          <span v-if="props.column.field === 'serial_no'">
+            <a
+              href="#"
+              class="font-weight-bold text-primary"
+              @click.prevent="openSerialSidebar(props.row)"
+            >
+              {{ props.row.serial_no }}
+            </a>
+          </span>
+
+          <span v-else-if="props.column.field === 'product_name'">
+            <router-link
+              v-if="props.row.product_id"
+              :to="'/app/products/detail/' + props.row.product_id"
+              class="font-weight-bold text-body"
+            >
+              {{ props.row.product_name || '—' }}
+            </router-link>
+            <span v-else>{{ props.row.product_name || '—' }}</span>
+            <div class="small text-muted" v-if="props.row.product_code || props.row.variant">
+              <span v-if="props.row.product_code">{{ props.row.product_code }}</span>
+              <span v-if="props.row.variant"> · {{ props.row.variant }}</span>
+            </div>
+          </span>
+
+          <span v-else-if="props.column.field === 'status'">
+            <b-badge :variant="statusBadgeVariant(props.row.status)" pill>
+              {{ formatStatus(props.row.status) }}
+            </b-badge>
+          </span>
+
+          <span v-else-if="props.column.field === 'warehouse'">
+            {{ props.row.warehouse || '—' }}
+          </span>
+
+          <span v-else-if="props.column.field === 'purchase_ref'">
+            <div v-if="props.row.purchase_ref">
+              <router-link
+                v-if="props.row.purchase_id"
+                :to="'/app/purchases/detail/' + props.row.purchase_id"
+                class="font-weight-bold text-body"
+              >
+                {{ props.row.purchase_ref }}
+              </router-link>
+              <span v-else class="font-weight-bold">{{ props.row.purchase_ref }}</span>
+              <div class="small text-muted">
+                <span v-if="props.row.supplier">{{ props.row.supplier }}</span>
+                <span v-if="props.row.purchase_date"> · {{ props.row.purchase_date }}</span>
+              </div>
+              <div class="mt-1 d-flex flex-wrap" style="gap: 4px;">
+                <b-badge v-if="props.row.purchase_status" variant="light" class="border">
+                  {{ props.row.purchase_status }}
+                </b-badge>
+                <b-badge
+                  v-if="props.row.purchase_payment_status"
+                  :variant="paymentBadgeVariant(props.row.purchase_payment_status)"
+                >
+                  {{ props.row.purchase_payment_status }}
+                </b-badge>
+              </div>
+            </div>
+            <span v-else class="text-muted">—</span>
+          </span>
+
+          <span v-else-if="props.column.field === 'sale_ref'">
+            <div v-if="props.row.sale_ref">
+              <router-link
+                v-if="props.row.sale_id"
+                :to="'/app/sales/detail/' + props.row.sale_id"
+                class="font-weight-bold text-body"
+              >
+                {{ props.row.sale_ref }}
+              </router-link>
+              <span v-else class="font-weight-bold">{{ props.row.sale_ref }}</span>
+              <div class="small text-muted">
+                <span v-if="props.row.customer">{{ props.row.customer }}</span>
+                <span v-if="props.row.customer_phone"> ({{ props.row.customer_phone }})</span>
+                <span v-if="props.row.sale_date"> · {{ props.row.sale_date }}</span>
+              </div>
+              <div class="mt-1 d-flex flex-wrap" style="gap: 4px;">
+                <b-badge v-if="props.row.sale_status" variant="light" class="border">
+                  {{ props.row.sale_status }}
+                </b-badge>
+                <b-badge
+                  v-if="props.row.sale_payment_status"
+                  :variant="paymentBadgeVariant(props.row.sale_payment_status)"
+                >
+                  {{ props.row.sale_payment_status }}
+                </b-badge>
+              </div>
+            </div>
+            <span v-else class="text-muted small">{{ $t('Not_Sold') || 'Not Sold' }}</span>
+          </span>
+
+          <span v-else-if="props.column.field === 'warranty_expiry'">
+            {{ props.row.warranty_expiry || '—' }}
+          </span>
+
+          <span v-else-if="props.column.field === 'actions'">
+            <div class="d-inline-flex align-items-center" style="gap: 6px; white-space: nowrap;">
+              <b-button
+                v-if="props.row.status === 'available'"
+                size="sm"
+                variant="primary"
+                @click="sellSerial(props.row)"
+                :title="$t('Sell') || 'Sell via POS'"
+              >
+                <lucide-icon name="shopping-cart" style="width: 13px; height: 13px;" class="mr-1" />
+                {{ $t('Sell') || 'Sell' }}
+              </b-button>
+              <b-button
+                size="sm"
+                variant="outline-secondary"
+                @click="openSerialSidebar(props.row)"
+                :title="$t('View_Timeline') || 'View Details & Timeline'"
+              >
+                <lucide-icon name="clock" style="width: 14px; height: 14px;" />
+              </b-button>
+            </div>
+          </span>
+        </template>
+      </vue-good-table>
     </b-card>
+
+    <!-- Standard Filter Sidebar -->
+    <b-sidebar id="sidebar-filter" :title="$t('Filter')" bg-variant="white" right shadow>
+      <div class="px-3 py-2">
+        <b-row>
+          <!-- Serial Status -->
+          <b-col md="12">
+            <b-form-group :label="$t('Status') || 'Serial Status'">
+              <v-select
+                v-model="Filter_status"
+                :reduce="label => label.value"
+                :placeholder="$t('Choose_Status') || 'Choose Status'"
+                :options="statusOptions"
+              />
+            </b-form-group>
+          </b-col>
+
+          <!-- Warehouse -->
+          <b-col md="12">
+            <b-form-group :label="$t('warehouse')">
+              <v-select
+                v-model="Filter_warehouse"
+                :reduce="label => label.value"
+                :placeholder="$t('Choose_Warehouse')"
+                :options="warehouses.map(w => ({ label: w.name, value: w.id }))"
+              />
+            </b-form-group>
+          </b-col>
+
+          <!-- Purchase Payment Status -->
+          <b-col md="12">
+            <b-form-group :label="$t('Purchase_Status') || 'Purchase Payment Status'">
+              <v-select
+                v-model="Filter_purchase_status"
+                :reduce="label => label.value"
+                :placeholder="$t('Choose_Status') || 'Choose Status'"
+                :options="paymentStatusOptions"
+              />
+            </b-form-group>
+          </b-col>
+
+          <!-- Sale Payment Status -->
+          <b-col md="12">
+            <b-form-group :label="$t('Sale_Status') || 'Sale Payment Status'">
+              <v-select
+                v-model="Filter_sale_status"
+                :reduce="label => label.value"
+                :placeholder="$t('Choose_Status') || 'Choose Status'"
+                :options="paymentStatusOptions"
+              />
+            </b-form-group>
+          </b-col>
+
+          <b-col md="6" sm="12">
+            <b-button @click="applyFilters" variant="primary ripple m-1" size="sm" block>
+              <lucide-icon name="filter" />
+              {{ $t('Filter') }}
+            </b-button>
+          </b-col>
+          <b-col md="6" sm="12">
+            <b-button @click="resetFilters" variant="danger ripple m-1" size="sm" block>
+              <lucide-icon name="rotate-ccw" />
+              {{ $t('Reset') }}
+            </b-button>
+          </b-col>
+        </b-row>
+      </div>
+    </b-sidebar>
 
     <!-- Right Slide-Over Sidebar for Serial Details & Timeline -->
     <b-sidebar
@@ -300,22 +336,27 @@
 </template>
 
 <script>
+import NProgress from "nprogress";
+
 export default {
   metaInfo: {
     title: "Serial Numbers Report"
   },
   data() {
     return {
-      isLoading: false,
-      serials: [],
-      totalRows: 0,
-      currentPage: 1,
-      perPage: 15,
+      isLoading: true,
+      serverParams: {
+        page: 1,
+        perPage: 10,
+      },
       search: "",
-      statusFilter: "",
-      warehouseId: "",
+      totalRows: 0,
+      serials: [],
       warehouses: [],
-      searchTimer: null,
+      Filter_status: "",
+      Filter_warehouse: "",
+      Filter_purchase_status: "",
+      Filter_sale_status: "",
       summary: {
         total: 0,
         available: 0,
@@ -331,35 +372,87 @@ export default {
     };
   },
   computed: {
-    statusOptions() {
+    columns() {
       return [
-        { value: "", text: this.$t("All") || "All Statuses" },
-        { value: "available", text: this.$t("available") || "Available" },
-        { value: "sold", text: this.$t("sold") || "Sold" },
-        { value: "in_service", text: this.$t("in_service") || "In Service" },
-        { value: "returned_to_supplier", text: this.$t("returned_to_supplier") || "Returned to Supplier" },
-        { value: "adjusted_out", text: this.$t("adjusted_out") || "Adjusted Out" },
+        { label: this.$t("Serial_Number") || "Serial Number", field: "serial_no", sortable: false, tdClass: "text-left", thClass: "text-left" },
+        { label: this.$t("Name_product") || "Product", field: "product_name", sortable: false, tdClass: "text-left", thClass: "text-left" },
+        { label: this.$t("Status") || "Status", field: "status", sortable: false, tdClass: "text-left", thClass: "text-left" },
+        { label: this.$t("warehouse") || "Warehouse", field: "warehouse", sortable: false, tdClass: "text-left", thClass: "text-left" },
+        { label: this.$t("Purchase") || "Purchase Status", field: "purchase_ref", sortable: false, tdClass: "text-left", thClass: "text-left" },
+        { label: this.$t("Sale") || "Sell Status", field: "sale_ref", sortable: false, tdClass: "text-left", thClass: "text-left" },
+        { label: this.$t("Warranty") || "Warranty", field: "warranty_expiry", sortable: false, tdClass: "text-left", thClass: "text-left" },
+        { label: this.$t("Action") || "Action", field: "actions", sortable: false, tdClass: "text-right", thClass: "text-right" },
       ];
     },
-    warehouseOptions() {
-      const opts = [{ value: "", text: this.$t("All_Warehouses") || "All Warehouses" }];
-      (this.warehouses || []).forEach(w => {
-        opts.push({ value: w.id, text: w.name });
-      });
-      return opts;
+    statusOptions() {
+      return [
+        { label: this.$t("available") || "Available", value: "available" },
+        { label: this.$t("sold") || "Sold", value: "sold" },
+        { label: this.$t("in_service") || "In Service", value: "in_service" },
+        { label: this.$t("returned_to_supplier") || "Returned to Supplier", value: "returned_to_supplier" },
+        { label: this.$t("adjusted_out") || "Adjusted Out", value: "adjusted_out" },
+      ];
+    },
+    paymentStatusOptions() {
+      return [
+        { label: this.$t("Paid") || "Paid", value: "paid" },
+        { label: this.$t("Partial") || "Partial", value: "partial" },
+        { label: this.$t("Unpaid") || "Unpaid", value: "unpaid" },
+      ];
     },
   },
   methods: {
-    loadSerials() {
-      this.isLoading = true;
+    updateParams(newProps) {
+      this.serverParams = Object.assign({}, this.serverParams, newProps);
+    },
+    onPageChange({ currentPage }) {
+      if (this.serverParams.page !== currentPage) {
+        this.updateParams({ page: currentPage });
+        this.loadSerials(currentPage);
+      }
+    },
+    onPerPageChange({ currentPerPage }) {
+      if (this.serverParams.perPage !== currentPerPage) {
+        this.updateParams({ perPage: currentPerPage, page: 1 });
+        this.loadSerials(1);
+      }
+    },
+    onSearch(value) {
+      this.search = value.searchTerm || "";
+      this.updateParams({ page: 1 });
+      this.loadSerials(1);
+    },
+    setStatusFilter(status) {
+      this.Filter_status = status;
+      this.updateParams({ page: 1 });
+      this.loadSerials(1);
+    },
+    applyFilters() {
+      this.updateParams({ page: 1 });
+      this.loadSerials(1);
+    },
+    resetFilters() {
+      this.search = "";
+      this.Filter_status = "";
+      this.Filter_warehouse = "";
+      this.Filter_purchase_status = "";
+      this.Filter_sale_status = "";
+      this.updateParams({ page: 1 });
+      this.loadSerials(1);
+    },
+    loadSerials(page = 1) {
+      NProgress.start();
+      NProgress.set(0.1);
       axios
         .get("report/serial_numbers", {
           params: {
             search: this.search || undefined,
-            status: this.statusFilter || undefined,
-            warehouse_id: this.warehouseId || undefined,
-            limit: this.perPage,
-            page: this.currentPage,
+            status: this.Filter_status || undefined,
+            warehouse_id: this.Filter_warehouse || undefined,
+            purchase_status: this.Filter_purchase_status || undefined,
+            sale_status: this.Filter_sale_status || undefined,
+            limit: this.serverParams.perPage,
+            page: page,
           },
         })
         .then(res => {
@@ -368,41 +461,15 @@ export default {
           this.totalRows = Number(data.total || 0);
           if (data.summary) this.summary = data.summary;
           if (Array.isArray(data.warehouses)) this.warehouses = data.warehouses;
+          this.isLoading = false;
+          NProgress.done();
         })
         .catch(() => {
           this.serials = [];
           this.totalRows = 0;
-        })
-        .then(() => {
           this.isLoading = false;
+          NProgress.done();
         });
-    },
-    debouncedLoad() {
-      if (this.searchTimer) clearTimeout(this.searchTimer);
-      this.searchTimer = setTimeout(() => {
-        this.currentPage = 1;
-        this.loadSerials();
-      }, 300);
-    },
-    onFilterChange() {
-      this.currentPage = 1;
-      this.loadSerials();
-    },
-    setStatusFilter(status) {
-      this.statusFilter = status;
-      this.currentPage = 1;
-      this.loadSerials();
-    },
-    resetFilters() {
-      this.search = "";
-      this.statusFilter = "";
-      this.warehouseId = "";
-      this.currentPage = 1;
-      this.loadSerials();
-    },
-    handlePageChange(page) {
-      this.currentPage = page;
-      this.loadSerials();
     },
     sellSerial(row) {
       if (!row || !row.serial_no) return;
@@ -447,7 +514,7 @@ export default {
     },
   },
   created() {
-    this.loadSerials();
+    this.loadSerials(1);
   },
 };
 </script>
@@ -481,19 +548,6 @@ export default {
   font-size: 24px;
   font-weight: 700;
   margin-top: 4px;
-}
-.sn-filter-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--app-muted);
-  margin-bottom: 4px;
-}
-.sn-table th {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--app-muted);
-  border-top: none;
 }
 .sn-detail-box {
   background: var(--app-surface-2);

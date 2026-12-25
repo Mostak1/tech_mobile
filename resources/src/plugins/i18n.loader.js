@@ -29,6 +29,10 @@ export const loadI18n = async () => {
     fallbackLocale: 'en',
     messages,
     silentTranslationWarn: true,
+    missing: (locale, key) => {
+      if (typeof key !== 'string') return key;
+      return key.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+    },
   });
 
   return i18n;

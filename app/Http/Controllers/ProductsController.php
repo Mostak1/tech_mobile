@@ -2236,7 +2236,21 @@ class ProductsController extends BaseController
             $query->where('status', $request->get('status'));
         }
 
-        $paginated = $query->orderBy('id', 'desc')->paginate($limit);
+        if ($request->filled('purchase_status')) {
+            $ps = $request->get('purchase_status');
+            $query->whereHas('purchaseLine.purchase', function ($pq) use ($ps) {
+                $pq->where('payment_statut', $ps)->orWhere('statut', $ps);
+            });
+        }
+
+        if ($request->filled('sale_status')) {
+            $ss = $request->get('sale_status');
+            $query->whereHas('soldSellLine.sale', function ($sq) use ($ss) {
+                $sq->where('payment_statut', $ss)->orWhere('statut', $ss);
+            });
+        }
+
+        $paginated = $query->orderBy('updated_at', 'desc')->orderBy('id', 'desc')->paginate($limit);
 
         $serials = collect($paginated->items())->map(function (ProductSerialNumber $serial) {
             $purchase = optional($serial->purchaseLine)->purchase;
