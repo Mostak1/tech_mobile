@@ -718,14 +718,26 @@
                     <span v-if="s.last_activity">{{ s.last_activity.notes }}</span>
                     <span v-else :style="{ color: pdTheme.mutedColor }">—</span>
                   </td>
-                  <td :style="{ ...tdStyle, textAlign: 'center' }">
-                    <button
-                      class="btn btn-sm btn-link text-primary p-0"
-                      @click="showSerialHistory(s)"
-                      title="View Timeline"
-                    >
-                      <lucide-icon name="clock" style="width: 16px; height: 16px;" />
-                    </button>
+                  <td :style="{ ...tdStyle, textAlign: 'center', whiteSpace: 'nowrap' }">
+                    <div class="d-inline-flex align-items-center" style="gap: 8px;">
+                      <button
+                        v-if="!s.status || s.status === 'available'"
+                        class="btn btn-sm btn-primary d-inline-flex align-items-center"
+                        style="gap: 4px; padding: 3px 10px; font-size: 12px;"
+                        @click="sellSerial(s)"
+                        :title="$t('Sell') || 'Sell via POS'"
+                      >
+                        <lucide-icon name="shopping-cart" style="width: 13px; height: 13px;" />
+                        <span>{{ $t('Sell') || 'Sell' }}</span>
+                      </button>
+                      <button
+                        class="btn btn-sm btn-link text-primary p-0"
+                        @click="showSerialHistory(s)"
+                        title="View Timeline"
+                      >
+                        <lucide-icon name="clock" style="width: 16px; height: 16px;" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -1587,6 +1599,15 @@ export default {
     handleSerialPageChange(page) {
       this.serialCurrentPage = page;
       this.loadSerialNumbers();
+    },
+
+    sellSerial(serial) {
+      if (!serial || !serial.serial_no) return;
+      const query = { serial: serial.serial_no };
+      if (serial.warehouse_id) {
+        query.warehouse_id = serial.warehouse_id;
+      }
+      this.$router.push({ path: '/app/pos', query });
     },
 
     showSerialHistory(serial) {

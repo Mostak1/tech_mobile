@@ -1403,6 +1403,12 @@
                   <span>{{ $t('stock_report') }}</span>
                 </router-link>
               </li>
+              <li class="submenu-item" v-if="currentUserPermissions && (currentUserPermissions.includes('stock_report') || currentUserPermissions.includes('product_report'))">
+                <router-link to="/app/reports/serial_numbers" class="submenu-link">
+                  <lucide-icon class="submenu-icon" name="scan-barcode" />
+                  <span>{{ $t('Serial_Numbers_Report') || 'Serial Numbers Report' }}</span>
+                </router-link>
+              </li>
               <li class="submenu-item" v-if="currentUserPermissions && currentUserPermissions.includes('negative_stock_report')">
                 <router-link to="/app/reports/negative_stock_report" class="submenu-link">
                   <lucide-icon class="submenu-icon" name="trending-up" />

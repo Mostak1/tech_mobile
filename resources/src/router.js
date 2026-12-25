@@ -2558,6 +2558,15 @@ const baseRoutes = [
                             )
                     },
                     {
+                        name: "serial_numbers_report",
+                        path: "serial_numbers",
+                        component: () =>
+                            import(
+                                /* webpackChunkName: "serial_numbers_report" */
+                                "./views/app/pages/reports/serial_numbers_report"
+                            )
+                    },
+                    {
                         name: "purchased_products_report",
                         path: "purchased_products_report",
                         component: () =>

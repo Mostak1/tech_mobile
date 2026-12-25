@@ -5543,6 +5543,63 @@ export default {
       }
     },
 
+    handleRouteSerialQuery() {
+      const serial = this.$route && this.$route.query && this.$route.query.serial
+        ? String(this.$route.query.serial).trim()
+        : '';
+      if (!serial) return;
+
+      // Clear query params immediately so a page refresh doesn't re-add the serial
+      this.$router.replace({ query: {} }).catch(() => {});
+
+      const term = serial.toLowerCase();
+      let matchedSerial = null;
+      const localMatch = this.products_pos.find(product => {
+        if (!Array.isArray(product.serials)) return false;
+        return product.serials.some(s => {
+          if (String(s).trim().toLowerCase() === term) {
+            matchedSerial = String(s).trim();
+            return true;
+          }
+          return false;
+        });
+      });
+
+      if (localMatch) {
+        this.Check_Product_Exist(localMatch, localMatch.id, null, matchedSerial || serial);
+        return;
+      }
+
+      axios.get('products/serials/search', {
+        params: { search: serial, warehouse_id: this.sale.warehouse_id }
+      })
+        .then(res => {
+          if (res.data && res.data.success && res.data.product_id) {
+            const targetId = res.data.product_id;
+            const targetVariant = res.data.variant_id;
+            const found = this.products_pos.find(
+              p => p.id === targetId && (targetVariant ? p.product_variant_id === targetVariant : true)
+            );
+            if (found) {
+              this.Check_Product_Exist(found, found.id, null, res.data.serial_no || serial);
+              return;
+            }
+          }
+          this.makeToast(
+            "warning",
+            this.$t("Serial_Not_Available_In_Warehouse") || "Serial number is not available in the selected warehouse.",
+            this.$t("Warning") || "Warning"
+          );
+        })
+        .catch(() => {
+          this.makeToast(
+            "warning",
+            this.$t("Serial_Not_Found") || "Serial number not found.",
+            this.$t("Warning") || "Warning"
+          );
+        });
+    },
+
     filterDropdownProducts(term) {
       this.product_filter = this.products_pos.filter(product => {
         if (!this.isOversellingAllowed && product.product_type !== 'is_service' && Number(product.qte_sale || 0) <= 0) return false;
@@ -7848,6 +7905,12 @@ export default {
           this.default_account_id = response.data.default_account_id ?? null;
           this.default_payment_method_id = response.data.default_payment_method_id ?? null;
           this.sale.warehouse_id = response.data.defaultWarehouse;
+          const queryWarehouseId = this.$route && this.$route.query && this.$route.query.warehouse_id
+            ? Number(this.$route.query.warehouse_id)
+            : null;
+          if (queryWarehouseId && this.warehouses.find(w => Number(w.id) === queryWarehouseId)) {
+            this.sale.warehouse_id = queryWarehouseId;
+          }
           if ((!this.sale.warehouse_id || !this.warehouses.find(w => w.id === this.sale.warehouse_id)) && this.warehouses.length > 0) {
             this.sale.warehouse_id = this.warehouses[0].id;
           }
@@ -7920,7 +7983,9 @@ export default {
               this.pos_settings.show_brands = this.pos_settings.show_brands === 1;
             }
           }
-          this.getProducts();
+          this.getProducts().then(() => {
+            this.handleRouteSerialQuery();
+          });
           this.paginate_Brands(this.brand_perPage, 0);
           this.paginate_Category(this.category_perPage, 0);
           this.stripe_key = response.data.stripe_key;

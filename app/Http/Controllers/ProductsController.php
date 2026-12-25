@@ -2117,6 +2117,7 @@ class ProductsController extends BaseController
                 'serial_no' => $serial->serial_no,
                 'status' => $serial->status,
                 'variant' => optional($serial->variation)->name,
+                'warehouse_id' => $serial->current_location_id,
                 'warehouse' => optional($serial->currentLocation)->name,
                 'customer' => optional($serial->currentCustomer)->name
                     ?: optional(optional($sale)->client)->name
@@ -2147,6 +2148,143 @@ class ProductsController extends BaseController
             'per_page' => $paginated->perPage(),
             'current_page' => $paginated->currentPage(),
             'last_page' => $paginated->lastPage(),
+        ]);
+    }
+
+    /**
+     * Global report of all serial numbers across all products with purchase & sale status.
+     */
+    public function all_serial_numbers_report(Request $request)
+    {
+        $this->authorizeForUser($request->user('api'), 'view', Product::class);
+
+        $user = $request->user('api');
+        if ($user->is_all_warehouses) {
+            $allowedWarehouseIds = \App\Models\Warehouse::whereNull('deleted_at')->pluck('id')->toArray();
+            $warehouses = \App\Models\Warehouse::whereNull('deleted_at')->get(['id', 'name']);
+        } else {
+            $allowedWarehouseIds = \App\Models\UserWarehouse::where('user_id', $user->id)->pluck('warehouse_id')->toArray();
+            $warehouses = \App\Models\Warehouse::whereNull('deleted_at')->whereIn('id', $allowedWarehouseIds)->get(['id', 'name']);
+        }
+
+        $limit = max(1, min((int) $request->get('limit', 15), 200));
+
+        $baseQuery = ProductSerialNumber::query()
+            ->where(function ($q) use ($allowedWarehouseIds) {
+                $q->whereIn('current_location_id', $allowedWarehouseIds)
+                    ->orWhereNull('current_location_id');
+            });
+
+        if ($request->filled('warehouse_id')) {
+            $baseQuery->where('current_location_id', (int) $request->get('warehouse_id'));
+        }
+
+        if ($request->filled('search')) {
+            $term = '%' . trim($request->get('search')) . '%';
+            $baseQuery->where(function ($q) use ($term) {
+                $q->where('serial_no', 'like', $term)
+                    ->orWhereHas('product', function ($pq) use ($term) {
+                        $pq->where('name', 'like', $term)
+                            ->orWhere('code', 'like', $term);
+                    })
+                    ->orWhereHas('purchaseLine.purchase', function ($pq) use ($term) {
+                        $pq->where('Ref', 'like', $term);
+                    })
+                    ->orWhereHas('soldSellLine.sale', function ($sq) use ($term) {
+                        $sq->where('Ref', 'like', $term);
+                    })
+                    ->orWhereHas('currentCustomer', function ($cq) use ($term) {
+                        $cq->where('name', 'like', $term)
+                            ->orWhere('phone', 'like', $term);
+                    })
+                    ->orWhereHas('soldSellLine.sale.client', function ($cq) use ($term) {
+                        $cq->where('name', 'like', $term)
+                            ->orWhere('phone', 'like', $term);
+                    });
+            });
+        }
+
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('COALESCE(status, "available") as status_key, COUNT(*) as total')
+            ->groupBy('status_key')
+            ->pluck('total', 'status_key')
+            ->toArray();
+
+        $summary = [
+            'total' => array_sum($statusCounts),
+            'available' => (int) ($statusCounts['available'] ?? 0),
+            'sold' => (int) ($statusCounts['sold'] ?? 0),
+            'in_service' => (int) ($statusCounts['in_service'] ?? 0),
+            'returned_to_supplier' => (int) ($statusCounts['returned_to_supplier'] ?? 0),
+            'adjusted_out' => (int) ($statusCounts['adjusted_out'] ?? 0),
+        ];
+
+        $query = (clone $baseQuery)->with([
+            'product:id,name,code',
+            'variation:id,name',
+            'currentLocation:id,name',
+            'currentCustomer:id,name,phone',
+            'purchaseLine.purchase:id,Ref,date,provider_id,statut,payment_statut',
+            'purchaseLine.purchase.provider:id,name',
+            'soldSellLine.sale:id,Ref,date,client_id,statut,payment_statut',
+            'soldSellLine.sale.client:id,name,phone',
+            'serviceJob:id,Ref,status,client_id',
+            'serviceJob.client:id,name,phone',
+        ]);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->get('status'));
+        }
+
+        $paginated = $query->orderBy('id', 'desc')->paginate($limit);
+
+        $serials = collect($paginated->items())->map(function (ProductSerialNumber $serial) {
+            $purchase = optional($serial->purchaseLine)->purchase;
+            $sale = optional($serial->soldSellLine)->sale;
+            $serviceJob = $serial->serviceJob;
+
+            return [
+                'id' => $serial->id,
+                'serial_no' => $serial->serial_no,
+                'status' => $serial->status ?: 'available',
+                'product_id' => $serial->product_id,
+                'product_name' => optional($serial->product)->name,
+                'product_code' => optional($serial->product)->code,
+                'variant' => optional($serial->variation)->name,
+                'warehouse_id' => $serial->current_location_id,
+                'warehouse' => optional($serial->currentLocation)->name,
+                'purchase_id' => optional($purchase)->id,
+                'purchase_ref' => optional($purchase)->Ref,
+                'purchase_date' => optional($purchase)->date,
+                'purchase_status' => optional($purchase)->statut,
+                'purchase_payment_status' => optional($purchase)->payment_statut,
+                'supplier' => optional(optional($purchase)->provider)->name,
+                'sale_id' => optional($sale)->id,
+                'sale_ref' => optional($sale)->Ref,
+                'sale_date' => optional($sale)->date,
+                'sale_status' => optional($sale)->statut,
+                'sale_payment_status' => optional($sale)->payment_statut,
+                'customer' => optional($serial->currentCustomer)->name
+                    ?: optional(optional($sale)->client)->name
+                    ?: optional(optional($serviceJob)->client)->name,
+                'customer_phone' => optional($serial->currentCustomer)->phone
+                    ?: optional(optional($sale)->client)->phone
+                    ?: optional(optional($serviceJob)->client)->phone,
+                'service_ref' => optional($serviceJob)->Ref,
+                'service_status' => optional($serviceJob)->status,
+                'warranty_expiry' => optional($serial->soldSellLine)->warranty_date,
+                'updated_at' => optional($serial->updated_at)->format('Y-m-d H:i'),
+            ];
+        });
+
+        return response()->json([
+            'serials' => $serials,
+            'total' => $paginated->total(),
+            'per_page' => $paginated->perPage(),
+            'current_page' => $paginated->currentPage(),
+            'last_page' => $paginated->lastPage(),
+            'summary' => $summary,
+            'warehouses' => $warehouses,
         ]);
     }
 

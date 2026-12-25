@@ -641,6 +641,7 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
     Route::get('products/{id}/sales_history', 'ProductsController@sales_history');
     Route::get('products/{id}/purchases_history', 'ProductsController@purchases_history');
     Route::get('products/{id}/serial_numbers', 'ProductsController@product_serial_numbers');
+    Route::get('report/serial_numbers', 'ProductsController@all_serial_numbers_report');
     Route::get('get_products_stock_alerts', 'ProductsController@Products_Alert');
     Route::get('barcode_create_page', 'ProductsController@Get_element_barcode');
     Route::post('products/delete/by_selection', 'ProductsController@delete_by_selection');

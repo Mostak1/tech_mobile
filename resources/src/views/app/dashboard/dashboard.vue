@@ -38,7 +38,7 @@
                       </template>
                     </v-select>
                   </div>
-                  <div class="date-range-filter">
+                  <div class="date-range-filter d-flex align-items-center" style="gap: 8px;">
                     <date-range-picker
                       v-model="dateRange"
                       :locale-data="locale"
@@ -51,10 +51,20 @@
                       <template v-slot:input="picker">
                         <button type="button" class="date-picker-header-btn">
                           <lucide-icon class="mr-2" name="calendar-days" />
-                          <span>{{ fmt(picker.startDate) }} - {{ fmt(picker.endDate) }}</span>
+                          <span v-if="allTimeMode">{{ $t('All_Time') || 'All Time' }}</span>
+                          <span v-else>{{ fmt(picker.startDate) }} - {{ fmt(picker.endDate) }}</span>
                         </button>
                       </template>
                     </date-range-picker>
+                    <button
+                      type="button"
+                      class="btn btn-sm"
+                      :class="allTimeMode ? 'btn-primary' : 'btn-outline-primary'"
+                      style="white-space: nowrap; height: 38px; border-radius: 8px; font-weight: 600;"
+                      @click="selectAllTime"
+                    >
+                      {{ $t('All_Time') || 'All Time' }}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -471,6 +481,7 @@ export default {
         firstDay: 1
       },
       today_mode: true,
+      allTimeMode: false,
 
       sales: [],
       warehouses: [],
@@ -610,6 +621,14 @@ export default {
       return moment(d).format("YYYY-MM-DD");
     },
 
+    selectAllTime() {
+      this.allTimeMode = true;
+      this.today_mode = false;
+      this.startDate = "";
+      this.endDate = "";
+      this.all_dashboard_data();
+    },
+
     quick(key) {
       const end = moment().endOf("day");
       let start = end.clone();
@@ -621,6 +640,7 @@ export default {
         case "mtd": start = moment().startOf("month"); break;
         case "ytd": start = moment().startOf("year"); break;
       }
+      this.allTimeMode = false;
       this.dateRange = { startDate: start.toDate(), endDate: end.toDate() };
       this.startDate = start.format("YYYY-MM-DD");
       this.endDate = end.format("YYYY-MM-DD");
@@ -628,6 +648,7 @@ export default {
     },
 
     Submit_filter_dateRange() {
+      this.allTimeMode = false;
       const s = moment(this.dateRange.startDate);
       const e = moment(this.dateRange.endDate);
       this.startDate = s.format("YYYY-MM-DD");
@@ -640,12 +661,21 @@ export default {
         const end = moment().endOf("day");
         let start = end.clone();
         const range = this.defaultDateRange || "week";
+        if (range === "all") {
+          this.allTimeMode = true;
+          this.startDate = "";
+          this.endDate = "";
+          return;
+        }
+        this.allTimeMode = false;
         if (range === "today") {
           start = end.clone().startOf("day");
         } else if (range === "week") {
           start = end.clone().subtract(6, "days").startOf("day");
         } else if (range === "month") {
           start = moment().startOf("month");
+        } else if (range === "year") {
+          start = moment().startOf("year");
         } else {
           start = end.clone().subtract(6, "days").startOf("day");
         }
@@ -665,7 +695,7 @@ export default {
       this.loading = true;
       this.get_data_loaded();
       axios
-        .get(`/dashboard_data?warehouse_id=${this.warehouse_id}&to=${this.endDate}&from=${this.startDate}`)
+        .get(`/dashboard_data?warehouse_id=${this.warehouse_id}&to=${this.endDate}&from=${this.startDate}&all_time=${this.allTimeMode ? 1 : 0}`)
         .then(response => {
           this.today_mode = false;
           const responseData = response.data;
@@ -1083,7 +1113,7 @@ export default {
         .then(response => {
           const settings = (response.data && response.data.settings) || {};
           const value = settings.default_dashboard_date_range;
-          if (value === "today" || value === "week" || value === "month") {
+          if (["today", "week", "month", "year", "all"].includes(value)) {
             this.defaultDateRange = value;
           } else {
             this.defaultDateRange = "week";

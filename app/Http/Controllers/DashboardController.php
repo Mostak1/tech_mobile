@@ -46,18 +46,26 @@ class DashboardController extends Controller
             $warehouse_id = $request->warehouse_id;
         }
 
+        $isAllTime = $request->boolean('all_time') || (empty($request->from) && empty($request->to));
+        $from = $isAllTime ? '1970-01-01' : $request->from;
+        $to = $isAllTime ? Carbon::today()->toDateString() : $request->to;
+
+        if ($isAllTime) {
+            $request->merge(['from' => $from, 'to' => $to]);
+        }
+
         // Sales & Purchases chart: use header date range + warehouse filter
-        $dataSales = $this->SalesChart($warehouse_id, $array_warehouses_id, $request->from, $request->to);
-        $datapurchases = $this->PurchasesChart($warehouse_id, $array_warehouses_id, $request->from, $request->to);
+        $dataSales = $this->SalesChart($warehouse_id, $array_warehouses_id, $from, $to, $isAllTime);
+        $datapurchases = $this->PurchasesChart($warehouse_id, $array_warehouses_id, $from, $to, $isAllTime);
 
         // Payment Sent & Received chart: also use header date range + warehouse filter
-        $Payment_chart = $this->Payment_chart($warehouse_id, $array_warehouses_id, $request->from, $request->to);
+        $Payment_chart = $this->Payment_chart($warehouse_id, $array_warehouses_id, $from, $to, $isAllTime);
         $TopCustomers = $this->TopCustomers($warehouse_id, $array_warehouses_id);
         $Top_Products_Year = $this->Top_Products_Year($warehouse_id, $array_warehouses_id);
         
         // Stat cards and Sales by Payment: Use date range + warehouse filter
         $report_dashboard = $this->report_dashboard($request, $warehouse_id, $array_warehouses_id);
-        $sales_by_payment = $this->SalesByPayment($warehouse_id, $array_warehouses_id, $request->from, $request->to);
+        $sales_by_payment = $this->SalesByPayment($warehouse_id, $array_warehouses_id, $from, $to);
         
         // Stock Value: Only warehouse filter (no date range)
         $stock_value = $this->StockValue($warehouse_id, $array_warehouses_id);
@@ -76,9 +84,53 @@ class DashboardController extends Controller
 
     }
 
+    /**
+     * Resolve chart date window and grouping granularity (daily for <= 90 days, monthly for longer ranges or all-time).
+     */
+    private function resolveChartWindow($from = null, $to = null, bool $isAllTime = false, ?string $earliestDate = null): array
+    {
+        if ($isAllTime) {
+            $start = $earliestDate
+                ? Carbon::parse($earliestDate)->startOfMonth()
+                : Carbon::today()->subMonths(11)->startOfMonth();
+            $end = Carbon::today()->endOfMonth();
+            $groupByMonth = true;
+        } elseif (! empty($from) && ! empty($to)) {
+            $start = Carbon::parse($from)->startOfDay();
+            $end = Carbon::parse($to)->endOfDay();
+            $groupByMonth = $start->diffInDays($end) > 90;
+            if ($groupByMonth) {
+                $start = $start->copy()->startOfMonth();
+                $end = $end->copy()->endOfMonth();
+            }
+        } else {
+            $end = Carbon::today()->endOfDay();
+            $start = $end->copy()->subDays(6)->startOfDay();
+            $groupByMonth = false;
+        }
+
+        $dates = collect();
+        $cursor = $start->copy();
+        if ($groupByMonth) {
+            while ($cursor->lte($end)) {
+                $dates->put($cursor->format('Y-m'), 0);
+                $cursor->addMonth();
+            }
+        } else {
+            while ($cursor->lte($end)) {
+                $dates->put($cursor->format('Y-m-d'), 0);
+                $cursor->addDay();
+            }
+        }
+
+        $sqlFormat = $groupByMonth ? '%Y-%m' : '%Y-%m-%d';
+
+        return [$start, $end, $sqlFormat, $dates];
+    }
+
     // ----------------- Sales Chart js -----------------------\\
 
-    public function SalesChart($warehouse_id, $array_warehouses_id, $from = null, $to = null)
+    public function SalesChart($warehouse_id, $array_warehouses_id, $from = null, $to = null, bool $isAllTime = false)
     {
         $user = Auth::user();
         // New way: Check user's record_view field (user-level boolean)
@@ -92,23 +144,8 @@ class DashboardController extends Controller
                 ->toArray();
         }
 
-        // Determine date window: either custom [from, to] or default last 7 days
-        if (! empty($from) && ! empty($to)) {
-            $start = Carbon::parse($from)->startOfDay();
-            $end = Carbon::parse($to)->endOfDay();
-        } else {
-            $end = Carbon::today()->endOfDay();
-            $start = $end->copy()->subDays(6)->startOfDay();
-        }
-
-        // Build an array of the dates we want to show, oldest first
-        $dates = collect();
-        $cursor = $start->copy();
-        while ($cursor->lte($end)) {
-            $date = $cursor->format('Y-m-d');
-            $dates->put($date, 0);
-            $cursor->addDay();
-        }
+        $earliestDate = $isAllTime ? Sale::whereNull('deleted_at')->min('date') : null;
+        [$start, $end, $sqlFormat, $dates] = $this->resolveChartWindow($from, $to, $isAllTime, $earliestDate);
 
         // Get the sales counts within the same window used for the dashboard filter
         $sales = Sale::whereBetween('date', [$start->toDateString(), $end->toDateString()])
@@ -125,10 +162,10 @@ class DashboardController extends Controller
                     return $query->whereIn('warehouse_id', $array_warehouses_id);
                 }
             })
-            ->groupBy(DB::raw("DATE_FORMAT(date,'%Y-%m-%d')"))
+            ->groupBy(DB::raw("DATE_FORMAT(date,'{$sqlFormat}')"))
             ->orderBy('date', 'asc')
             ->get([
-                DB::raw(DB::raw("DATE_FORMAT(date,'%Y-%m-%d') as date")),
+                DB::raw("DATE_FORMAT(date,'{$sqlFormat}') as date"),
                 DB::raw('SUM(GrandTotal) AS count'),
             ])
             ->pluck('count', 'date');
@@ -149,7 +186,7 @@ class DashboardController extends Controller
 
     // ----------------- Purchases Chart -----------------------\\
 
-    public function PurchasesChart($warehouse_id, $array_warehouses_id, $from = null, $to = null)
+    public function PurchasesChart($warehouse_id, $array_warehouses_id, $from = null, $to = null, bool $isAllTime = false)
     {
 
         $user = Auth::user();
@@ -164,23 +201,8 @@ class DashboardController extends Controller
                 ->toArray();
         }
 
-        // Determine date window: either custom [from, to] or default last 7 days
-        if (! empty($from) && ! empty($to)) {
-            $start = Carbon::parse($from)->startOfDay();
-            $end = Carbon::parse($to)->endOfDay();
-        } else {
-            $end = Carbon::today()->endOfDay();
-            $start = $end->copy()->subDays(6)->startOfDay();
-        }
-
-        // Build an array of the dates we want to show, oldest first
-        $dates = collect();
-        $cursor = $start->copy();
-        while ($cursor->lte($end)) {
-            $date = $cursor->format('Y-m-d');
-            $dates->put($date, 0);
-            $cursor->addDay();
-        }
+        $earliestDate = $isAllTime ? Purchase::whereNull('deleted_at')->min('date') : null;
+        [$start, $end, $sqlFormat, $dates] = $this->resolveChartWindow($from, $to, $isAllTime, $earliestDate);
 
         // Get the purchases counts within the same window used for the dashboard filter
         $purchases = Purchase::whereBetween('date', [$start->toDateString(), $end->toDateString()])
@@ -197,10 +219,10 @@ class DashboardController extends Controller
                     return $query->whereIn('warehouse_id', $array_warehouses_id);
                 }
             })
-            ->groupBy(DB::raw("DATE_FORMAT(date,'%Y-%m-%d')"))
+            ->groupBy(DB::raw("DATE_FORMAT(date,'{$sqlFormat}')"))
             ->orderBy('date', 'asc')
             ->get([
-                DB::raw(DB::raw("DATE_FORMAT(date,'%Y-%m-%d') as date")),
+                DB::raw("DATE_FORMAT(date,'{$sqlFormat}') as date"),
                 DB::raw('SUM(GrandTotal) AS count'),
             ])
             ->pluck('count', 'date');
@@ -640,7 +662,7 @@ class DashboardController extends Controller
 
     // ----------------- Payment Chart js -----------------------\\
 
-    public function Payment_chart($warehouse_id, $array_warehouses_id, $from = null, $to = null)
+    public function Payment_chart($warehouse_id, $array_warehouses_id, $from = null, $to = null, bool $isAllTime = false)
     {
 
         $user = Auth::user();
@@ -648,23 +670,16 @@ class DashboardController extends Controller
         // Backward compatibility: If record_view is null, fall back to role permission check
         $view_records = $user->hasRecordView();
 
-        // Determine date window: either custom [from, to] or default last 7 days
-        if (! empty($from) && ! empty($to)) {
-            $start = Carbon::parse($from)->startOfDay();
-            $end = Carbon::parse($to)->endOfDay();
-        } else {
-            $end = Carbon::today()->endOfDay();
-            $start = $end->copy()->subDays(6)->startOfDay();
+        $earliestDate = null;
+        if ($isAllTime) {
+            $candidates = array_filter([
+                PaymentSale::min('date'),
+                PaymentPurchase::min('date'),
+                Expense::whereNull('deleted_at')->min('date'),
+            ]);
+            $earliestDate = ! empty($candidates) ? min($candidates) : null;
         }
-
-        // Build an array of the dates we want to show, oldest first
-        $dates = collect();
-        $cursor = $start->copy();
-        while ($cursor->lte($end)) {
-            $date = $cursor->format('Y-m-d');
-            $dates->put($date, 0);
-            $cursor->addDay();
-        }
+        [$start, $end, $sqlFormat, $dates] = $this->resolveChartWindow($from, $to, $isAllTime, $earliestDate);
 
         // Get the sales counts
         $Payment_Sale = PaymentSale::with('sale')
@@ -686,10 +701,10 @@ class DashboardController extends Controller
 
                 }
             })
-            ->groupBy(DB::raw("DATE_FORMAT(date,'%Y-%m-%d')"))
+            ->groupBy(DB::raw("DATE_FORMAT(date,'{$sqlFormat}')"))
             ->orderBy('date', 'asc')
             ->get([
-                DB::raw(DB::raw("DATE_FORMAT(date,'%Y-%m-%d') as date")),
+                DB::raw(DB::raw("DATE_FORMAT(date,'{$sqlFormat}') as date")),
                 DB::raw('SUM(montant) AS count'),
             ])
             ->pluck('count', 'date');
@@ -713,10 +728,10 @@ class DashboardController extends Controller
 
                 }
             })
-            ->groupBy(DB::raw("DATE_FORMAT(date,'%Y-%m-%d')"))
+            ->groupBy(DB::raw("DATE_FORMAT(date,'{$sqlFormat}')"))
             ->orderBy('date', 'asc')
             ->get([
-                DB::raw(DB::raw("DATE_FORMAT(date,'%Y-%m-%d') as date")),
+                DB::raw(DB::raw("DATE_FORMAT(date,'{$sqlFormat}') as date")),
                 DB::raw('SUM(montant) AS count'),
             ])
             ->pluck('count', 'date');
@@ -740,10 +755,10 @@ class DashboardController extends Controller
 
                 }
             })
-            ->groupBy(DB::raw("DATE_FORMAT(date,'%Y-%m-%d')"))
+            ->groupBy(DB::raw("DATE_FORMAT(date,'{$sqlFormat}')"))
             ->orderBy('date', 'asc')
             ->get([
-                DB::raw(DB::raw("DATE_FORMAT(date,'%Y-%m-%d') as date")),
+                DB::raw(DB::raw("DATE_FORMAT(date,'{$sqlFormat}') as date")),
                 DB::raw('SUM(montant) AS count'),
             ])
             ->pluck('count', 'date');
@@ -767,10 +782,10 @@ class DashboardController extends Controller
 
                 }
             })
-            ->groupBy(DB::raw("DATE_FORMAT(date,'%Y-%m-%d')"))
+            ->groupBy(DB::raw("DATE_FORMAT(date,'{$sqlFormat}')"))
             ->orderBy('date', 'asc')
             ->get([
-                DB::raw(DB::raw("DATE_FORMAT(date,'%Y-%m-%d') as date")),
+                DB::raw(DB::raw("DATE_FORMAT(date,'{$sqlFormat}') as date")),
                 DB::raw('SUM(montant) AS count'),
             ])
             ->pluck('count', 'date');
@@ -788,10 +803,10 @@ class DashboardController extends Controller
                     return $query->whereIn('warehouse_id', $array_warehouses_id);
                 }
             })
-            ->groupBy(DB::raw("DATE_FORMAT(date,'%Y-%m-%d')"))
+            ->groupBy(DB::raw("DATE_FORMAT(date,'{$sqlFormat}')"))
             ->orderBy('date', 'asc')
             ->get([
-                DB::raw(DB::raw("DATE_FORMAT(date,'%Y-%m-%d') as date")),
+                DB::raw(DB::raw("DATE_FORMAT(date,'{$sqlFormat}') as date")),
                 DB::raw('SUM(amount) AS count'),
             ])
             ->pluck('count', 'date');

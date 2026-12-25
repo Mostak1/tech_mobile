@@ -3565,8 +3565,10 @@ export default {
       ],
       dashboardDateRangeOptions: [
         { value: 'today', text: 'Today' },
-        { value: 'week', text: 'This Week' },
-        { value: 'month', text: 'This Month' },
+        { value: 'week', text: 'This Week (7 Days)' },
+        { value: 'month', text: 'This Month (1 Month)' },
+        { value: 'year', text: 'This Year (1 Year)' },
+        { value: 'all', text: 'All Time (A to Z)' },
       ],
       dashboardFontSizeOptions: [
         { value: '', text: 'Default' },
